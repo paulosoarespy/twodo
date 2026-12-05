@@ -101,3 +101,17 @@ describe("RLS", () => {
   });
 });
 
+
+describe("membros do espaço", () => {
+  it("fetchMembers devolve os dois membros com perfil, na ordem de entrada", async () => {
+    const { fetchMembers } = await import("@/lib/members");
+    await userA.client
+      .from("profiles")
+      .update({ display_name: "user_a", icon: "🦊", color: "#9333EA" })
+      .eq("id", userA.id);
+    const { data: space } = await userB.client.from("spaces").select("id").single();
+    const members = await fetchMembers(userB.client, space!.id);
+    expect(members.map((m) => m.id)).toEqual([userA.id, userB.id]);
+    expect(members[0].color).toBe("#9333EA");
+  });
+});

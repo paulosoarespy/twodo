@@ -13,9 +13,9 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
-## 2026-12-05 — Marca oficial e etapa 03c-branding
+## 2026-12-05 — Marca oficial e etapa 04-branding
 **Etapa:** 00-princípios
-**Decisão:** kit de marca em `docs/brand/` (design system, tokens, tema, formas dos personagens, assets); o Figma é a fonte da verdade e divergências vêm para cá. Nova etapa `03c-branding`, depois da 03b e antes de filmes. Muda decisões anteriores: paleta de perfil passa a ser a de `PROFILE_COLORS` (azul `#2563EB`, rosa `#FF2FD0`…), com migração das cores salvas; o emoji do perfil vira **forma de personagem** (`profiles.shape`) e a coluna `icon` sai; símbolo de dois pontos vira o símbolo da dupla (`PairMark`); texto sobre `--primary` sempre branco (antes: claro/escuro por contraste), aceitando contraste baixo no amarelo e ciano como na spec; tema claro fixo até haver tokens escuros; fontes Instrument Serif/Sans; PWA com fundo `#111114`.
+**Decisão:** kit de marca em `docs/brand/` (design system, tokens, tema, formas dos personagens, assets); o Figma é a fonte da verdade e divergências vêm para cá. Nova etapa `04-branding`, depois da 03b; filmes passa a ser 05, experiências 06 e transversais 07. Muda decisões anteriores: paleta de perfil passa a ser a de `PROFILE_COLORS` (azul `#2563EB`, rosa `#FF2FD0`…), com migração das cores salvas; o emoji do perfil vira **forma de personagem** (`profiles.shape`) e a coluna `icon` sai; símbolo de dois pontos vira o símbolo da dupla (`PairMark`); texto sobre `--primary` sempre branco (antes: claro/escuro por contraste), aceitando contraste baixo no amarelo e ciano como na spec; tema claro fixo até haver tokens escuros; fontes Instrument Serif/Sans; PWA com fundo `#111114`.
 **Por quê:** identidade visual definida no Figma pelo usuário.
 **Alternativas consideradas:** aplicar a marca dentro da 03b (descartado: 03b já em execução).
 

@@ -10,7 +10,6 @@ const search = vi.fn();
 vi.mock("@/lib/places-cache", () => ({ cachedSearchPlaces: (q: string) => search(q) }));
 
 import { GET } from "./route";
-import { PlacesUnavailableError } from "@/lib/places";
 
 const req = (q: string) => new NextRequest(`http://localhost/api/places/search?q=${encodeURIComponent(q)}`);
 
@@ -33,15 +32,15 @@ describe("GET /api/places/search", () => {
   });
 
   it("Places indisponível → 503 com mensagem", async () => {
-    search.mockRejectedValue(new PlacesUnavailableError("sem chave"));
+    search.mockResolvedValue({ ok: false });
     const res = await GET(req("pizza"));
     expect(res.status).toBe(503);
     expect(await res.json()).toEqual({ error: "Busca indisponível agora. Cadastre manualmente." });
   });
 
   it("ok → 200 com resultados", async () => {
-    search.mockResolvedValue([{ external_id: "x" }]);
-    const res = await GET(req("pizza"));
+    search.mockResolvedValue({ ok: true, results: [{ external_id: "x" }] });
+    const res = await GET(req("Pizza"));
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ results: [{ external_id: "x" }] });
     expect(search).toHaveBeenCalledWith("pizza");

@@ -28,3 +28,16 @@ export const manualRestaurantSchema = z.object({
   address: optionalText(200),
   category: optionalText(60),
 });
+
+/** `today` em AAAA-MM-DD; a data da visita não pode passar dele. */
+export function entrySchema(today: string) {
+  return z.object({
+    date: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Escolha a data.")
+      .refine((d) => d <= today, "A data não pode ser no futuro"),
+    dish: optionalText(120),
+    note: optionalText(1000),
+    negative: z.boolean(),
+  });
+}

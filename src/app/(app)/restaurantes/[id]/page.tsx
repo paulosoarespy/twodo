@@ -1,14 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { AddEntry } from "@/components/entries/add-entry";
+import { DeleteEntryButton } from "@/components/entries/delete-entry-button";
 import { EntryList } from "@/components/entries/entry-list";
+import { todayISO } from "@/lib/format";
 import { RestaurantHeader } from "@/components/restaurants/restaurant-header";
 import { getRestaurant } from "@/lib/items";
 import { guard } from "@/lib/redirect-if-needed";
 
 async function Restaurant({ params }: PageProps<"/restaurantes/[id]">) {
   const { id } = await params;
-  await guard(`/restaurantes/${id}`);
+  const { userId } = await guard(`/restaurantes/${id}`);
   const item = await getRestaurant(id);
   if (!item) notFound();
 
@@ -20,7 +23,11 @@ async function Restaurant({ params }: PageProps<"/restaurantes/[id]">) {
       <RestaurantHeader item={item} />
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Visitas</h2>
-        <EntryList entries={item.entries} />
+        <AddEntry itemId={item.id} today={todayISO()} />
+        <EntryList
+          entries={item.entries}
+          action={(e) => (e.author.id === userId ? <DeleteEntryButton entryId={e.id} /> : null)}
+        />
       </section>
     </main>
   );

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionState } from "@/lib/profile";
-import { itemErrorMessage, type ItemStatus } from "@/lib/items";
+import { itemErrorMessage, PHOTO_BUCKET, type ItemStatus } from "@/lib/items";
 import { manualRestaurantSchema } from "@/lib/validation";
 import type { PlaceResult } from "@/lib/places";
 
@@ -76,4 +76,33 @@ export async function toggleFavorite(itemId: string): Promise<ItemFormState> {
   if (error) return { error: itemErrorMessage(error) };
   revalidatePath("/restaurantes", "layout");
   return {};
+}
+
+export async function setStatus(itemId: string, status: ItemStatus): Promise<ItemFormState> {
+  const supabase = await createClient();
+  const { error } = await supabase.from("items").update({ status }).eq("id", itemId);
+  if (error) return { error: itemErrorMessage(error) };
+  revalidatePath("/restaurantes", "layout");
+  return {};
+}
+
+/** Apaga o restaurante, as visitas (cascade) e as fotos do Storage. */
+export async function deleteItem(itemId: string): Promise<ItemFormState> {
+  const supabase = await createClient();
+  const { data: item } = await supabase
+    .from("items")
+    .select("space_id")
+    .eq("id", itemId)
+    .maybeSingle();
+  if (!item) return { error: "Restaurante não encontrado." };
+
+  const folder = `${item.space_id}/${itemId}`;
+  const { data: files } = await supabase.storage.from(PHOTO_BUCKET).list(folder);
+  const { error } = await supabase.from("items").delete().eq("id", itemId);
+  if (error) return { error: itemErrorMessage(error) };
+  if (files?.length) {
+    await supabase.storage.from(PHOTO_BUCKET).remove(files.map((f) => `${folder}/${f.name}`));
+  }
+  revalidatePath("/restaurantes", "layout");
+  redirect("/restaurantes");
 }

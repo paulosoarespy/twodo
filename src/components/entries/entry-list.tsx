@@ -1,0 +1,57 @@
+import type { ReactNode } from "react";
+import { Badge } from "@/components/ui/badge";
+import { formatDate } from "@/lib/format";
+import type { Member } from "@/lib/members";
+
+export type EntryView = {
+  id: string;
+  date: string;
+  dish: string | null;
+  note: string | null;
+  negative: boolean;
+  photo_url: string | null;
+  author: Member;
+};
+
+type Props = {
+  entries: EntryView[];
+  /** Ação extra por visita (ex.: apagar), mostrada só quando devolve algo. */
+  action?: (entry: EntryView) => ReactNode;
+};
+
+export function EntryList({ entries, action }: Props) {
+  if (entries.length === 0) {
+    return <p className="py-6 text-center text-sm text-muted-foreground">Nenhuma visita ainda</p>;
+  }
+  return (
+    <ul className="flex flex-col gap-3">
+      {entries.map((e) => (
+        <li key={e.id} className="flex flex-col gap-2 rounded-lg border p-3">
+          <div className="flex items-center gap-2 text-sm">
+            <span
+              data-testid="author-dot"
+              className="size-2.5 shrink-0 rounded-full"
+              style={{ backgroundColor: e.author.color ?? undefined }}
+            />
+            <span className="font-medium">
+              {e.author.icon} {e.author.display_name}
+            </span>
+            <span className="text-muted-foreground">{formatDate(e.date)}</span>
+            {e.negative && (
+              <Badge variant="destructive" className="ml-auto">
+                Ponto negativo
+              </Badge>
+            )}
+            {action?.(e)}
+          </div>
+          {e.dish && <p className="text-sm font-medium">{e.dish}</p>}
+          {e.note && <p className="whitespace-pre-line text-sm text-muted-foreground">{e.note}</p>}
+          {e.photo_url && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={e.photo_url} alt="Foto da visita" className="max-h-72 w-full rounded-md object-cover" />
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}

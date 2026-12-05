@@ -109,10 +109,14 @@ flowchart LR
     E --> F
 ```
 
+### Rotas e guarda (02-auth)
+`/login`, `/auth/callback`, `/onboarding`, `/espaco`, `/convite/[code]`, `/`. Cada página chama `guard(path)` (`src/lib/redirect-if-needed.ts`) dentro de `<Suspense>`; a regra fica em `resolveDestination()` (`src/lib/routing.ts`). `next` só aceita caminhos internos (`safeNext`).
+
+Funções do banco (`security definer`): `create_space(p_name)`, `join_space(p_code)` (erros `already_member`, `space_full`, `invite_not_found`), `invite_preview(p_code)` (nome, ícone, cor de quem convidou e se o espaço está completo).
+
 ### Tema por usuário
 1. A cor fica em `profiles.color`.
-2. O layout raiz (Server Component) lê o profile e injeta no `<html>`:
-   `style="--primary: <cor em oklch/hsl>; --primary-foreground: <contraste>"`.
+2. O layout raiz renderiza `<ThemeStyle />` dentro de `<Suspense>`, que injeta `<style>:root{--primary:…;--primary-foreground:…}</style>` com a cor do profile (`themeVars()` em `src/lib/theme.ts`). Fica em Suspense porque `cacheComponents` exige dados de sessão fora do shell estático.
 3. Os componentes shadcn já usam `--primary`, então botões e destaques mudam sozinhos.
 4. Contraste do texto sobre a cor primária é calculado no servidor (claro ou escuro).
 5. Conteúdo de outro autor usa a cor **dele** (vinda do profile do autor), não a do usuário logado.

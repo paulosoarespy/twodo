@@ -13,6 +13,12 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-05 — 02-auth implementada
+**Etapa:** 02-auth
+**Decisão:** guarda de rota por página (`guard(path)` em `<Suspense>`), sem layout `(app)` com redirecionamento. Tema injetado por `<style>` em `<Suspense>`; `themeColor` da barra do iPhone fica no azul padrão. `invite_preview` retorna também `is_full`. Onboarding com radios nativos. Testes de integração em `tests/integration` (`npm run test:integration`), contra o projeto na nuvem, exigem `SUPABASE_SERVICE_ROLE_KEY` (chave `sb_secret_`). `db:push` usa `--remote`.
+**Por quê:** Next 16 com `cacheComponents` não deixa ler cookies fora de Suspense; `generateViewport` com sessão bloqueia o prerender.
+**Alternativas consideradas:** `instant = false` no layout raiz (tudo bloqueante).
+
 ## 2026-12-05 — Domínio próprio
 **Etapa:** 00-princípios
 **Decisão:** produção em `https://twodo.paulosoarespy.com` (subdomínio do domínio no Cloudflare, CNAME para a Vercel com proxy desligado). Entra como Task 0 da 02-auth, antes do login com Google, que usa esse endereço nas URLs de retorno.

@@ -17,4 +17,6 @@ cp .env.example .env.local   # preencher com os dados do seu projeto Supabase
 npm run dev
 ```
 
+No deploy (Vercel), cadastre as mesmas variáveis `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` nas Environment Variables do projeto — sem elas todas as páginas respondem erro 500 (a mensagem com o nome da variável aparece no log). `twodo-prod` no `.claude/launch.json` exige `npm run build` antes.
+
 Stack: Next.js, TypeScript, Tailwind + shadcn/ui, Supabase, Vercel.

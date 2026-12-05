@@ -13,6 +13,12 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-05 — Plano da 02-auth
+**Etapa:** 00-princípios
+**Decisão:** plano em `docs/superpowers/plans/2026-12-05-02-auth.md`. Um espaço por pessoa no MVP (`unique(user_id)` em `space_members`). Criar/entrar em espaço só por funções Postgres `security definer` (`create_space`, `join_space`, `invite_preview`). Convite = link `/convite/<código de 6 caracteres>`. Paleta fixa de 8 cores e 12 ícones emoji no onboarding. Testes de RLS como testes de integração contra o projeto Supabase na nuvem, com usuários de teste criados e apagados pelo próprio teste.
+**Por quê:** quem não é membro não pode ler o espaço pelo RLS, então a entrada precisa de função privilegiada; sem Docker não há banco local para testar RLS.
+**Alternativas consideradas:** vários espaços por pessoa (adiado); pgTAP com Supabase local.
+
 ## 2026-12-05 — Deploy na Vercel
 **Etapa:** 01-setup
 **Decisão:** `vercel.json` fixa `framework: nextjs` (o projeto foi importado quando a `main` só tinha docs e a Vercel o detectou como estático). Previews ficam com a proteção padrão da Vercel; por isso o service worker não registra em preview (o `sw.js` é redirecionado para o login). PWA é validado no domínio de produção.

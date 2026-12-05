@@ -1,4 +1,5 @@
 import "server-only";
+import { connection } from "next/server";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
@@ -19,6 +20,8 @@ export type SessionState = {
 
 /** Usuário logado, perfil, espaço e membros. Uma consulta por requisição (cache). */
 export const getSessionState = cache(async (): Promise<SessionState> => {
+  // Sessão é sempre por requisição; o client do Supabase lê o relógio (expiração do token).
+  await connection();
   const supabase = await createClient();
   const {
     data: { user },

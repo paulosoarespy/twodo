@@ -93,6 +93,32 @@ describe("entries", () => {
     expect(error).not.toBeNull();
   });
 
+  it("autor não move a visita para item de outro espaço", async () => {
+    const { data: other } = await userC.client
+      .from("items")
+      .insert({ space_id: (await userC.client.from("space_members").select("space_id").single()).data!.space_id, kind: "restaurant", source: "manual", title: "Outro espaço" })
+      .select("id")
+      .single();
+    const { data, error } = await userB.client
+      .from("entries")
+      .update({ item_id: other!.id })
+      .eq("id", entryB)
+      .select();
+    expect(error !== null || data?.length === 0).toBe(true);
+    const { data: still } = await admin.from("entries").select("item_id").eq("id", entryB).single();
+    expect(still!.item_id).toBe(itemId);
+  });
+
+  it("autor edita prato e comentário da própria visita", async () => {
+    const { data, error } = await userB.client
+      .from("entries")
+      .update({ note: "Voltaria" })
+      .eq("id", entryB)
+      .select();
+    expect(error).toBeNull();
+    expect(data).toHaveLength(1);
+  });
+
   it("user_a não edita a visita de user_b", async () => {
     const { data } = await userA.client
       .from("entries")

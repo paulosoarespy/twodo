@@ -206,6 +206,63 @@ export type Database = {
         }
         Relationships: []
       }
+      ratings: {
+        Row: {
+          author_id: string
+          criteria: NonNullable<Json>
+          id: string
+          item_id: string
+          space_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string
+          criteria: NonNullable<Json>
+          id?: string
+          item_id: string
+          space_id: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string
+          criteria?: NonNullable<Json>
+          id?: string
+          item_id?: string
+          space_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ratings_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ratings_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "item_stats"
+            referencedColumns: ["item_id"]
+          },
+          {
+            foreignKeyName: "ratings_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ratings_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       space_members: {
         Row: {
           joined_at: string

@@ -1,0 +1,54 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+vi.mock("@/actions/items", () => ({ addPlace: vi.fn() }));
+import { PlaceSearch } from "./place-search";
+
+const fetchMock = vi.fn();
+vi.stubGlobal("fetch", fetchMock);
+afterEach(() => fetchMock.mockReset());
+
+async function search(text: string) {
+  render(<PlaceSearch />);
+  await userEvent.type(screen.getByRole("searchbox", { name: "Buscar restaurante" }), text);
+  await userEvent.click(screen.getByRole("button", { name: "Buscar" }));
+}
+
+describe("PlaceSearch", () => {
+  it("menos de 2 letras não chama a API", async () => {
+    await search("a");
+    expect(await screen.findByText("Digite pelo menos 2 letras.")).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("503 mostra a mensagem e o link de cadastro manual", async () => {
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ error: "Busca indisponível agora. Cadastre manualmente." }), {
+        status: 503,
+      }),
+    );
+    await search("pizza");
+    expect(
+      await screen.findByText("Busca indisponível agora. Cadastre manualmente."),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Cadastrar manualmente" }).length).toBeGreaterThan(0);
+  });
+
+  it("mostra os resultados com nome, endereço e nota do Google", async () => {
+    const place = (id: string, title: string) => ({
+      external_id: id,
+      title,
+      image_url: null,
+      metadata: { address: `Rua ${id}`, google_rating: 4.5, category: null },
+    });
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ results: [place("1", "Cantina"), place("2", "Pizzaria")] })),
+    );
+    await search("pizza");
+    expect(await screen.findByText("Cantina")).toBeInTheDocument();
+    expect(screen.getByText("Pizzaria")).toBeInTheDocument();
+    expect(screen.getByText("Rua 1")).toBeInTheDocument();
+    expect(screen.getAllByText("4,5")).toHaveLength(2);
+  });
+});

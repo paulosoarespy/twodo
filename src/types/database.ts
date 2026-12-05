@@ -39,6 +39,145 @@ export type Database = {
   }
   public: {
     Tables: {
+      entries: {
+        Row: {
+          author_id: string
+          created_at: string
+          date: string
+          dish: string | null
+          id: string
+          item_id: string
+          negative: boolean
+          note: string | null
+          photo_path: string | null
+          space_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string
+          created_at?: string
+          date?: string
+          dish?: string | null
+          id?: string
+          item_id: string
+          negative?: boolean
+          note?: string | null
+          photo_path?: string | null
+          space_id: string
+        }
+        Update: {
+          author_id?: string
+          created_at?: string
+          date?: string
+          dish?: string | null
+          id?: string
+          item_id?: string
+          negative?: boolean
+          note?: string | null
+          photo_path?: string | null
+          space_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "entries_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "entries_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "item_stats"
+            referencedColumns: ["item_id"]
+          },
+          {
+            foreignKeyName: "entries_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "entries_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      items: {
+        Row: {
+          created_at: string
+          created_by: string
+          external_id: string | null
+          favorite: boolean
+          id: string
+          image_url: string | null
+          kind: string
+          metadata: NonNullable<Json>
+          rewatch: boolean
+          source: string
+          space_id: string
+          status: string
+          tags: string[]
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          external_id?: string | null
+          favorite?: boolean
+          id?: string
+          image_url?: string | null
+          kind: string
+          metadata?: NonNullable<Json>
+          rewatch?: boolean
+          source: string
+          space_id: string
+          status?: string
+          tags?: string[]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          external_id?: string | null
+          favorite?: boolean
+          id?: string
+          image_url?: string | null
+          kind?: string
+          metadata?: NonNullable<Json>
+          rewatch?: boolean
+          source?: string
+          space_id?: string
+          status?: string
+          tags?: string[]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "items_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "items_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           color: string | null
@@ -121,7 +260,15 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      item_stats: {
+        Row: {
+          item_id: string | null
+          last_visit: string | null
+          visit_count: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
       create_space: {
@@ -170,6 +317,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      photo_space_id: { Args: { p_name: string }; Returns: string }
       shares_space_with: { Args: { p_user_id: string }; Returns: boolean }
     }
     Enums: {

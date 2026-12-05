@@ -13,6 +13,11 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-05 — 03a sem a chave do Places até o fim
+**Etapa:** 00-princípios
+**Decisão:** na 03a, a `GOOGLE_PLACES_API_KEY` entra só na Task 6. Antes disso o proxy do Places é testado com `fetch` mockado e, sem chave, a busca responde 503 com fallback para cadastro manual.
+**Por quê:** permitir executar a etapa sem o usuário presente; o fallback sem chave já é comportamento exigido.
+
 ## 2026-12-05 — Planos da 03-restaurantes (03a e 03b)
 **Etapa:** 00-princípios
 **Decisão:** etapa dividida em `03a-restaurantes` (items, entries, busca Places, listas, visitas com foto) e `03b-restaurantes` (avaliação, ranking, pontos negativos, tags), cada uma com plano, branch e merge próprios. Regras: um lugar do Google só uma vez por espaço; registrar visita move o item para "Já fomos"; fotos em bucket privado até 5 MB com URL assinada; busca no Places só ao enviar (custo); critérios 1–5, uma avaliação por membro (upsert), consistência só com ≥ 3 visitas validada também no banco; nota do espaço = média das notas dos membros; tiers Top ≥ 4,5, Ótimo ≥ 4,0, Bom ≥ 3,0, Ok ≥ 2,0, Evitar < 2,0; até 8 tags minúsculas por item.

@@ -13,6 +13,12 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-05 — Planos da 03-restaurantes (03a e 03b)
+**Etapa:** 00-princípios
+**Decisão:** etapa dividida em `03a-restaurantes` (items, entries, busca Places, listas, visitas com foto) e `03b-restaurantes` (avaliação, ranking, pontos negativos, tags), cada uma com plano, branch e merge próprios. Regras: um lugar do Google só uma vez por espaço; registrar visita move o item para "Já fomos"; fotos em bucket privado até 5 MB com URL assinada; busca no Places só ao enviar (custo); critérios 1–5, uma avaliação por membro (upsert), consistência só com ≥ 3 visitas validada também no banco; nota do espaço = média das notas dos membros; tiers Top ≥ 4,5, Ótimo ≥ 4,0, Bom ≥ 3,0, Ok ≥ 2,0, Evitar < 2,0; até 8 tags minúsculas por item.
+**Por quê:** etapa grande demais para um ciclo; a 03a já entrega uso real e a 03b depende das visitas.
+**Alternativas consideradas:** uma etapa única; nota do espaço por média de todos os critérios juntos.
+
 ## 2026-12-05 — Ajustes do teste ponta a ponta da 02-auth
 **Etapa:** 02-auth
 **Decisão:** Redirect URLs do Supabase com curinga (`http://localhost:3000/**`, `https://twodo.paulosoarespy.com/**`), porque o retorno do login leva `?next=`. Membros do espaço carregados em duas consultas (`fetchMembers`), pois `space_members.user_id` referencia `auth.users` e o PostgREST não junta com `profiles`. Sessão marcada com `connection()` (o client do Supabase lê o relógio). Corrigido `--font-sans` que apontava para si mesmo (bug do 01-setup).

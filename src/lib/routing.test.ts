@@ -52,4 +52,10 @@ describe("safeNext", () => {
     expect(safeNext(null)).toBe("/");
     expect(safeNext("")).toBe("/");
   });
+
+  it("rejeita caracteres de controle que o navegador remove da URL", () => {
+    expect(safeNext("/\t/evil.com")).toBe("/");
+    expect(safeNext("/\n/evil.com")).toBe("/");
+    expect(safeNext("/\u0000x")).toBe("/");
+  });
 });

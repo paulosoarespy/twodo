@@ -100,7 +100,7 @@ export async function searchPlaces(query: string): Promise<PlaceResult[]> {
   return (body.places ?? []).map(normalizePlace).filter((p) => p.external_id && p.title);
 }
 
-export const PHOTO_NAME_RE = /^places\/[^/]+\/photos\/[^/]+$/;
+export { PHOTO_NAME_RE } from "@/lib/place-input";
 
 /** Busca a imagem da foto no Google (server-only). */
 export async function fetchPlacePhoto(name: string): Promise<Response> {

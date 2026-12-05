@@ -12,6 +12,9 @@
 
 **Continua em:** `2026-12-05-03b-restaurantes.md` (avaliação, ranking, tags). Esta parte não cria `ratings` nem tags.
 
+## Ordem de execução sem a chave do Places
+A `GOOGLE_PLACES_API_KEY` só chega no fim. As Tasks 1–5 rodam sem ela: o código do Places é escrito e testado com `fetch` mockado, e sem a chave a busca responde 503 ("Busca indisponível agora. Cadastre manualmente."), o que já é o comportamento previsto. Toda verificação manual que depende da busca real fica para a **Task 6 (Chave do Places)**. O executor **não pede a chave antes da Task 6** e não para esperando o usuário nas Tasks 1–5.
+
 ## Global Constraints
 - Branch **`03a-restaurantes`** a partir da `main`.
 - Sem nomes reais em código, seeds, testes, commits ou docs (`user_a`, `user_b`).
@@ -67,7 +70,7 @@
 
 ### Task 2: Proxy do Google Places
 
-**Pré-requisito do usuário:** no Google Cloud (mesmo projeto do OAuth ou outro), ativar **Places API (New)**, criar chave restrita a essa API, colocar `GOOGLE_PLACES_API_KEY` no `.env.local` e nas env vars da Vercel (Production e Preview). Billing precisa estar ativo. O executor passa o passo a passo e espera.
+**Sem chave nesta task:** tudo testado com `fetch` mockado. A chave entra na Task 6.
 
 **Files:**
 - Create: `src/lib/places.ts`, `src/lib/places.test.ts`, `src/app/api/places/search/route.ts`, `src/app/api/places/photo/route.ts`, `src/app/api/places/search/route.test.ts`
@@ -83,7 +86,7 @@
 - [ ] **Step 1: Testes que falham** — `places.test.ts`: `normalizePlace` com fixture (objeto com `id`, `displayName.text`, `formattedAddress`, `rating: 4.6`, `userRatingCount: 1200`, `primaryTypeDisplayName.text: "Restaurante italiano"`, `photos[0].name`) produz exatamente o `PlaceResult` esperado; sem `photos` → `image_url: null`; sem `rating` → `google_rating: null`. `route.test.ts` (com `fetch` e sessão mockados): `q=a` → 400; fetch rejeitando → 503 com a mensagem exata; sem sessão → 401.
 - [ ] **Step 2:** `npm test` → FAIL.
 - [ ] **Step 3:** Implementar. `searchPlaces` usa `POST https://places.googleapis.com/v1/places:searchText` com headers `X-Goog-Api-Key` e `X-Goog-FieldMask` e o corpo das Global Constraints. Cache da busca por 1 h conforme a API de cache do Next 16 em uso.
-- [ ] **Step 4:** `npm test && npm run typecheck` → PASS. Manual: `curl` em `/api/places/search?q=pizza` logado (cookie do navegador) retorna resultados.
+- [ ] **Step 4:** `npm test && npm run typecheck` → PASS. Manual sem chave: `/api/places/search?q=pizza` logado responde 503 com a mensagem.
 - [ ] **Step 5:** Commit `feat: proxy do Google Places para busca e fotos`.
 
 ### Task 3: Lista de restaurantes e adicionar
@@ -106,7 +109,7 @@
 - [ ] **Step 2:** `npm test` → FAIL.
 - [ ] **Step 3:** Implementar actions, `listRestaurants`, a página com as abas **Quero ir** / **Já fomos** (contagem em cada aba; card com foto, nome, categoria, nota do Google, nº de visitas e coração de favorito), estado vazio com botão "Adicionar restaurante", e `/restaurantes/novo` com busca + resultado com botões "Quero ir" / "Já fomos" + link para o formulário manual.
 - [ ] **Step 4:** `BottomNav` com Início e Restaurantes, item ativo na cor `--primary`.
-- [ ] **Step 5:** `npm test && npm run build` → PASS. Manual: buscar, adicionar, ver na aba certa, favoritar.
+- [ ] **Step 5:** `npm test && npm run build` → PASS. Manual (sem chave): busca mostra "Busca indisponível agora. Cadastre manualmente."; cadastro manual adiciona, aparece na aba certa, favoritar funciona. A busca real é verificada na Task 6.
 - [ ] **Step 6:** Commit `feat: lista de restaurantes com busca no Google e cadastro manual`.
 
 ### Task 4: Página do restaurante
@@ -148,7 +151,15 @@
 - [ ] **Step 4:** `npm test && npm run test:integration && npm run build` → PASS.
 - [ ] **Step 5:** Commit `feat: registrar visita com prato, comentário e foto`.
 
-### Task 6: Verificação, docs e merge
+### Task 6: Chave do Places
+
+**Pré-requisito do usuário (só agora):** no Google Cloud, ativar **Places API (New)** (billing ativo), criar chave restrita a essa API, colocar `GOOGLE_PLACES_API_KEY` no `.env.local` e nas env vars da Vercel (Production e Preview). O executor passa o passo a passo e espera.
+
+- [ ] **Step 1:** `curl` em `/api/places/search?q=pizza` logado → `200` com resultados; `/api/places/photo?name=<photo_name de um resultado>` → imagem.
+- [ ] **Step 2:** Manual: buscar em `/restaurantes/novo`, adicionar em Quero ir e em Já fomos, foto do Google aparece no card; adicionar o mesmo lugar de novo mostra "Esse restaurante já está na lista".
+- [ ] **Step 3:** Corrigir o que aparecer (normalização com dados reais, field mask) com teste de regressão e commit `fix: ...`.
+
+### Task 7: Verificação, docs e merge
 
 - [ ] **Step 1:** Manual com as duas contas: user_a busca e adiciona em Quero ir; user_b vê na lista, registra visita com foto do celular; item vai para Já fomos com "1 visita" e a visita aparece na cor de user_b; cadastro manual funciona; tentar adicionar o mesmo lugar de novo mostra a mensagem; apagar o restaurante some com visitas.
 - [ ] **Step 2:** Atualizar `arquitetura.md` (rotas de restaurantes, `/api/places/*`, trigger want→done, `item_stats`) e registrar no `decisions.md` o que mudou.

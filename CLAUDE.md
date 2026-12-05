@@ -41,6 +41,7 @@ Gerenciador: **npm** (Node 24). Antes de escrever código Next, consultar `node_
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | Vitest |
+| `npm run test:integration` | testes de RLS e funções contra o Supabase (precisa de `SUPABASE_SERVICE_ROLE_KEY`) |
 | `npm run db:new <nome>` | nova migration em `supabase/migrations` |
 | `npm run db:push` | aplica migrations no projeto Supabase linkado |
 | `npm run db:types` | gera `src/types/database.ts` a partir do banco |

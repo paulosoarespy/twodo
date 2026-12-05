@@ -1,0 +1,166 @@
+# TwoDo — Arquitetura
+
+## Stack
+| Camada | Escolha | Por quê |
+|---|---|---|
+| Front + back | **Next.js (App Router) + TypeScript** | Server Components e Route Handlers num projeto só |
+| UI | **Tailwind CSS + shadcn/ui** | Componentes prontos, fácil de tematizar via CSS variables |
+| Banco / Auth / Storage | **Supabase** (Postgres + RLS + Auth Google + Storage) | Tudo integrado, RLS garante isolamento por espaço |
+| Hospedagem | **Vercel** | Deploy contínuo a partir do GitHub |
+| PWA | `manifest.webmanifest` + service worker (Serwist) | Instalar na tela inicial do iPhone |
+| Gráficos | Recharts | Meta de economia |
+| APIs externas | **TMDB** (filmes), **Google Places** (restaurantes/hotéis) | Dados sem cadastro manual |
+
+## Visão geral
+
+```mermaid
+flowchart TB
+    subgraph Cliente["iPhone (PWA)"]
+        UI["Next.js UI<br/>shadcn + Tailwind<br/>tema = cor do usuário"]
+    end
+
+    subgraph Vercel
+        SC["Server Components<br/>(leitura)"]
+        SA["Server Actions<br/>(escrita)"]
+        RH["Route Handlers /api<br/>proxy TMDB e Places"]
+    end
+
+    subgraph Supabase
+        AUTH["Auth (Google)"]
+        DB[("Postgres + RLS")]
+        ST["Storage (fotos)"]
+    end
+
+    TMDB["TMDB API"]
+    PLACES["Google Places API"]
+
+    UI --> SC
+    UI --> SA
+    UI --> RH
+    UI -- login --> AUTH
+    SC --> DB
+    SA --> DB
+    SA --> ST
+    RH --> TMDB
+    RH --> PLACES
+    AUTH --> DB
+```
+
+**Regra:** chaves de API (TMDB, Places, service role) **nunca** vão pro cliente. O cliente chama `/api/*`, que chama as APIs externas no servidor e faz cache.
+
+## Modelo de dados
+
+### Conceito central: espaço
+Um **space** é o "casal". Tem até 2 membros. Todo conteúdo pertence a um space, e o RLS só deixa ler/escrever quem é membro.
+
+```mermaid
+erDiagram
+    profiles ||--o{ space_members : "participa"
+    spaces ||--o{ space_members : "tem"
+    spaces ||--o{ items : "contém"
+    items ||--o{ entries : "registros"
+    items ||--o{ ratings : "notas"
+    spaces ||--o{ trips : "viagens"
+    trips ||--o{ savings_deposits : "aportes"
+    trips ||--o{ trip_items : "planeja"
+    items ||--o{ trip_items : ""
+```
+
+### Tabelas
+- **profiles** — `id` (= auth.users.id), `display_name`, `icon`, `color` (hex), `onboarded_at`
+- **spaces** — `id`, `name`, `invite_code`, `created_at`
+- **space_members** — `space_id`, `user_id`, `joined_at` (máx. 2 por space, garantido por trigger)
+- **items** — tabela única para tudo que pode ser guardado:
+  - `id`, `space_id`, `kind` (`restaurant` | `movie` | `experience`), `status` (`want` | `done`), `favorite`, `rewatch`
+  - `source` (`tmdb` | `google` | `manual`), `external_id`, `title`, `image_url`, `metadata` (jsonb: sinopse, gênero, endereço, nota pública...)
+  - `tags` (text[]), `created_by`, `created_at`
+- **entries** — visita / sessão / vez que fez: `item_id`, `date`, `author_id`, `note`, `dish` (restaurante), `negative` (bool), `photo_path`
+- **ratings** — `item_id`, `author_id`, `criteria` (jsonb: `{ambiente, comida, atendimento, consistencia}` ou `{nota}`)
+- **trips** — `space_id`, `destination`, `start_date`, `end_date`, `lodging_cost`, `savings_goal`
+- **trip_items** — `trip_id`, `item_id` (restaurantes/experiências desejados no destino)
+- **savings_deposits** — `trip_id`, `author_id`, `amount`, `date`
+- **swipes** (match) — `item_id`, `user_id`, `liked`
+
+**Por que `items` único com `kind`:** nova frente (ex.: `book`) = novo valor de `kind` + componente de UI. Sem tabela nova, sem migração estrutural. Dados específicos ficam em `metadata`.
+
+**Regras de negócio no banco:**
+- Consistência só pode ser avaliada com ≥ 3 `entries` no item (view `item_stats` expõe `visit_count`; a validação fica na Server Action).
+- Linha do tempo = view que une `entries` + itens `done` + `savings_deposits`, ordenada por data.
+
+### RLS (padrão para todas as tabelas de conteúdo)
+```sql
+create policy "membros do space" on items
+  for all using (
+    space_id in (select space_id from space_members where user_id = auth.uid())
+  );
+```
+
+## Fluxos principais
+
+### Login, onboarding e espaço
+```mermaid
+flowchart LR
+    A[Login Google] --> B{profile.onboarded_at?}
+    B -- não --> C[Onboarding<br/>nome, ícone, cor]
+    C --> D{tem space?}
+    B -- sim --> D
+    D -- não --> E[Criar space<br/>ou entrar com código]
+    D -- sim --> F[Home]
+    E --> F
+```
+
+### Tema por usuário
+1. A cor fica em `profiles.color`.
+2. O layout raiz (Server Component) lê o profile e injeta no `<html>`:
+   `style="--primary: <cor em oklch/hsl>; --primary-foreground: <contraste>"`.
+3. Os componentes shadcn já usam `--primary`, então botões e destaques mudam sozinhos.
+4. Contraste do texto sobre a cor primária é calculado no servidor (claro ou escuro).
+5. Conteúdo de outro autor usa a cor **dele** (vinda do profile do autor), não a do usuário logado.
+
+### Busca externa
+`UI → /api/movies/search?q=` → TMDB → resposta normalizada `{external_id, title, image_url, metadata}` → usuário escolhe → Server Action cria `item`.
+Mesmo padrão para `/api/places/search` e `/api/places/nearby` (sugestões da viagem).
+
+## Estrutura de pastas
+```
+twodo/
+├── CLAUDE.md
+├── briefing.md
+├── arquitetura.md
+├── decisions.md
+├── supabase/
+│   └── migrations/          # SQL versionado
+├── public/                  # ícones PWA, manifest
+└── src/
+    ├── app/
+    │   ├── (auth)/login/
+    │   ├── onboarding/
+    │   ├── (app)/
+    │   │   ├── layout.tsx   # injeta tema do usuário
+    │   │   ├── page.tsx     # home + recomendação
+    │   │   ├── restaurantes/
+    │   │   ├── filmes/
+    │   │   ├── experiencias/
+    │   │   ├── viagens/
+    │   │   └── linha-do-tempo/
+    │   └── api/
+    │       ├── movies/
+    │       └── places/
+    ├── components/
+    │   ├── ui/              # shadcn
+    │   └── <frente>/        # componentes por frente
+    ├── lib/
+    │   ├── supabase/        # clients server/browser
+    │   ├── tmdb.ts
+    │   ├── places.ts
+    │   └── theme.ts         # cor → CSS variables
+    ├── actions/             # Server Actions por domínio
+    └── types/               # tipos gerados do Supabase
+```
+
+## Convenções
+- Leitura em Server Components; escrita em Server Actions; nada de chamar o Supabase com service role no cliente.
+- Tipos do banco gerados com `supabase gen types`.
+- Fotos no bucket `photos/{space_id}/{item_id}/...`, com policy de Storage por membro do space.
+- Variáveis de ambiente em `.env.local` (nunca commitadas); `.env.example` no repo.
+- Nada de nomes reais no código, seeds ou docs: usar `user_a` / `user_b`.

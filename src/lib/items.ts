@@ -27,13 +27,14 @@ export function meta(item: Item): RestaurantMeta {
 }
 
 /** Restaurantes do espaço (RLS limita ao espaço do usuário), favoritos primeiro. */
-export async function listRestaurants(status: ItemStatus): Promise<RestaurantListItem[]> {
+export async function listRestaurants(
+  status: ItemStatus,
+  tag?: string,
+): Promise<RestaurantListItem[]> {
   const supabase = await createClient();
-  const { data: items } = await supabase
-    .from("items")
-    .select("*")
-    .eq("kind", "restaurant")
-    .eq("status", status);
+  let query = supabase.from("items").select("*").eq("kind", "restaurant").eq("status", status);
+  if (tag) query = query.contains("tags", [tag]);
+  const { data: items } = await query;
   if (!items?.length) return [];
 
   const { data: stats } = await supabase
@@ -154,4 +155,13 @@ export async function listRanked(tag?: string): Promise<RankedItem[]> {
     const score = spaceScore(own, visitCount);
     return score == null ? [] : [{ ...item, score, visit_count: visitCount }];
   });
+}
+
+/** Tags usadas nos restaurantes do espaço, das mais usadas para as menos. */
+export async function spaceTags(): Promise<string[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("items").select("tags").eq("kind", "restaurant");
+  const count = new Map<string, number>();
+  for (const row of data ?? []) for (const t of row.tags) count.set(t, (count.get(t) ?? 0) + 1);
+  return [...count.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([t]) => t);
 }

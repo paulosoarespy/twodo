@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { RestaurantCard } from "@/components/restaurants/restaurant-card";
 import { guard } from "@/lib/redirect-if-needed";
-import { countRestaurants, listRestaurants, type ItemStatus } from "@/lib/items";
+import { countRestaurants, listRestaurants, spaceTags, type ItemStatus } from "@/lib/items";
+import { TagFilter } from "@/components/restaurants/tag-filter";
 import { cn } from "@/lib/utils";
 
 const TABS: { key: string; status: ItemStatus; label: string }[] = [
@@ -13,16 +14,21 @@ const TABS: { key: string; status: ItemStatus; label: string }[] = [
 
 async function Restaurants({ searchParams }: PageProps<"/restaurantes">) {
   await guard("/restaurantes");
-  const { aba } = await searchParams;
+  const { aba, tag: rawTag } = await searchParams;
   const tab = TABS.find((t) => t.key === aba) ?? TABS[0];
-  const [items, counts] = await Promise.all([listRestaurants(tab.status), countRestaurants()]);
+  const tag = typeof rawTag === "string" ? rawTag : undefined;
+  const [items, counts, tags] = await Promise.all([
+    listRestaurants(tab.status, tag),
+    countRestaurants(),
+    spaceTags(),
+  ]);
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
       <header className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold tracking-tight">Restaurantes</h1>
         <div className="flex gap-2">
-          <Link href="/restaurantes/ranking" className={buttonVariants({ size: "sm", variant: "outline" })}>
+          <Link href={`/restaurantes/ranking${tag ? `?tag=${encodeURIComponent(tag)}` : ""}`} className={buttonVariants({ size: "sm", variant: "outline" })}>
             Ranking
           </Link>
           <Link href="/restaurantes/novo" className={buttonVariants({ size: "sm" })}>
@@ -35,7 +41,7 @@ async function Restaurants({ searchParams }: PageProps<"/restaurantes">) {
         {TABS.map((t) => (
           <Link
             key={t.key}
-            href={`/restaurantes?aba=${t.key}`}
+            href={`/restaurantes?aba=${t.key}${tag ? `&tag=${encodeURIComponent(tag)}` : ""}`}
             aria-current={t === tab ? "page" : undefined}
             className={cn(
               "rounded-md py-1.5 text-center",
@@ -46,6 +52,8 @@ async function Restaurants({ searchParams }: PageProps<"/restaurantes">) {
           </Link>
         ))}
       </nav>
+
+      <TagFilter tags={tags} active={tag} basePath="/restaurantes" params={{ aba: tab.key }} />
 
       {items.length === 0 ? (
         <div className="flex flex-col items-center gap-3 py-12 text-center text-sm text-muted-foreground">

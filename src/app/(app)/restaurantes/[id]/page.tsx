@@ -7,7 +7,9 @@ import { EntryList } from "@/components/entries/entry-list";
 import { todayISO } from "@/lib/format";
 import { RateButton } from "@/components/ratings/rate-button";
 import { RatingSummary } from "@/components/ratings/rating-summary";
-import { meta } from "@/lib/items";
+import { meta, spaceTags } from "@/lib/items";
+import { TagEditor } from "@/components/restaurants/tag-editor";
+import { suggestTags } from "@/lib/tags";
 import { RestaurantHeader } from "@/components/restaurants/restaurant-header";
 import { getRestaurant } from "@/lib/items";
 import { guard } from "@/lib/redirect-if-needed";
@@ -15,7 +17,7 @@ import { guard } from "@/lib/redirect-if-needed";
 async function Restaurant({ params }: PageProps<"/restaurantes/[id]">) {
   const { id } = await params;
   const { userId, members } = await guard(`/restaurantes/${id}`);
-  const item = await getRestaurant(id);
+  const [item, tags] = await Promise.all([getRestaurant(id), spaceTags()]);
   if (!item) notFound();
   const negatives = item.entries.filter((e) => e.negative);
 
@@ -25,6 +27,11 @@ async function Restaurant({ params }: PageProps<"/restaurantes/[id]">) {
         ← Restaurantes
       </Link>
       <RestaurantHeader item={item} />
+      <TagEditor
+        itemId={item.id}
+        tags={item.tags}
+        suggestions={suggestTags(tags, meta(item).category ?? null, item.tags)}
+      />
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Avaliação</h2>
         {item.status === "done" ? (

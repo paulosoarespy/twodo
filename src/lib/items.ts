@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import { fetchMembers } from "@/lib/members";
+import { fetchMembers, type Member } from "@/lib/members";
+import type { Criteria } from "@/lib/ratings";
 import type { EntryView } from "@/components/entries/entry-list";
 import type { Database } from "@/types/database";
 
@@ -66,9 +67,12 @@ export async function countRestaurants(): Promise<Record<ItemStatus, number>> {
 
 export const PHOTO_BUCKET = "photos";
 
+export type RatingView = { author: Member; criteria: Criteria; updated_at: string };
+
 export type RestaurantDetail = Item & {
   visit_count: number;
   entries: EntryView[];
+  ratings: RatingView[];
 };
 
 /** Restaurante do espaço com visitas (autor + foto assinada). `null` se não existe ou é de outro espaço. */
@@ -83,7 +87,7 @@ export async function getRestaurant(id: string): Promise<RestaurantDetail | null
     .maybeSingle();
   if (!item) return null;
 
-  const [{ data: entries }, members] = await Promise.all([
+  const [{ data: entries }, members, { data: ratingRows }] = await Promise.all([
     supabase
       .from("entries")
       .select("*")
@@ -91,6 +95,7 @@ export async function getRestaurant(id: string): Promise<RestaurantDetail | null
       .order("date", { ascending: false })
       .order("created_at", { ascending: false }),
     fetchMembers(supabase, item.space_id),
+    supabase.from("ratings").select("author_id, criteria, updated_at").eq("item_id", id),
   ]);
   const rows = entries ?? [];
 
@@ -102,9 +107,16 @@ export async function getRestaurant(id: string): Promise<RestaurantDetail | null
   }
 
   const byId = new Map(members.map((m) => [m.id, m]));
+  const authorOf = (id: string): Member =>
+    byId.get(id) ?? { id, display_name: "Ex-membro", icon: null, color: null };
   return {
     ...item,
     visit_count: rows.length,
+    ratings: (ratingRows ?? []).map((r) => ({
+      author: authorOf(r.author_id),
+      criteria: r.criteria as Criteria,
+      updated_at: r.updated_at,
+    })),
     entries: rows.map((e) => ({
       id: e.id,
       date: e.date,
@@ -112,12 +124,7 @@ export async function getRestaurant(id: string): Promise<RestaurantDetail | null
       note: e.note,
       negative: e.negative,
       photo_url: e.photo_path ? (signed.get(e.photo_path) ?? null) : null,
-      author: byId.get(e.author_id) ?? {
-        id: e.author_id,
-        display_name: "Ex-membro",
-        icon: null,
-        color: null,
-      },
+      author: authorOf(e.author_id),
     })),
   };
 }

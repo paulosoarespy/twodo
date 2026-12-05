@@ -5,15 +5,19 @@ import { AddEntry } from "@/components/entries/add-entry";
 import { DeleteEntryButton } from "@/components/entries/delete-entry-button";
 import { EntryList } from "@/components/entries/entry-list";
 import { todayISO } from "@/lib/format";
+import { RateButton } from "@/components/ratings/rate-button";
+import { RatingSummary } from "@/components/ratings/rating-summary";
+import { meta } from "@/lib/items";
 import { RestaurantHeader } from "@/components/restaurants/restaurant-header";
 import { getRestaurant } from "@/lib/items";
 import { guard } from "@/lib/redirect-if-needed";
 
 async function Restaurant({ params }: PageProps<"/restaurantes/[id]">) {
   const { id } = await params;
-  const { userId } = await guard(`/restaurantes/${id}`);
+  const { userId, members } = await guard(`/restaurantes/${id}`);
   const item = await getRestaurant(id);
   if (!item) notFound();
+  const negatives = item.entries.filter((e) => e.negative);
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-col gap-5 p-4">
@@ -21,6 +25,32 @@ async function Restaurant({ params }: PageProps<"/restaurantes/[id]">) {
         ← Restaurantes
       </Link>
       <RestaurantHeader item={item} />
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold">Avaliação</h2>
+        {item.status === "done" ? (
+          <>
+            <RatingSummary
+              ratings={item.ratings}
+              visitCount={item.visit_count}
+              googleRating={meta(item).google_rating}
+              memberCount={members.length}
+            />
+            <RateButton
+              itemId={item.id}
+              visitCount={item.visit_count}
+              mine={item.ratings.find((r) => r.author.id === userId)?.criteria}
+            />
+          </>
+        ) : (
+          <p className="text-sm text-muted-foreground">Registre uma visita para avaliar</p>
+        )}
+      </section>
+      {negatives.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-lg font-semibold">Pontos negativos</h2>
+          <EntryList entries={negatives} />
+        </section>
+      )}
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Visitas</h2>
         <AddEntry itemId={item.id} today={todayISO()} />

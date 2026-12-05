@@ -19,7 +19,10 @@ export function resolveDestination(state: RouteState, path: string): string | nu
 
 /** Aceita só caminhos internos, para não virar redirecionamento aberto. */
 export function safeNext(next: string | null | undefined): string {
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) {
+  // Barra invertida e caracteres de controle: o navegador os remove ou troca
+  // por "/", e "/\t/evil.com" viraria "//evil.com".
+  // eslint-disable-next-line no-control-regex
+  if (!next || !next.startsWith("/") || next.startsWith("//") || /[\x00-\x1F\x7F\\]/.test(next)) {
     return "/";
   }
   return next;

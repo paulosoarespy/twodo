@@ -41,7 +41,7 @@ beforeAll(async () => {
 
 afterAll(cleanup);
 
-const rate = (user: TestUser, itemId: string, criteria: Record<string, unknown>) =>
+const rate = (user: TestUser, itemId: string, criteria: Record<string, number>) =>
   user.client
     .from("ratings")
     .upsert({ item_id: itemId, space_id: spaceId, criteria }, { onConflict: "item_id,author_id" })

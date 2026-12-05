@@ -13,6 +13,12 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-05 — Deploy na Vercel
+**Etapa:** 01-setup
+**Decisão:** `vercel.json` fixa `framework: nextjs` (o projeto foi importado quando a `main` só tinha docs e a Vercel o detectou como estático). Previews ficam com a proteção padrão da Vercel; por isso o service worker não registra em preview (o `sw.js` é redirecionado para o login). PWA é validado no domínio de produção.
+**Por quê:** manter previews privados; o PWA funciona em produção (verificado: service worker ativo, manifest ok).
+**Alternativas consideradas:** desligar a proteção de preview.
+
 ## 2026-12-05 — Setup concluído (01-setup)
 **Etapa:** 01-setup
 **Decisão:** Next.js 16 (Turbopack) + React 19, Tailwind v4, shadcn/ui (preset base-nova), Vitest + Testing Library. Sessão do Supabase renovada em `src/proxy.ts` (Next 16 renomeou `middleware` para `proxy`). PWA com `@serwist/turbopack`: service worker servido pela rota `/serwist/sw.js` e registrado por `SerwistProvider`, desligado em dev. `getSupabaseEnv()` falha com mensagem clara quando falta variável. Ícones gerados a partir do símbolo de dois pontos.

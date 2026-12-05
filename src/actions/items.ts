@@ -7,6 +7,7 @@ import { getSessionState } from "@/lib/profile";
 import { itemErrorMessage, PHOTO_BUCKET, type ItemStatus } from "@/lib/items";
 import { manualRestaurantSchema } from "@/lib/validation";
 import type { PlaceResult } from "@/lib/places";
+import { placeInputSchema } from "@/lib/place-input";
 
 export type ItemFormState = { error?: string };
 
@@ -16,7 +17,11 @@ async function spaceId(): Promise<string> {
   return space.id;
 }
 
-export async function addPlace(place: PlaceResult, status: ItemStatus): Promise<ItemFormState> {
+export async function addPlace(input: PlaceResult, status: ItemStatus): Promise<ItemFormState> {
+  const parsed = placeInputSchema.safeParse(input);
+  if (!parsed.success) return { error: "Não foi possível adicionar esse lugar." };
+  const place = parsed.data;
+  if (status !== "want" && status !== "done") return { error: "Lista inválida." };
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("items")
@@ -26,7 +31,7 @@ export async function addPlace(place: PlaceResult, status: ItemStatus): Promise<
       status,
       source: "google",
       external_id: place.external_id,
-      title: place.title.slice(0, 120),
+      title: place.title,
       image_url: place.image_url,
       metadata: place.metadata,
     })

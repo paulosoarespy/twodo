@@ -10,8 +10,9 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "db:types": "supabase gen types typescript --remote > src/types/database.ts",
-    "db:push": "supabase db push",
-    "db:new": "supabase migration new"
+    "db:push": "supabase db push --remote",
+    "db:new": "supabase migration new",
+    "test:integration": "vitest run -c vitest.integration.config.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

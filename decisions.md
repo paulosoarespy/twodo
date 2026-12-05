@@ -13,6 +13,11 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-05 — Domínio próprio
+**Etapa:** 00-princípios
+**Decisão:** produção em `https://twodo.paulosoarespy.com` (subdomínio do domínio no Cloudflare, CNAME para a Vercel com proxy desligado). Entra como Task 0 da 02-auth, antes do login com Google, que usa esse endereço nas URLs de retorno.
+**Por quê:** endereço definitivo antes de configurar OAuth evita refazer a configuração no Google e no Supabase.
+
 ## 2026-12-05 — Plano da 02-auth
 **Etapa:** 00-princípios
 **Decisão:** plano em `docs/superpowers/plans/2026-12-05-02-auth.md`. Um espaço por pessoa no MVP (`unique(user_id)` em `space_members`). Criar/entrar em espaço só por funções Postgres `security definer` (`create_space`, `join_space`, `invite_preview`). Convite = link `/convite/<código de 6 caracteres>`. Paleta fixa de 8 cores e 12 ícones emoji no onboarding. Testes de RLS como testes de integração contra o projeto Supabase na nuvem, com usuários de teste criados e apagados pelo próprio teste.

@@ -14,3 +14,17 @@ export const onboardingSchema = z.object({
 });
 
 export type OnboardingInput = z.infer<typeof onboardingSchema>;
+
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .transform((v) => (v ? v : null));
+
+export const manualRestaurantSchema = z.object({
+  title: z.string().trim().min(1, "Dê um nome ao restaurante.").max(120, "Use até 120 caracteres."),
+  address: optionalText(200),
+  category: optionalText(60),
+});

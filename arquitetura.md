@@ -3,11 +3,11 @@
 ## Stack
 | Camada | Escolha | Por quê |
 |---|---|---|
-| Front + back | **Next.js (App Router) + TypeScript** | Server Components e Route Handlers num projeto só |
+| Front + back | **Next.js 16 (App Router, Turbopack) + TypeScript** | Server Components e Route Handlers num projeto só |
 | UI | **Tailwind CSS + shadcn/ui** | Componentes prontos, fácil de tematizar via CSS variables |
 | Banco / Auth / Storage | **Supabase** (Postgres + RLS + Auth Google + Storage) | Tudo integrado, RLS garante isolamento por espaço |
 | Hospedagem | **Vercel** | Deploy contínuo a partir do GitHub |
-| PWA | `manifest.webmanifest` + service worker (Serwist) | Instalar na tela inicial do iPhone |
+| PWA | `manifest.webmanifest` + service worker (`@serwist/turbopack`, rota `/serwist/sw.js`) | Instalar na tela inicial do iPhone |
 | Gráficos | Recharts | Meta de economia |
 | APIs externas | **TMDB** (filmes), **Google Places** (restaurantes/hotéis) | Dados sem cadastro manual |
 
@@ -69,7 +69,7 @@ erDiagram
 ### Tabelas
 - **profiles** — `id` (= auth.users.id), `display_name`, `icon`, `color` (hex), `onboarded_at`
 - **spaces** — `id`, `name`, `invite_code`, `created_at`
-- **space_members** — `space_id`, `user_id`, `joined_at` (máx. 2 por space, garantido por trigger)
+- **space_members** — `space_id`, `user_id`, `joined_at` (máx. 2 por space, garantido por trigger; `unique(user_id)`: um espaço por pessoa no MVP). Criar e entrar só pelas funções `create_space()` / `join_space(code)`
 - **items** — tabela única para tudo que pode ser guardado:
   - `id`, `space_id`, `kind` (`restaurant` | `movie` | `experience`), `status` (`want` | `done`), `favorite`, `rewatch`
   - `source` (`tmdb` | `google` | `manual`), `external_id`, `title`, `image_url`, `metadata` (jsonb: sinopse, gênero, endereço, nota pública...)
@@ -159,6 +159,7 @@ twodo/
 ```
 
 ## Convenções
+- Sessão do Supabase renovada em `src/proxy.ts` (no Next 16, `middleware` virou `proxy`).
 - Leitura em Server Components; escrita em Server Actions; nada de chamar o Supabase com service role no cliente.
 - Tipos do banco gerados com `supabase gen types`.
 - Fotos no bucket `photos/{space_id}/{item_id}/...`, com policy de Storage por membro do space.

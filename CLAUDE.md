@@ -1,0 +1,35 @@
+# CLAUDE.md — TwoDo
+
+## Antes de qualquer coisa
+No início de **toda** sessão (nova ou fork), leia nesta ordem:
+1. `decisions.md` — fonte da verdade sobre o que já foi decidido
+2. `briefing.md` — o que é o produto
+3. `arquitetura.md` — como ele é construído
+
+Se algo neste chat contradiz o `decisions.md`, o arquivo vence. Pergunte antes de seguir.
+
+## Método de trabalho
+- **00-princípios** é a sessão central. Ali se registram ideias, features e bugs, se valida o que foi construído e se planeja cada etapa. Todos os forks saem dela.
+- Cada etapa (`01-setup`, `02-auth`, `03-restaurantes`...) é um **fork** do princípios e trabalha numa **branch de mesmo nome**.
+- **Planejar** (no princípios): usar a skill `superpowers:writing-plans`.
+- **Executar** (no fork): usar a skill `superpowers:executing-plans` sobre o plano gerado.
+- **Ao concluir uma etapa:**
+  1. Registrar no `decisions.md` o que foi decidido/mudado.
+  2. Commit e merge da branch na `main`.
+  3. Voltar ao princípios para a próxima etapa.
+- Nunca trabalhar direto na `main`.
+
+## Registro de decisões
+Toda decisão relevante (stack, modelo de dados, regra de negócio, mudança de escopo, padrão de UI) vai para o `decisions.md` **na mesma sessão** em que foi tomada, no formato definido lá.
+
+## Regras do projeto
+- Repositório público: **nunca** usar nomes reais de pessoas em código, seeds, testes, commits ou docs. Usar `user_a`, `user_b`, `member`, `author`.
+- Chaves de API só no servidor (`/api/*`, Server Actions). Nunca no cliente.
+- Toda tabela de conteúdo tem RLS por `space_id`.
+- Toda ação de usuário grava o autor (`created_by` / `author_id`).
+- Cor primária vem de `profiles.color` via CSS variable `--primary`; não hardcodar cores de usuário.
+- Preferir componentes shadcn/ui a componentes do zero.
+- Responder e documentar em português.
+
+## Comandos
+_(preencher no 01-setup: dev, build, lint, gerar tipos do Supabase, migrations)_

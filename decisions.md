@@ -13,6 +13,22 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-05 — Ajustes do teste ponta a ponta da 02-auth
+**Etapa:** 02-auth
+**Decisão:** Redirect URLs do Supabase com curinga (`http://localhost:3000/**`, `https://twodo.paulosoarespy.com/**`), porque o retorno do login leva `?next=`. Membros do espaço carregados em duas consultas (`fetchMembers`), pois `space_members.user_id` referencia `auth.users` e o PostgREST não junta com `profiles`. Sessão marcada com `connection()` (o client do Supabase lê o relógio). Corrigido `--font-sans` que apontava para si mesmo (bug do 01-setup).
+**Por quê:** encontrados no teste com duas contas Google reais.
+
+## 2026-12-05 — 02-auth implementada
+**Etapa:** 02-auth
+**Decisão:** guarda de rota por página (`guard(path)` em `<Suspense>`), sem layout `(app)` com redirecionamento. Tema injetado por `<style>` em `<Suspense>`; `themeColor` da barra do iPhone fica no azul padrão. `invite_preview` retorna também `is_full`. Onboarding com radios nativos. Testes de integração em `tests/integration` (`npm run test:integration`), contra o projeto na nuvem, exigem `SUPABASE_SERVICE_ROLE_KEY` (chave `sb_secret_`). `db:push` usa `--remote`.
+**Por quê:** Next 16 com `cacheComponents` não deixa ler cookies fora de Suspense; `generateViewport` com sessão bloqueia o prerender.
+**Alternativas consideradas:** `instant = false` no layout raiz (tudo bloqueante).
+
+## 2026-12-05 — Domínio próprio
+**Etapa:** 00-princípios
+**Decisão:** produção em `https://twodo.paulosoarespy.com` (subdomínio do domínio no Cloudflare, CNAME para a Vercel com proxy desligado). Entra como Task 0 da 02-auth, antes do login com Google, que usa esse endereço nas URLs de retorno.
+**Por quê:** endereço definitivo antes de configurar OAuth evita refazer a configuração no Google e no Supabase.
+
 ## 2026-12-05 — Plano da 02-auth
 **Etapa:** 00-princípios
 **Decisão:** plano em `docs/superpowers/plans/2026-12-05-02-auth.md`. Um espaço por pessoa no MVP (`unique(user_id)` em `space_members`). Criar/entrar em espaço só por funções Postgres `security definer` (`create_space`, `join_space`, `invite_preview`). Convite = link `/convite/<código de 6 caracteres>`. Paleta fixa de 8 cores e 12 ícones emoji no onboarding. Testes de RLS como testes de integração contra o projeto Supabase na nuvem, com usuários de teste criados e apagados pelo próprio teste.

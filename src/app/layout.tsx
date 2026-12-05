@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { SerwistProvider } from "./serwist-provider";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { Suspense } from "react";
+import { ThemeStyle } from "@/components/theme-style";
+import { DEFAULT_COLOR } from "@/lib/theme";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -21,7 +24,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2563EC",
+  themeColor: DEFAULT_COLOR,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -31,6 +34,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <Suspense fallback={null}>
+          <ThemeStyle />
+        </Suspense>
         <SerwistProvider
           swUrl="/serwist/sw.js"
           disable={process.env.NODE_ENV === "development"}

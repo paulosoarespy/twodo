@@ -39,13 +39,138 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      profiles: {
+        Row: {
+          color: string | null
+          created_at: string
+          display_name: string | null
+          icon: string | null
+          id: string
+          onboarded_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          color?: string | null
+          created_at?: string
+          display_name?: string | null
+          icon?: string | null
+          id: string
+          onboarded_at?: string | null
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          display_name?: string | null
+          icon?: string | null
+          id?: string
+          onboarded_at?: string | null
+        }
+        Relationships: []
+      }
+      space_members: {
+        Row: {
+          joined_at: string
+          space_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          joined_at?: string
+          space_id: string
+          user_id: string
+        }
+        Update: {
+          joined_at?: string
+          space_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "space_members_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      spaces: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          invite_code: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          id?: string
+          invite_code?: string
+          name?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          invite_code?: string
+          name?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      create_space: {
+        Args: { p_name?: string }
+        Returns: {
+          created_at: string
+          created_by: string
+          id: string
+          invite_code: string
+          name: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "spaces"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      generate_invite_code: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      invite_preview: {
+        Args: { p_code: string }
+        Returns: {
+          color: string
+          display_name: string
+          icon: string
+          is_full: boolean
+        }[]
+      }
+      is_space_member: { Args: { p_space_id: string }; Returns: boolean }
+      join_space: {
+        Args: { p_code: string }
+        Returns: {
+          created_at: string
+          created_by: string
+          id: string
+          invite_code: string
+          name: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "spaces"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      shares_space_with: { Args: { p_user_id: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

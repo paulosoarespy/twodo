@@ -13,6 +13,11 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-05 — Ajustes do teste ponta a ponta da 02-auth
+**Etapa:** 02-auth
+**Decisão:** Redirect URLs do Supabase com curinga (`http://localhost:3000/**`, `https://twodo.paulosoarespy.com/**`), porque o retorno do login leva `?next=`. Membros do espaço carregados em duas consultas (`fetchMembers`), pois `space_members.user_id` referencia `auth.users` e o PostgREST não junta com `profiles`. Sessão marcada com `connection()` (o client do Supabase lê o relógio). Corrigido `--font-sans` que apontava para si mesmo (bug do 01-setup).
+**Por quê:** encontrados no teste com duas contas Google reais.
+
 ## 2026-12-05 — 02-auth implementada
 **Etapa:** 02-auth
 **Decisão:** guarda de rota por página (`guard(path)` em `<Suspense>`), sem layout `(app)` com redirecionamento. Tema injetado por `<style>` em `<Suspense>`; `themeColor` da barra do iPhone fica no azul padrão. `invite_preview` retorna também `is_full`. Onboarding com radios nativos. Testes de integração em `tests/integration` (`npm run test:integration`), contra o projeto na nuvem, exigem `SUPABASE_SERVICE_ROLE_KEY` (chave `sb_secret_`). `db:push` usa `--remote`.

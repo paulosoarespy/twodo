@@ -13,6 +13,11 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-05 — Plano do 01-setup
+**Etapa:** 00-princípios
+**Decisão:** plano em `docs/superpowers/plans/2026-12-05-01-setup.md`. npm como gerenciador; Supabase na nuvem (sem Docker local), migrations via `supabase db push`; Vitest para testes; Serwist desligado em dev; cor primária padrão `#2563EC` até o tema por usuário (02). GitHub e Vercel conectados pelo usuário (sem `gh`/`vercel` CLI na máquina).
+**Por quê:** ferramentas disponíveis na máquina e menor atrito no setup.
+
 ## 2026-12-05 — Método de desenvolvimento com princípios + forks
 **Etapa:** 00-princípios
 **Decisão:** sessão 00-princípios centraliza ideias, bugs, validação e planejamento (writing-plans). Cada etapa é um fork com branch própria, executada com executing-plans, e termina com registro aqui + merge na main.

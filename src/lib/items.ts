@@ -1,5 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { fetchMembers } from "@/lib/members";
+import type { EntryView } from "@/components/entries/entry-list";
 import type { Database } from "@/types/database";
 
 export type Item = Database["public"]["Tables"]["items"]["Row"];
@@ -60,4 +62,62 @@ export async function countRestaurants(): Promise<Record<ItemStatus, number>> {
   const counts = { want: 0, done: 0 };
   for (const r of data ?? []) counts[r.status as ItemStatus]++;
   return counts;
+}
+
+export const PHOTO_BUCKET = "photos";
+
+export type RestaurantDetail = Item & {
+  visit_count: number;
+  entries: EntryView[];
+};
+
+/** Restaurante do espaço com visitas (autor + foto assinada). `null` se não existe ou é de outro espaço. */
+export async function getRestaurant(id: string): Promise<RestaurantDetail | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const supabase = await createClient();
+  const { data: item } = await supabase
+    .from("items")
+    .select("*")
+    .eq("id", id)
+    .eq("kind", "restaurant")
+    .maybeSingle();
+  if (!item) return null;
+
+  const [{ data: entries }, members] = await Promise.all([
+    supabase
+      .from("entries")
+      .select("*")
+      .eq("item_id", id)
+      .order("date", { ascending: false })
+      .order("created_at", { ascending: false }),
+    fetchMembers(supabase, item.space_id),
+  ]);
+  const rows = entries ?? [];
+
+  const paths = rows.map((e) => e.photo_path).filter((p): p is string => Boolean(p));
+  const signed = new Map<string, string>();
+  if (paths.length) {
+    const { data } = await supabase.storage.from(PHOTO_BUCKET).createSignedUrls(paths, 3600);
+    for (const s of data ?? []) if (s.path && s.signedUrl) signed.set(s.path, s.signedUrl);
+  }
+
+  const byId = new Map(members.map((m) => [m.id, m]));
+  return {
+    ...item,
+    visit_count: rows.length,
+    entries: rows.map((e) => ({
+      id: e.id,
+      date: e.date,
+      dish: e.dish,
+      note: e.note,
+      negative: e.negative,
+      photo_url: e.photo_path ? (signed.get(e.photo_path) ?? null) : null,
+      author: byId.get(e.author_id) ?? {
+        id: e.author_id,
+        display_name: "Ex-membro",
+        icon: null,
+        color: null,
+      },
+    })),
+  };
 }

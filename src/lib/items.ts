@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { fetchMembers, type Member } from "@/lib/members";
-import type { Criteria } from "@/lib/ratings";
+import { spaceScore, type Criteria } from "@/lib/ratings";
 import type { EntryView } from "@/components/entries/entry-list";
 import type { Database } from "@/types/database";
 
@@ -127,4 +127,31 @@ export async function getRestaurant(id: string): Promise<RestaurantDetail | null
       author: authorOf(e.author_id),
     })),
   };
+}
+
+export type RankedItem = Item & { score: number; visit_count: number };
+
+/** Restaurantes "Já fomos" com pelo menos uma avaliação, com a nota do espaço. */
+export async function listRanked(tag?: string): Promise<RankedItem[]> {
+  const supabase = await createClient();
+  let query = supabase.from("items").select("*").eq("kind", "restaurant").eq("status", "done");
+  if (tag) query = query.contains("tags", [tag]);
+  const { data: items } = await query;
+  if (!items?.length) return [];
+  const ids = items.map((i) => i.id);
+
+  const [{ data: ratings }, { data: stats }] = await Promise.all([
+    supabase.from("ratings").select("item_id, criteria").in("item_id", ids),
+    supabase.from("item_stats").select("item_id, visit_count").in("item_id", ids),
+  ]);
+  const visits = new Map((stats ?? []).map((s) => [s.item_id, s.visit_count ?? 0]));
+
+  return items.flatMap((item) => {
+    const own = (ratings ?? [])
+      .filter((r) => r.item_id === item.id)
+      .map((r) => ({ criteria: r.criteria as Criteria }));
+    const visitCount = visits.get(item.id) ?? 0;
+    const score = spaceScore(own, visitCount);
+    return score == null ? [] : [{ ...item, score, visit_count: visitCount }];
+  });
 }

@@ -21,9 +21,14 @@ async function Restaurants({ searchParams }: PageProps<"/restaurantes">) {
     <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
       <header className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold tracking-tight">Restaurantes</h1>
-        <Link href="/restaurantes/novo" className={buttonVariants({ size: "sm" })}>
-          Adicionar
-        </Link>
+        <div className="flex gap-2">
+          <Link href="/restaurantes/ranking" className={buttonVariants({ size: "sm", variant: "outline" })}>
+            Ranking
+          </Link>
+          <Link href="/restaurantes/novo" className={buttonVariants({ size: "sm" })}>
+            Adicionar
+          </Link>
+        </div>
       </header>
 
       <nav aria-label="Listas" className="grid grid-cols-2 rounded-lg bg-muted p-1 text-sm">

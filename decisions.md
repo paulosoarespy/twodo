@@ -13,6 +13,12 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-05 — Setup concluído (01-setup)
+**Etapa:** 01-setup
+**Decisão:** Next.js 16 (Turbopack) + React 19, Tailwind v4, shadcn/ui (preset base-nova), Vitest + Testing Library. Sessão do Supabase renovada em `src/proxy.ts` (Next 16 renomeou `middleware` para `proxy`). PWA com `@serwist/turbopack`: service worker servido pela rota `/serwist/sw.js` e registrado por `SerwistProvider`, desligado em dev. `getSupabaseEnv()` falha com mensagem clara quando falta variável. Ícones gerados a partir do símbolo de dois pontos.
+**Por quê:** versões atuais na data; `@serwist/next` depende de webpack e o build padrão do Next 16 é Turbopack.
+**Alternativas consideradas:** `@serwist/next` com `next build --webpack`.
+
 ## 2026-12-05 — Plano do 01-setup
 **Etapa:** 00-princípios
 **Decisão:** plano em `docs/superpowers/plans/2026-12-05-01-setup.md`. npm como gerenciador; Supabase na nuvem (sem Docker local), migrations via `supabase db push`; Vitest para testes; Serwist desligado em dev; cor primária padrão `#2563EC` até o tema por usuário (02). GitHub e Vercel conectados pelo usuário (sem `gh`/`vercel` CLI na máquina).

@@ -32,4 +32,17 @@ Toda decisão relevante (stack, modelo de dados, regra de negócio, mudança de 
 - Responder e documentar em português.
 
 ## Comandos
-_(preencher no 01-setup: dev, build, lint, gerar tipos do Supabase, migrations)_
+Gerenciador: **npm** (Node 24). Antes de escrever código Next, consultar `node_modules/next/dist/docs/` (Next 16 mudou APIs; ver `AGENTS.md`).
+
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | servidor local em http://localhost:3000 (service worker desligado) |
+| `npm run build` / `npm run start` | build e servidor de produção |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm test` | Vitest |
+| `npm run db:new <nome>` | nova migration em `supabase/migrations` |
+| `npm run db:push` | aplica migrations no projeto Supabase linkado |
+| `npm run db:types` | gera `src/types/database.ts` a partir do banco |
+
+Supabase roda só na nuvem (sem Docker). Uma vez por máquina: `npx supabase login` e `npx supabase link --project-ref <ref>`.

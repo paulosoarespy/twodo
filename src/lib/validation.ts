@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GOOGLE_RATING_ERROR, parseGoogleRating } from "@/lib/google-rating";
 import { PALETTE } from "@/lib/theme";
 
 export const ICONS = ["🦊", "🐻", "🐼", "🐸", "🐙", "🦄", "🐝", "🌻", "🍕", "🎬", "✈️", "⭐"] as const;
@@ -27,6 +28,17 @@ export const manualRestaurantSchema = z.object({
   title: z.string().trim().min(1, "Dê um nome ao restaurante.").max(120, "Use até 120 caracteres."),
   address: optionalText(200),
   category: optionalText(60),
+  google_rating: z
+    .string()
+    .optional()
+    .transform((v, ctx) => {
+      const r = parseGoogleRating(v ?? "");
+      if (r === "invalid") {
+        ctx.addIssue({ code: "custom", message: GOOGLE_RATING_ERROR });
+        return z.NEVER;
+      }
+      return r;
+    }),
 });
 
 /** `today` em AAAA-MM-DD; a data da visita não pode passar dele. */

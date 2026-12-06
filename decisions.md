@@ -13,6 +13,18 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-06 — Busca de restaurantes pelo Geoapify
+**Etapa:** 00-princípios
+**Decisão:** a busca de restaurantes passa a usar o **Geoapify** (dados do OpenStreetMap, grátis, sem cartão) no lugar do Google Places. O código do Google fica no repo; `PLACES_PROVIDER` (`geoapify` padrão, ou `google`) escolhe o provedor, e voltar ao Google é colocar a chave e trocar a variável. Lugares do Geoapify não têm foto nem nota pública: a nota do Google pode ser digitada à mão (0–5, 1 casa) e o ranking continua comparando quando houver. `items.source` ganha `geoapify`. Viés de cidade por `PLACES_BIAS` (sem cidade no código). Plano em `docs/superpowers/plans/2026-12-06-03-geoapify.md`, branch `03-geoapify` a partir da `03b-restaurantes`; substitui a Task 6 da 03a, e o merge leva 03a + 03b + a troca juntos.
+**Por quê:** o Google Places exige pré-pagamento de R$ 170 para ativar o faturamento no Brasil. Copiar dados do Google para o banco por conta própria viola os termos do Google Maps.
+**Alternativas consideradas:** pagar o pré-pagamento (vira saldo); só cadastro manual.
+
+## 2026-12-05 — Marca oficial e etapa 04-branding
+**Etapa:** 00-princípios
+**Decisão:** kit de marca em `docs/brand/` (design system, tokens, tema, formas dos personagens, assets); o Figma é a fonte da verdade e divergências vêm para cá. Nova etapa `04-branding`, depois da 03b; filmes passa a ser 05, experiências 06 e transversais 07. Muda decisões anteriores: paleta de perfil passa a ser a de `PROFILE_COLORS` (azul `#2563EB`, rosa `#FF2FD0`…), com migração das cores salvas; o emoji do perfil vira **forma de personagem** (`profiles.shape`) e a coluna `icon` sai; símbolo de dois pontos vira o símbolo da dupla (`PairMark`); texto sobre `--primary` sempre branco (antes: claro/escuro por contraste), aceitando contraste baixo no amarelo e ciano como na spec; tema claro fixo até haver tokens escuros; fontes Instrument Serif/Sans; PWA com fundo `#111114`.
+**Por quê:** identidade visual definida no Figma pelo usuário.
+**Alternativas consideradas:** aplicar a marca dentro da 03b (descartado: 03b já em execução).
+
 ## 2026-12-05 — 03a sem a chave do Places até o fim
 **Etapa:** 00-princípios
 **Decisão:** na 03a, a `GOOGLE_PLACES_API_KEY` entra só na Task 6. Antes disso o proxy do Places é testado com `fetch` mockado e, sem chave, a busca responde 503 com fallback para cadastro manual.

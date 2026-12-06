@@ -12,17 +12,20 @@ export function RankingList({ items }: { items: RankedItem[] }) {
       </p>
     );
   }
-  let position = 0;
+  const groups = groupByTier(items);
+  const offsets = groups.map((_, g) =>
+    groups.slice(0, g).reduce((n, prev) => n + prev.items.length, 0),
+  );
   return (
     <div className="flex flex-col gap-5">
-      {groupByTier(items).map((group) => (
+      {groups.map((group, g) => (
         <section key={group.tier} className="flex flex-col gap-2">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             {TIER_LABEL[group.tier]}
           </h2>
           <ol className="flex flex-col gap-2">
-            {group.items.map((item) => {
-              position += 1;
+            {group.items.map((item, i) => {
+              const position = offsets[g] + i + 1;
               const diff = googleDiff(item.score, meta(item).google_rating);
               return (
                 <li key={item.id}>
@@ -30,7 +33,9 @@ export function RankingList({ items }: { items: RankedItem[] }) {
                     href={`/restaurantes/${item.id}`}
                     className="flex items-center gap-3 rounded-lg border p-3"
                   >
-                    <span className="w-6 text-center text-sm text-muted-foreground">{position}</span>
+                    <span data-testid="ranking-position" className="w-6 text-center text-sm text-muted-foreground">
+                      {position}
+                    </span>
                     {item.image_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={item.image_url} alt="" className="size-12 rounded-md object-cover" />

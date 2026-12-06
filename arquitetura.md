@@ -9,7 +9,7 @@
 | Hospedagem | **Vercel** | Deploy contínuo a partir do GitHub |
 | PWA | `manifest.webmanifest` + service worker (`@serwist/turbopack`, rota `/serwist/sw.js`) | Instalar na tela inicial do iPhone |
 | Gráficos | Recharts | Meta de economia |
-| APIs externas | **TMDB** (filmes), **Google Places** (restaurantes/hotéis) | Dados sem cadastro manual |
+| APIs externas | **TMDB** (filmes), **Geoapify** (restaurantes, padrão) ou **Google Places** (por `PLACES_PROVIDER`) | Dados sem cadastro manual |
 
 ## Visão geral
 
@@ -32,7 +32,7 @@ flowchart TB
     end
 
     TMDB["TMDB API"]
-    PLACES["Google Places API"]
+    PLACES["Geoapify ou Google Places"]
 
     UI --> SC
     UI --> SA
@@ -72,7 +72,7 @@ erDiagram
 - **space_members** — `space_id`, `user_id`, `joined_at` (máx. 2 por space, garantido por trigger; `unique(user_id)`: um espaço por pessoa no MVP). Criar e entrar só pelas funções `create_space()` / `join_space(code)`
 - **items** — tabela única para tudo que pode ser guardado:
   - `id`, `space_id`, `kind` (`restaurant` | `movie` | `experience`), `status` (`want` | `done`), `favorite`, `rewatch`
-  - `source` (`tmdb` | `google` | `manual`), `external_id`, `title`, `image_url`, `metadata` (jsonb: sinopse, gênero, endereço, nota pública...)
+  - `source` (`tmdb` | `google` | `geoapify` | `manual`), `external_id`, `title`, `image_url`, `metadata` (jsonb: sinopse, gênero, endereço, nota pública...)
   - `tags` (text[]), `created_by`, `created_at`
 - **entries** — visita / sessão / vez que fez: `item_id`, `date`, `author_id`, `note`, `dish` (restaurante), `negative` (bool), `photo_path`
 - **ratings** — `item_id`, `author_id`, `criteria` (jsonb: `{ambiente, comida, atendimento, consistencia}` ou `{nota}`)
@@ -125,6 +125,21 @@ Funções do banco (`security definer`): `create_space(p_name)`, `join_space(p_c
 `UI → /api/movies/search?q=` → TMDB → resposta normalizada `{external_id, title, image_url, metadata}` → usuário escolhe → Server Action cria `item`.
 Mesmo padrão para `/api/places/search` e `/api/places/nearby` (sugestões da viagem).
 
+### Busca de lugares por provedor
+- `src/lib/places/`: `types.ts` (contrato `PlacesProvider` e `PlaceResult`, sem `server-only`, só tipos para o cliente), `geoapify.ts`, `google.ts`, `index.ts` (`getPlacesProvider()`, `searchPlaces()`, `placesAttribution()`).
+- `PLACES_PROVIDER` escolhe o provedor: `geoapify` (padrão) ou `google`. Valor inválido ou chave ausente → `/api/places/search` responde 503 e a UI oferece o cadastro manual.
+- `PLACES_BIAS` (`"<lon>,<lat>"`, opcional) prioriza resultados perto da cidade do espaço. Fica só no ambiente, nunca no código.
+- Geoapify (dados do OpenStreetMap) não tem foto nem nota pública: `image_url` nulo (placeholder na UI), nota do Google digitada à mão em `metadata.google_rating`, crédito "Dados © OpenStreetMap" na busca. A cobertura do OpenStreetMap em cidades menores pode ser pequena.
+- O cache da busca (1 h) usa o provedor na chave, então trocar `PLACES_PROVIDER` não mistura resultados.
+- Um mesmo lugar adicionado pelos dois provedores vira dois itens (a unicidade é por `source`).
+
+#### Voltar ao Google
+1. Ativar a Places API (New) no Google Cloud e criar a chave restrita a ela.
+2. Na Vercel (e no `.env.local`): `GOOGLE_PLACES_API_KEY=<chave>` e `PLACES_PROVIDER=google`.
+3. Fazer um novo deploy.
+
+Restaurantes já salvos via Geoapify continuam sem foto e sem nota automática. "Vincular ao Google" (buscar o lugar no Google e completar o item) fica como tarefa futura.
+
 ## Estrutura de pastas
 ```
 twodo/
@@ -156,7 +171,7 @@ twodo/
     ├── lib/
     │   ├── supabase/        # clients server/browser
     │   ├── tmdb.ts
-    │   ├── places.ts
+    │   ├── places/          # provedores de busca (geoapify, google)
     │   └── theme.ts         # cor → CSS variables
     ├── actions/             # Server Actions por domínio
     └── types/               # tipos gerados do Supabase

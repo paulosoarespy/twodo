@@ -64,6 +64,14 @@ describe("normalizeGeoapify", () => {
     expect(normalizeGeoapify({ ...fixture.results[0], category })?.metadata.category).toBe(label);
   });
 
+  it("category com vários valores separados por ';' (formato real da API)", () => {
+    const r = normalizeGeoapify({
+      ...fixture.results[0],
+      category: "building.commercial;catering.fast_food",
+    });
+    expect(r?.metadata.category).toBe("Lanchonete");
+  });
+
   it("usa a lista categories quando category falta", () => {
     const r = normalizeGeoapify({
       ...fixture.results[0],

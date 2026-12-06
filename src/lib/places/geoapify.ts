@@ -21,9 +21,11 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 function categoryLabel(p: RawGeoapify): string | null {
-  const all = [p.category, ...(p.categories ?? [])].filter(
-    (c): c is string => typeof c === "string",
-  );
+  // A API manda `category` às vezes como "a;b" (vários valores juntos).
+  const all = [p.category, ...(p.categories ?? [])]
+    .filter((c): c is string => typeof c === "string")
+    .flatMap((c) => c.split(";"))
+    .map((c) => c.trim());
   for (const c of all) {
     const key = Object.keys(CATEGORY_LABELS).find((k) => c === k || c.startsWith(`${k}.`));
     if (key) return CATEGORY_LABELS[key];

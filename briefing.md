@@ -58,10 +58,11 @@ Qualquer pessoa pode usar: entra com Google, cria um **espaço** e convida a out
 ## Ordem sugerida de entrega
 1. Setup (repo, Next.js, Supabase, Vercel, PWA)
 2. Auth + onboarding + espaço/convite + tema por usuário
-3. Restaurantes
-4. Filmes
-5. Experiências e viagens
-6. Linha do tempo, decide por nós, match
+3. Restaurantes (03a e 03b)
+4. Branding (marca oficial, personagens)
+5. Filmes
+6. Experiências e viagens
+7. Linha do tempo, decide por nós, match
 
 ## Identidade visual
 - Nome: **TwoDo**.

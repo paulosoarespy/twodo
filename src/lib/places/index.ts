@@ -26,3 +26,8 @@ export function getPlacesProvider(env: Env = process.env): PlacesProvider {
 export function searchPlaces(query: string): Promise<PlaceResult[]> {
   return getPlacesProvider().search(query);
 }
+
+/** Crédito exigido pelo provedor ativo (Geoapify usa dados do OpenStreetMap). */
+export function placesAttribution(env: Env = process.env): string | null {
+  return getPlacesProvider(env).source === "geoapify" ? "Dados © OpenStreetMap" : null;
+}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FavoriteButton } from "@/components/restaurants/favorite-button";
+import { PlacePlaceholder } from "@/components/restaurants/place-placeholder";
 import { formatRating } from "@/lib/format";
 import { meta, type RestaurantListItem } from "@/lib/items";
 
@@ -12,7 +13,7 @@ export function RestaurantCard({ item }: { item: RestaurantListItem }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={item.image_url} alt="" className="size-16 shrink-0 rounded-md object-cover" />
         ) : (
-          <div className="size-16 shrink-0 rounded-md bg-muted" />
+          <PlacePlaceholder className="size-16" />
         )}
         <div className="flex min-w-0 flex-col gap-0.5">
           <p className="truncate font-medium">{item.title}</p>

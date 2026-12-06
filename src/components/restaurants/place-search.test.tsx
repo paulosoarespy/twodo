@@ -9,8 +9,8 @@ const fetchMock = vi.fn();
 vi.stubGlobal("fetch", fetchMock);
 afterEach(() => fetchMock.mockReset());
 
-async function search(text: string) {
-  render(<PlaceSearch />);
+async function search(text: string, attribution: string | null = null) {
+  render(<PlaceSearch attribution={attribution} />);
   await userEvent.type(screen.getByRole("searchbox", { name: "Buscar restaurante" }), text);
   await userEvent.click(screen.getByRole("button", { name: "Buscar" }));
 }
@@ -50,5 +50,38 @@ describe("PlaceSearch", () => {
     expect(screen.getByText("Pizzaria")).toBeInTheDocument();
     expect(screen.getByText("Rua 1")).toBeInTheDocument();
     expect(screen.getAllByText("4,5")).toHaveLength(2);
+  });
+
+  it("resultado do Geoapify sem foto nem nota mostra placeholder e não mostra Google", async () => {
+    fetchMock.mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          results: [
+            {
+              source: "geoapify",
+              external_id: "g1",
+              title: "Lanchonete",
+              image_url: null,
+              metadata: { address: "Rua G", google_rating: null, category: "Lanchonete" },
+            },
+          ],
+        }),
+      ),
+    );
+    await search("lanche", "Dados © OpenStreetMap");
+    expect(await screen.findByText("Rua G")).toBeInTheDocument();
+    expect(screen.getAllByText("Lanchonete")).toHaveLength(2);
+    expect(screen.queryByText(/Google/)).not.toBeInTheDocument();
+    expect(screen.getByTestId("place-placeholder")).toBeInTheDocument();
+  });
+
+  it("mostra a atribuição quando recebida", () => {
+    render(<PlaceSearch attribution="Dados © OpenStreetMap" />);
+    expect(screen.getByText("Dados © OpenStreetMap")).toBeInTheDocument();
+  });
+
+  it("sem atribuição não mostra OpenStreetMap", () => {
+    render(<PlaceSearch />);
+    expect(screen.queryByText(/OpenStreetMap/)).not.toBeInTheDocument();
   });
 });

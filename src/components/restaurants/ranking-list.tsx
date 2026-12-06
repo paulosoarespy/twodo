@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { meta, type RankedItem } from "@/lib/items";
+import { PlacePlaceholder } from "@/components/restaurants/place-placeholder";
 import { googleDiff, groupByTier, TIER_LABEL } from "@/lib/ranking";
 import { formatScore } from "@/lib/ratings";
 
@@ -34,7 +35,7 @@ export function RankingList({ items }: { items: RankedItem[] }) {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={item.image_url} alt="" className="size-12 rounded-md object-cover" />
                     ) : (
-                      <div className="size-12 rounded-md bg-muted" />
+                      <PlacePlaceholder className="size-12" />
                     )}
                     <div className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate font-medium">{item.title}</span>

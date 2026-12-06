@@ -7,10 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatRating } from "@/lib/format";
 import type { PlaceResult } from "@/lib/places/types";
+import { PlacePlaceholder } from "@/components/restaurants/place-placeholder";
 
 type Status = "want" | "done";
 
-export function PlaceSearch() {
+/** `attribution`: crédito exigido pelo provedor de busca (ex.: "Dados © OpenStreetMap"). */
+export function PlaceSearch({ attribution = null }: { attribution?: string | null }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<PlaceResult[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -82,10 +84,13 @@ export function PlaceSearch() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={p.image_url} alt="" className="size-16 shrink-0 rounded-md object-cover" />
               ) : (
-                <div className="size-16 shrink-0 rounded-md bg-muted" />
+                <PlacePlaceholder className="size-16" />
               )}
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <p className="font-medium">{p.title}</p>
+                {p.metadata.category && (
+                  <p className="truncate text-xs text-muted-foreground">{p.metadata.category}</p>
+                )}
                 {p.metadata.address && (
                   <p className="truncate text-xs text-muted-foreground">{p.metadata.address}</p>
                 )}
@@ -111,6 +116,7 @@ export function PlaceSearch() {
       <Link href="/restaurantes/novo?manual=1" className="text-sm underline">
         Cadastrar manualmente
       </Link>
+      {attribution && <p className="text-xs text-muted-foreground">{attribution}</p>}
     </div>
   );
 }

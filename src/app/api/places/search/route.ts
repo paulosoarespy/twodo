@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { cachedSearchPlaces } from "@/lib/places-cache";
+import { getPlacesProvider } from "@/lib/places";
 
 export async function GET(request: NextRequest) {
   const supabase = await createClient();
@@ -14,7 +15,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Digite pelo menos 2 letras." }, { status: 400 });
   }
 
-  const outcome = await cachedSearchPlaces(q.toLowerCase());
+  const outcome = await cachedSearchPlaces(q.toLowerCase(), process.env.PLACES_PROVIDER?.trim() || getPlacesProvider().source);
   if (!outcome.ok) {
     return NextResponse.json(
       { error: "Busca indisponível agora. Cadastre manualmente." },

@@ -29,7 +29,7 @@ export async function addPlace(input: PlaceResult, status: ItemStatus): Promise<
       space_id: await spaceId(),
       kind: "restaurant",
       status,
-      source: "google",
+      source: place.source,
       external_id: place.external_id,
       title: place.title,
       image_url: place.image_url,

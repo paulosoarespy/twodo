@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { placeInputSchema } from "./place-input";
 
 const good = {
+  source: "google",
   external_id: "ChIJ123",
   title: "Cantina",
   image_url: "/api/places/photo?name=places%2FChIJ123%2Fphotos%2Fabc",
@@ -40,4 +41,42 @@ describe("placeInputSchema", () => {
     ).toBe(false);
     expect(placeInputSchema.safeParse({ ...good, external_id: "a b/../c" }).success).toBe(false);
   });
+
+  it("aceita um resultado do Geoapify", () => {
+    expect(placeInputSchema.safeParse(geo).success).toBe(true);
+  });
+  it("recusa source fora de google/geoapify", () => {
+    expect(placeInputSchema.safeParse({ ...geo, source: "manual" }).success).toBe(false);
+  });
+  it("recusa Geoapify com foto", () => {
+    expect(
+      placeInputSchema.safeParse({
+        ...geo,
+        image_url: "/api/places/photo?name=places%2FChIJ123%2Fphotos%2Fabc",
+        metadata: { ...geo.metadata, photo_name: "places/ChIJ123/photos/abc" },
+      }).success,
+    ).toBe(false);
+  });
+  it("recusa maps_url de outro host no Geoapify", () => {
+    expect(
+      placeInputSchema.safeParse({ ...geo, metadata: { ...geo.metadata, maps_url: "https://evil.com/" } }).success,
+    ).toBe(false);
+  });
 });
+
+const geo = {
+  source: "geoapify",
+  external_id: "51a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9",
+  title: "Cantina",
+  image_url: null,
+  metadata: {
+    address: "Rua X",
+    google_rating: null,
+    google_ratings_count: null,
+    category: "Restaurante",
+    maps_url: "https://www.google.com/maps/search/?api=1&query=-10.1,-40.2",
+    lat: -10.1,
+    lng: -40.2,
+    photo_name: null,
+  },
+};

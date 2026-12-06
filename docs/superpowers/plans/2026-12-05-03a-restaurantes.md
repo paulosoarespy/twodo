@@ -153,6 +153,8 @@ A `GOOGLE_PLACES_API_KEY` só chega no fim. As Tasks 1–5 rodam sem ela: o cód
 
 ### Task 6: Chave do Places
 
+> **Substituída** pelo plano `2026-12-06-03-geoapify.md` (busca pelo Geoapify). Não executar esta task nem a 7; seguir aquele plano.
+
 **Pré-requisito do usuário (só agora):** no Google Cloud, ativar **Places API (New)** (billing ativo), criar chave restrita a essa API, colocar `GOOGLE_PLACES_API_KEY` no `.env.local` e nas env vars da Vercel (Production e Preview). O executor passa o passo a passo e espera.
 
 - [ ] **Step 1:** `curl` em `/api/places/search?q=pizza` logado → `200` com resultados; `/api/places/photo?name=<photo_name de um resultado>` → imagem.

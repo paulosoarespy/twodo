@@ -13,6 +13,12 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-06 — Geoapify implementado
+**Etapa:** 03-geoapify
+**Decisão:** busca em `src/lib/places/` com provedores `geoapify` (padrão) e `google`, escolhidos por `PLACES_PROVIDER`. A chave do cache da busca inclui o provedor. A `category` real do Geoapify pode vir como "a;b" e é separada. Lugares sem foto usam um placeholder neutro, e a busca mostra "Dados © OpenStreetMap". Nota do Google editável à mão na página do restaurante. Corrigido o erro de lint do ranking (numeração calculada antes do render).
+**Por quê:** execução do plano `2026-12-06-03-geoapify.md` e achados do teste com a chave real e da revisão final.
+**Observação:** com `PLACES_BIAS` na região do espaço, o OpenStreetMap tem poucos restaurantes cadastrados em cidades menores; o cadastro manual continua sendo o caminho principal nesses casos.
+
 ## 2026-12-06 — Busca de restaurantes pelo Geoapify
 **Etapa:** 00-princípios
 **Decisão:** a busca de restaurantes passa a usar o **Geoapify** (dados do OpenStreetMap, grátis, sem cartão) no lugar do Google Places. O código do Google fica no repo; `PLACES_PROVIDER` (`geoapify` padrão, ou `google`) escolhe o provedor, e voltar ao Google é colocar a chave e trocar a variável. Lugares do Geoapify não têm foto nem nota pública: a nota do Google pode ser digitada à mão (0–5, 1 casa) e o ranking continua comparando quando houver. `items.source` ganha `geoapify`. Viés de cidade por `PLACES_BIAS` (sem cidade no código). Plano em `docs/superpowers/plans/2026-12-06-03-geoapify.md`, branch `03-geoapify` a partir da `03b-restaurantes`; substitui a Task 6 da 03a, e o merge leva 03a + 03b + a troca juntos.

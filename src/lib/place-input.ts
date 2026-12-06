@@ -27,6 +27,7 @@ const text = (max: number) => z.string().max(max).nullable();
  */
 export const placeInputSchema = z
   .object({
+    source: z.enum(["google", "geoapify"]),
     external_id: z.string().regex(/^[A-Za-z0-9_-]{1,300}$/),
     title: z.string().trim().min(1).max(500).transform((t) => t.slice(0, 120)),
     image_url: z.string().nullable(),
@@ -48,4 +49,7 @@ export const placeInputSchema = z
         ? `/api/places/photo?name=${encodeURIComponent(p.metadata.photo_name)}`
         : null),
     { path: ["image_url"] },
-  );
+  )
+  .refine((p) => p.source !== "geoapify" || (p.image_url === null && p.metadata.photo_name === null), {
+    path: ["image_url"],
+  });

@@ -62,6 +62,19 @@ describe("items", () => {
     const { error } = await userB.client.from("items").insert(row);
     expect(error?.code).toBe("23505");
   });
+
+  it("aceita item com origem geoapify e não repete o mesmo lugar", async () => {
+    const row = {
+      space_id: spaceId,
+      kind: "restaurant" as const,
+      source: "geoapify" as const,
+      external_id: "51geo",
+      title: "Lanchonete",
+    };
+    expect((await userA.client.from("items").insert(row)).error).toBeNull();
+    const { error } = await userB.client.from("items").insert(row);
+    expect(error?.code).toBe("23505");
+  });
 });
 
 describe("entries", () => {

@@ -16,6 +16,8 @@ export function ManualForm() {
       <Input id="address" name="address" maxLength={200} />
       <Label htmlFor="category">Categoria (opcional)</Label>
       <Input id="category" name="category" maxLength={60} placeholder="Ex.: japonês" />
+      <Label htmlFor="google_rating">Nota do Google (opcional)</Label>
+      <Input id="google_rating" name="google_rating" inputMode="decimal" maxLength={3} placeholder="Ex.: 4,5" />
       {state.error && (
         <p role="alert" className="text-sm text-destructive">
           {state.error}

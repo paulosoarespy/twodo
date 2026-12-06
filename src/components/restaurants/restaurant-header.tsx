@@ -1,6 +1,6 @@
 import { FavoriteButton } from "@/components/restaurants/favorite-button";
 import { RestaurantActions } from "@/components/restaurants/restaurant-actions";
-import { formatRating } from "@/lib/format";
+import { GoogleRatingField } from "@/components/restaurants/google-rating-field";
 import { meta, type RestaurantDetail } from "@/lib/items";
 
 export function RestaurantHeader({ item }: { item: RestaurantDetail }) {
@@ -23,8 +23,10 @@ export function RestaurantHeader({ item }: { item: RestaurantDetail }) {
             ) : (
               <p className="text-sm">{m.address}</p>
             ))}
+          <div className="text-sm text-muted-foreground">
+            <GoogleRatingField itemId={item.id} rating={m.google_rating ?? null} />
+          </div>
           <p className="text-sm text-muted-foreground">
-            {m.google_rating != null && <>Google {formatRating(m.google_rating)} · </>}
             {item.visit_count === 1 ? "1 visita" : `${item.visit_count} visitas`}
             {" · "}
             {item.status === "want" ? "Quero ir" : "Já fomos"}

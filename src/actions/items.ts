@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { GOOGLE_RATING_ERROR, parseGoogleRating } from "@/lib/google-rating";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionState } from "@/lib/profile";
@@ -49,6 +50,7 @@ export async function addManualRestaurant(
     title: formData.get("title") ?? "",
     address: formData.get("address") ?? "",
     category: formData.get("category") ?? "",
+    google_rating: formData.get("google_rating") ?? "",
   });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const status: ItemStatus = formData.get("status") === "done" ? "done" : "want";
@@ -62,7 +64,11 @@ export async function addManualRestaurant(
       status,
       source: "manual",
       title: parsed.data.title,
-      metadata: { address: parsed.data.address, category: parsed.data.category },
+      metadata: {
+        address: parsed.data.address,
+        category: parsed.data.category,
+        google_rating: parsed.data.google_rating,
+      },
     })
     .select("id")
     .single();
@@ -110,4 +116,22 @@ export async function deleteItem(itemId: string): Promise<ItemFormState> {
   }
   revalidatePath("/restaurantes", "layout");
   redirect("/restaurantes");
+}
+
+/** Nota do Google digitada à mão; mantém as outras chaves de metadata. */
+export async function setGoogleRating(
+  itemId: string,
+  _prev: ItemFormState,
+  formData: FormData,
+): Promise<ItemFormState> {
+  const rating = parseGoogleRating(formData.get("google_rating")?.toString() ?? "");
+  if (rating === "invalid") return { error: GOOGLE_RATING_ERROR };
+  const supabase = await createClient();
+  const { data: item } = await supabase.from("items").select("metadata").eq("id", itemId).single();
+  if (!item) return { error: "Restaurante não encontrado." };
+  const metadata = { ...((item.metadata ?? {}) as Record<string, unknown>), google_rating: rating };
+  const { error } = await supabase.from("items").update({ metadata }).eq("id", itemId);
+  if (error) return { error: itemErrorMessage(error) };
+  revalidatePath("/restaurantes", "layout");
+  return {};
 }

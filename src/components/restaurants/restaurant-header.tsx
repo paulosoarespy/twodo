@@ -1,5 +1,6 @@
 import { FavoriteButton } from "@/components/restaurants/favorite-button";
 import { RestaurantActions } from "@/components/restaurants/restaurant-actions";
+import { PlacePlaceholder } from "@/components/restaurants/place-placeholder";
 import { GoogleRatingField } from "@/components/restaurants/google-rating-field";
 import { meta, type RestaurantDetail } from "@/lib/items";
 
@@ -7,9 +8,11 @@ export function RestaurantHeader({ item }: { item: RestaurantDetail }) {
   const m = meta(item);
   return (
     <header className="flex flex-col gap-3">
-      {item.image_url && (
+      {item.image_url ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={item.image_url} alt="" className="h-48 w-full rounded-lg object-cover" />
+      ) : (
+        <PlacePlaceholder className="h-32 w-full rounded-lg" />
       )}
       <div className="flex items-start gap-2">
         <div className="flex min-w-0 flex-1 flex-col gap-1">

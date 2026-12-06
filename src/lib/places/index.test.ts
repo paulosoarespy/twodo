@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { getPlacesProvider } from "./index";
+import { getPlacesProvider, placesAttribution } from "./index";
 import { PlacesUnavailableError } from "./types";
 
 describe("getPlacesProvider", () => {
@@ -20,5 +20,14 @@ describe("getPlacesProvider", () => {
     await expect(getPlacesProvider({ PLACES_PROVIDER: "bing" }).search("pizza")).rejects.toBeInstanceOf(
       PlacesUnavailableError,
     );
+  });
+});
+
+describe("placesAttribution", () => {
+  it("geoapify exige crédito do OpenStreetMap", () => {
+    expect(placesAttribution({})).toBe("Dados © OpenStreetMap");
+  });
+  it("google não mostra crédito", () => {
+    expect(placesAttribution({ PLACES_PROVIDER: "google" })).toBeNull();
   });
 });

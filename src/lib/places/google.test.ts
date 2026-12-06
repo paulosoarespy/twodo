@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizePlace } from "./places";
+import { normalizePlace } from "./google";
 
 const raw = {
   id: "ChIJ123",
@@ -16,6 +16,7 @@ const raw = {
 describe("normalizePlace", () => {
   it("converte o formato do Google em PlaceResult", () => {
     expect(normalizePlace(raw)).toEqual({
+      source: "google",
       external_id: "ChIJ123",
       title: "Cantina do Bairro",
       image_url: "/api/places/photo?name=places%2FChIJ123%2Fphotos%2Fabc",

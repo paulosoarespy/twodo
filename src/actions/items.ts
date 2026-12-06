@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getSessionState } from "@/lib/profile";
 import { itemErrorMessage, PHOTO_BUCKET, type ItemStatus } from "@/lib/items";
 import { manualRestaurantSchema } from "@/lib/validation";
-import type { PlaceResult } from "@/lib/places";
+import type { PlaceResult } from "@/lib/places/types";
 import { placeInputSchema } from "@/lib/place-input";
 
 export type ItemFormState = { error?: string };

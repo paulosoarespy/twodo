@@ -1,24 +1,8 @@
 import "server-only";
+import { PlacesUnavailableError, type PlaceResult, type PlacesProvider } from "./types";
 
-export type PlaceResult = {
-  external_id: string;
-  title: string;
-  image_url: string | null;
-  metadata: {
-    address: string | null;
-    google_rating: number | null;
-    google_ratings_count: number | null;
-    category: string | null;
-    maps_url: string | null;
-    lat: number | null;
-    lng: number | null;
-    photo_name: string | null;
-  };
-};
-
-export class PlacesUnavailableError extends Error {
-  name = "PlacesUnavailableError";
-}
+export { PlacesUnavailableError };
+export type { PlaceResult };
 
 const FIELD_MASK = [
   "places.id",
@@ -52,6 +36,7 @@ export function normalizePlace(raw: unknown): PlaceResult {
   const p = (raw ?? {}) as RawPlace;
   const photo_name = p.photos?.[0]?.name ?? null;
   return {
+    source: "google",
     external_id: p.id ?? "",
     title: p.displayName?.text ?? "",
     image_url: photoUrl(photo_name),
@@ -67,6 +52,11 @@ export function normalizePlace(raw: unknown): PlaceResult {
     },
   };
 }
+
+export const googleProvider: PlacesProvider = {
+  source: "google",
+  search: (query) => searchPlaces(query),
+};
 
 function apiKey(): string {
   const key = process.env.GOOGLE_PLACES_API_KEY;

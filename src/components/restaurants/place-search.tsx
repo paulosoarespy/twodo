@@ -6,7 +6,7 @@ import { addPlace } from "@/actions/items";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatRating } from "@/lib/format";
-import type { PlaceResult } from "@/lib/places";
+import type { PlaceResult } from "@/lib/places/types";
 
 type Status = "want" | "done";
 

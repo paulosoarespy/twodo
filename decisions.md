@@ -13,6 +13,12 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-07 — 08a-experiencias implementada
+**Etapa:** 08a-experiencias
+**Decisão:** frente de experiências em `/experiencias` (listas "Quero fazer" e "Feito", "Nova experiência", detalhe com registros, foto, nota às cegas `{nota}` 1–5, favorito, mover para Quero fazer e apagar) e 4º item "Experiências" na navegação. Cadastro só manual: título, local e link (`http(s)` apenas). Rótulos por tipo em `src/lib/kind-labels.ts` (filme "Apagar sessão", restaurante "Apagar visita", experiência "Apagar registro"). `toggleRewatch` recusa o que não for filme. A recomendação de filme descarta candidatos com o mesmo título normalizado de um filme do espaço (inclui manuais). Migration `20261207171500_experience_ratings_fix.sql` aplicada; a `20261207171212_experience_ratings.sql` foi aplicada vazia por engano e ficou só com um comentário. Home ainda não mostra experiências.
+**Por quê:** plano 08a; viagens (08b) vão ligar restaurantes e experiências a um destino.
+**Pendências (revisão):** uma RPC `rating_authors` por item nas listas (N+1, igual a filmes); `RatingForm` trata todo kind ≠ restaurante como nota única; `DeleteEntryButton` tem restaurante como padrão.
+
 ## 2026-12-07 — Plano da 08a-experiencias e divisão da 08
 **Etapa:** 00-princípios
 **Decisão:** a 08 se divide em 08a (experiências avulsas) e 08b (viagens, que ligam restaurantes e experiências a um destino). Na 08a a experiência usa `items` com `kind = 'experience'`, cadastro só manual (título, local, link), listas "Quero fazer" / "Feito", registros em `entries` (cada vez que fizeram), nota única `{nota}` 1–5 às cegas (como filme) e favorito; rota `/experiencias` e 4º item na navegação. Entram junto as correções da 06: rótulos por kind num mapa único (`kind-labels.ts`, com "Apagar sessão" no filme), `toggleRewatch` só em filme e recomendação descartando filme já cadastrado à mão pelo título. Depois da 07 (medição em produção): home 0,40 s, `/filmes` 0,18 s, restaurantes 0,13 s, ranking 0,15 s. Plano em `docs/superpowers/plans/2026-12-07-08a-experiencias.md`.

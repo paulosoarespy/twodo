@@ -133,7 +133,7 @@ Mesmo padrão para `/api/places/search` e `/api/places/nearby` (sugestões da vi
 - `addMovie(tmdbId, status)` recebe só o id; título, pôster e metadata vêm do TMDB no servidor. `metadata`: `year`, `overview`, `genres`, `genre_ids`, `tmdb_rating` (0–10), `runtime`, `original_title`.
 - Listas: Quero assistir (`status = want`), Assistidos (`done`), Rever (`rewatch`), Favoritos (`favorite`). Assistir = `entries`; nota = `ratings` com `{nota}` 1–5, às cegas. `ratings_validate` valida por `kind` (restaurante: critérios; filme: só `nota`).
 - A nota de vocês no card só aparece quando todos que avaliaram estão visíveis (`blindMovieScore` + `rating_authors`).
-- Recomendação na home ("Filme para hoje"): gêneros dos favoritos do espaço → `/discover/movie`, senão `/trending/movie/week`; exclui filmes do TMDB já no espaço e sem pôster; escolha estável por `space_id + dia` (a mesma para os dois). Sem sugestão, o card não aparece.
+- Recomendação na home ("Filme para hoje"): gêneros dos favoritos do espaço → `/discover/movie`, senão `/trending/movie/week`; exclui filmes do TMDB já no espaço, filmes com o mesmo título normalizado (pega os manuais) e sem pôster; escolha estável por `space_id + dia` (a mesma para os dois). Sem sugestão, o card não aparece.
 - Ações compartilhadas (`items`, `entries`, `ratings`, `tags`) revalidam a frente pelo `kind` (`src/lib/revalidate.ts`).
 
 ### Busca de lugares por provedor
@@ -170,7 +170,7 @@ twodo/
     │   │   ├── page.tsx     # home + recomendação
     │   │   ├── restaurantes/
     │   │   ├── filmes/
-    │   │   ├── experiencias/
+    │   │   ├── experiencias/   # lista, nova, [id] (08a)
     │   │   ├── viagens/
     │   │   └── linha-do-tempo/
     │   └── api/
@@ -199,3 +199,6 @@ twodo/
 - Fotos no bucket `photos/{space_id}/{item_id}/...`, com policy de Storage por membro do space.
 - Variáveis de ambiente em `.env.local` (nunca commitadas); `.env.example` no repo.
 - Nada de nomes reais no código, seeds ou docs: usar `user_a` / `user_b`.
+
+## Rótulos por tipo de item
+Textos que mudam entre restaurante, filme e experiência (botão de registrar, apagar, estado vazio, data, alt da foto, duplicado) vêm de `kindLabels(kind)` em `src/lib/kind-labels.ts`. Componentes de `entries` recebem `kind`. Experiência usa a mesma nota única `{nota}` 1–5 do filme (`ratings_validate`, ramo `movie`/`experience`).

@@ -14,7 +14,7 @@ type Props = {
   itemId: string;
   visitCount: number;
   initial?: Partial<Criteria>;
-  onDone?: () => void;
+  onDone?: (state: { revealed: boolean }) => void;
 };
 
 function ScoreRow({
@@ -71,7 +71,7 @@ export function RatingForm({ itemId, visitCount, initial, onDone }: Props) {
   const locked = visitCount < CONSISTENCY_MIN_VISITS;
 
   useEffect(() => {
-    if (state.ok) onDone?.();
+    if (state.ok) onDone?.({ revealed: Boolean(state.revealed) });
   }, [state, onDone]);
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {

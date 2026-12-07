@@ -38,6 +38,7 @@ async function Restaurant({ params }: PageProps<"/restaurantes/[id]">) {
           <>
             <RatingSummary
               ratings={item.ratings}
+              pendingAuthors={item.pendingAuthors}
               visitCount={item.visit_count}
               googleRating={meta(item).google_rating}
               memberCount={members.length}

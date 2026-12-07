@@ -1,0 +1,82 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import { buttonVariants } from "@/components/ui/button";
+import { RestaurantCard } from "@/components/restaurants/restaurant-card";
+import { guard } from "@/lib/redirect-if-needed";
+import { countRestaurants, listRestaurants, spaceTags, type ItemStatus } from "@/lib/items";
+import { TagFilter } from "@/components/restaurants/tag-filter";
+import { cn } from "@/lib/utils";
+
+const TABS: { key: string; status: ItemStatus; label: string }[] = [
+  { key: "quero", status: "want", label: "Quero ir" },
+  { key: "fomos", status: "done", label: "Já fomos" },
+];
+
+async function Restaurants({ searchParams }: PageProps<"/restaurantes">) {
+  await guard("/restaurantes");
+  const { aba, tag: rawTag } = await searchParams;
+  const tab = TABS.find((t) => t.key === aba) ?? TABS[0];
+  const tag = typeof rawTag === "string" ? rawTag : undefined;
+  const [items, counts, tags] = await Promise.all([
+    listRestaurants(tab.status, tag),
+    countRestaurants(),
+    spaceTags(),
+  ]);
+
+  return (
+    <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
+      <header className="flex items-center justify-between">
+        <h1 className="text-2xl font-semibold tracking-tight">Restaurantes</h1>
+        <div className="flex gap-2">
+          <Link href={`/restaurantes/ranking${tag ? `?tag=${encodeURIComponent(tag)}` : ""}`} className={buttonVariants({ size: "sm", variant: "outline" })}>
+            Ranking
+          </Link>
+          <Link href="/restaurantes/novo" className={buttonVariants({ size: "sm" })}>
+            Adicionar
+          </Link>
+        </div>
+      </header>
+
+      <nav aria-label="Listas" className="grid grid-cols-2 rounded-lg bg-muted p-1 text-sm">
+        {TABS.map((t) => (
+          <Link
+            key={t.key}
+            href={`/restaurantes?aba=${t.key}${tag ? `&tag=${encodeURIComponent(tag)}` : ""}`}
+            aria-current={t === tab ? "page" : undefined}
+            className={cn(
+              "rounded-md py-1.5 text-center",
+              t === tab ? "bg-background font-medium shadow-sm" : "text-muted-foreground",
+            )}
+          >
+            {t.label} ({counts[t.status]})
+          </Link>
+        ))}
+      </nav>
+
+      <TagFilter tags={tags} active={tag} basePath="/restaurantes" params={{ aba: tab.key }} />
+
+      {items.length === 0 ? (
+        <div className="flex flex-col items-center gap-3 py-12 text-center text-sm text-muted-foreground">
+          <p>Nenhum restaurante aqui ainda.</p>
+          <Link href="/restaurantes/novo" className={buttonVariants()}>
+            Adicionar restaurante
+          </Link>
+        </div>
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {items.map((item) => (
+            <RestaurantCard key={item.id} item={item} />
+          ))}
+        </ul>
+      )}
+    </main>
+  );
+}
+
+export default function RestaurantsPage(props: PageProps<"/restaurantes">) {
+  return (
+    <Suspense>
+      <Restaurants {...props} />
+    </Suspense>
+  );
+}

@@ -46,4 +46,6 @@ Gerenciador: **npm** (Node 24). Antes de escrever código Next, consultar `node_
 | `npm run db:push` | aplica migrations no projeto Supabase linkado |
 | `npm run db:types` | gera `src/types/database.ts` a partir do banco |
 
+Variáveis da busca de lugares (só servidor): `PLACES_PROVIDER` (`geoapify` padrão ou `google`), `GEOAPIFY_API_KEY`, `PLACES_BIAS` (`"<lon>,<lat>"`, opcional) e `GOOGLE_PLACES_API_KEY` (só com `google`). Ver "Voltar ao Google" no `arquitetura.md`.
+
 Supabase roda só na nuvem (sem Docker). Uma vez por máquina: `npx supabase login` e `npx supabase link --project-ref <ref>`.

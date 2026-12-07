@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatScore, memberScore, ratingErrorMessage, spaceScore } from "./ratings";
+import { formatScore, memberScore, ratingErrorMessage, spaceScore, wasRevealed } from "./ratings";
 
 const c = { ambiente: 4, comida: 5, atendimento: 3 };
 
@@ -32,5 +32,13 @@ describe("ratingErrorMessage", () => {
       "Consistência libera depois de 3 visitas",
     );
     expect(ratingErrorMessage({ message: "x" })).toBe("Algo deu errado. Tente de novo.");
+  });
+});
+
+describe("wasRevealed", () => {
+  it("revela quando eu não tinha avaliado e o outro sim", () => {
+    expect(wasRevealed({ mine: false, others: 1 })).toBe(true);
+    expect(wasRevealed({ mine: true, others: 1 })).toBe(false);
+    expect(wasRevealed({ mine: false, others: 0 })).toBe(false);
   });
 });

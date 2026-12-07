@@ -16,4 +16,14 @@ describe("RankingList", () => {
     const positions = screen.getAllByTestId("ranking-position").map((el) => el.textContent);
     expect(positions).toEqual(["1", "2", "3"]);
   });
+
+  it("lista começa em start", () => {
+    render(<RankingList items={[item("4", 3.5)] as never} start={3} />);
+    expect(screen.getByTestId("ranking-position").textContent).toBe("4");
+  });
+
+  it("lista vazia com start não mostra convite", () => {
+    render(<RankingList items={[]} start={3} />);
+    expect(screen.queryByText(/Avalie um restaurante/)).toBeNull();
+  });
 });

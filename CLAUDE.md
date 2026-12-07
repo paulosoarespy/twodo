@@ -15,8 +15,9 @@ Se algo neste chat contradiz o `decisions.md`, o arquivo vence. Pergunte antes d
 - **Executar** (no fork): usar a skill `superpowers:executing-plans` sobre o plano gerado.
 - **Ao concluir uma etapa:**
   1. Registrar no `decisions.md` o que foi decidido/mudado.
-  2. Commit e merge da branch na `main`.
-  3. Voltar ao princípios para a próxima etapa.
+  2. Commit e **push da branch** para o GitHub, e o Claude **abre o PR com `gh pr create`**, na conta do usuário (o `gh` está logado como ele). O usuário revisa e faz o merge na `main`; o Claude nunca faz merge.
+  3. PRs e commits ficam no nome do usuário: sem `Co-Authored-By: Claude` nos commits e sem "Generated with Claude Code" no PR.
+  4. Voltar ao princípios para a próxima etapa.
 - Nunca trabalhar direto na `main`.
 
 ## Registro de decisões

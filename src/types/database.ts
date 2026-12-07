@@ -348,6 +348,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      has_rated: { Args: { p_item_id: string }; Returns: boolean }
       invite_preview: {
         Args: { p_code: string }
         Returns: {
@@ -375,6 +376,7 @@ export type Database = {
         }
       }
       photo_space_id: { Args: { p_name: string }; Returns: string }
+      rating_authors: { Args: { p_item_id: string }; Returns: string[] }
       shares_space_with: { Args: { p_user_id: string }; Returns: boolean }
     }
     Enums: {

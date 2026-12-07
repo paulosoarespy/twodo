@@ -1,0 +1,1 @@
+-- Vazia: aplicada por engano antes do conteúdo; ver 20261207021500_ratings_blind_rls.sql.

@@ -80,7 +80,8 @@ describe("ratings", () => {
     }
   });
 
-  it("user_b vê a avaliação de user_a mas não altera", async () => {
+  it("user_b vê a avaliação de user_a (depois de avaliar) mas não altera", async () => {
+    await rate(userB, doneId, base);
     const { data } = await userB.client.from("ratings").select("author_id").eq("item_id", doneId);
     expect(data?.map((r) => r.author_id)).toContain(userA.id);
     const { data: updated } = await userB.client
@@ -106,5 +107,48 @@ describe("ratings", () => {
   it("user_c (outro espaço) não vê nada", async () => {
     const { data } = await userC.client.from("ratings").select("id").eq("item_id", doneId);
     expect(data).toEqual([]);
+  });
+});
+
+describe("nota às cegas", () => {
+  let itemId: string;
+  beforeAll(async () => {
+    itemId = (
+      await userA.client
+        .from("items")
+        .insert({ space_id: spaceId, kind: "restaurant", source: "manual", title: "Às cegas" })
+        .select("id")
+        .single()
+    ).data!.id;
+    await visit(userA, itemId);
+    await rate(userB, itemId, base);
+  });
+
+  const visible = async () =>
+    (await userA.client.from("ratings").select("author_id").eq("item_id", itemId)).data ?? [];
+
+  it("user_b avalia; user_a não vê a avaliação de user_b", async () => {
+    expect(await visible()).toEqual([]);
+  });
+
+  it("user_a vê que user_b avaliou", async () => {
+    const { data, error } = await userA.client.rpc("rating_authors", { p_item_id: itemId });
+    expect(error).toBeNull();
+    expect(data).toEqual([userB.id]);
+  });
+
+  it("depois de avaliar, user_a vê as duas", async () => {
+    await rate(userA, itemId, base);
+    expect(await visible()).toHaveLength(2);
+  });
+
+  it("apagar a própria avaliação esconde de novo", async () => {
+    await userA.client.from("ratings").delete().eq("item_id", itemId).eq("author_id", userA.id);
+    expect(await visible()).toEqual([]);
+  });
+
+  it("user_c (outro espaço) não vê autores", async () => {
+    const { data } = await userC.client.rpc("rating_authors", { p_item_id: itemId });
+    expect(data ?? []).toEqual([]);
   });
 });

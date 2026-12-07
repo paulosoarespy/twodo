@@ -4,8 +4,9 @@ import { PlacePlaceholder } from "@/components/restaurants/place-placeholder";
 import { googleDiff, groupByTier, TIER_LABEL } from "@/lib/ranking";
 import { formatScore } from "@/lib/ratings";
 
-export function RankingList({ items }: { items: RankedItem[] }) {
+export function RankingList({ items, start = 0 }: { items: RankedItem[]; start?: number }) {
   if (items.length === 0) {
+    if (start > 0) return null;
     return (
       <p className="py-12 text-center text-sm text-muted-foreground">
         Avalie um restaurante para ele aparecer no ranking
@@ -25,7 +26,7 @@ export function RankingList({ items }: { items: RankedItem[] }) {
           </h2>
           <ol className="flex flex-col gap-2">
             {group.items.map((item, i) => {
-              const position = offsets[g] + i + 1;
+              const position = start + offsets[g] + i + 1;
               const diff = googleDiff(item.score, meta(item).google_rating);
               return (
                 <li key={item.id}>

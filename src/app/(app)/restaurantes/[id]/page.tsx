@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { DetailSkeleton } from "@/components/page-skeletons";
 import { AddEntry } from "@/components/entries/add-entry";
 import { DeleteEntryButton } from "@/components/entries/delete-entry-button";
 import { EntryList } from "@/components/entries/entry-list";
@@ -16,8 +17,11 @@ import { guard } from "@/lib/redirect-if-needed";
 
 async function Restaurant({ params }: PageProps<"/restaurantes/[id]">) {
   const { id } = await params;
-  const { userId, members } = await guard(`/restaurantes/${id}`);
-  const [item, tags] = await Promise.all([getRestaurant(id), spaceTags()]);
+  const [{ userId, members }, item, tags] = await Promise.all([
+    guard(`/restaurantes/${id}`),
+    getRestaurant(id),
+    spaceTags(),
+  ]);
   if (!item) notFound();
   const negatives = item.entries.filter((e) => e.negative);
 
@@ -73,7 +77,7 @@ async function Restaurant({ params }: PageProps<"/restaurantes/[id]">) {
 
 export default function RestaurantPage(props: PageProps<"/restaurantes/[id]">) {
   return (
-    <Suspense>
+    <Suspense fallback={<DetailSkeleton />}>
       <Restaurant {...props} />
     </Suspense>
   );

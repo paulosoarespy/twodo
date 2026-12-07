@@ -2,7 +2,8 @@ import "server-only";
 import { connection } from "next/server";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
-import { fetchMembers, type Member } from "@/lib/members";
+import type { Member } from "@/lib/members";
+import { timed } from "@/lib/timing";
 import type { Database } from "@/types/database";
 
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
@@ -23,11 +24,11 @@ export const getSessionState = cache(async (): Promise<SessionState> => {
   // Sessão é sempre por requisição; o client do Supabase lê o relógio (expiração do token).
   await connection();
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims valida o JWT localmente (chaves ES256 do projeto), sem ida ao servidor de Auth.
+  const { data: claims } = await timed("session getClaims", () => supabase.auth.getClaims());
+  const userId = claims?.claims.sub;
 
-  if (!user) {
+  if (!userId) {
     return {
       userId: null,
       profile: null,
@@ -39,21 +40,18 @@ export const getSessionState = cache(async (): Promise<SessionState> => {
     };
   }
 
-  const [{ data: profile }, { data: membership }] = await Promise.all([
-    supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
-    supabase
-      .from("space_members")
-      .select("spaces(*)")
-      .eq("user_id", user.id)
-      .maybeSingle(),
-  ]);
-
-  const space = (membership?.spaces as Space | null) ?? null;
-  const members = space ? await fetchMembers(supabase, space.id) : [];
+  // Perfil, espaço e membros numa consulta só (função session_state, RLS continua valendo).
+  const { data, error } = await timed("session state", async () => supabase.rpc("session_state"));
+  // Falha de rede não pode parecer "sem perfil" (mandaria para o onboarding): vira erro da página.
+  if (error) throw new Error(`session_state: ${error.message}`);
+  const state = (data ?? {}) as { profile?: Profile | null; space?: Space | null; members?: Member[] };
+  const profile = state.profile ?? null;
+  const space = state.space ?? null;
+  const members = state.members ?? [];
 
   return {
-    userId: user.id,
-    profile: profile ?? null,
+    userId,
+    profile,
     space,
     members,
     signedIn: true,

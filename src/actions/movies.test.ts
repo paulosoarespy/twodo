@@ -42,7 +42,7 @@ beforeEach(() => {
   upserted = null;
   cachedMovie.mockReset();
   vi.mocked(createClient).mockResolvedValue({
-    auth: { getUser: async () => ({ data: { user: { id: "me" } } }) },
+    auth: { getClaims: async () => ({ data: { claims: { sub: "me" } } }) },
     rpc: async () => ({ data: [], error: null }),
     storage: { from: () => ({ list: async () => ({ data: [] }), remove: async () => ({}) }) },
     from: (table: string) => {

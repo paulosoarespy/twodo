@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { HomeSkeleton } from "@/components/page-skeletons";
 import { ManualForm } from "@/components/restaurants/manual-form";
 import { PlaceSearch } from "@/components/restaurants/place-search";
 import { placesAttribution } from "@/lib/places";
@@ -23,7 +24,7 @@ async function NewRestaurant({ searchParams }: PageProps<"/restaurantes/novo">) 
 
 export default function NewRestaurantPage(props: PageProps<"/restaurantes/novo">) {
   return (
-    <Suspense>
+    <Suspense fallback={<HomeSkeleton />}>
       <NewRestaurant {...props} />
     </Suspense>
   );

@@ -5,10 +5,9 @@ import { getPlacesProvider } from "@/lib/places";
 
 export async function GET(request: NextRequest) {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Entre para buscar." }, { status: 401 });
+  // getClaims valida o JWT localmente (ES256), sem ida ao servidor de Auth.
+  const { data: claims } = await supabase.auth.getClaims();
+  if (!claims?.claims.sub) return NextResponse.json({ error: "Entre para buscar." }, { status: 401 });
 
   const q = (request.nextUrl.searchParams.get("q") ?? "").trim();
   if (q.length < 2) {

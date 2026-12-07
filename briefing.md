@@ -60,9 +60,11 @@ Qualquer pessoa pode usar: entra com Google, cria um **espaço** e convida a out
 2. Auth + onboarding + espaço/convite + tema por usuário
 3. Restaurantes (03a e 03b)
 4. Branding (marca oficial, personagens)
-5. Filmes
-6. Experiências e viagens
-7. Linha do tempo, decide por nós, match
+5. Experiência dos restaurantes (nota às cegas, pódio)
+6. Filmes
+7. Performance
+8. Experiências e viagens (+ "Apagar sessão" no filme)
+9. Linha do tempo, decide por nós, match
 
 ## Identidade visual
 - Nome: **TwoDo**.

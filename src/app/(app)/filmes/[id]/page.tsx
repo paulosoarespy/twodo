@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { DetailSkeleton } from "@/components/page-skeletons";
 import { AddEntry } from "@/components/entries/add-entry";
 import { DeleteEntryButton } from "@/components/entries/delete-entry-button";
 import { EntryList } from "@/components/entries/entry-list";
@@ -13,8 +14,7 @@ import { guard } from "@/lib/redirect-if-needed";
 
 async function Movie({ params }: PageProps<"/filmes/[id]">) {
   const { id } = await params;
-  const { userId, members } = await guard(`/filmes/${id}`);
-  const item = await getMovieDetail(id);
+  const [{ userId, members }, item] = await Promise.all([guard(`/filmes/${id}`), getMovieDetail(id)]);
   if (!item) notFound();
   const meta = movieMeta(item);
 
@@ -64,7 +64,7 @@ async function Movie({ params }: PageProps<"/filmes/[id]">) {
 
 export default function MoviePage(props: PageProps<"/filmes/[id]">) {
   return (
-    <Suspense>
+    <Suspense fallback={<DetailSkeleton />}>
       <Movie {...props} />
     </Suspense>
   );

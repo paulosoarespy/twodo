@@ -51,4 +51,6 @@ Variáveis da busca de lugares (só servidor): `PLACES_PROVIDER` (`geoapify` pad
 
 Filmes (só servidor): `TMDB_API_KEY` = **API Read Access Token (v4)** do TMDB. Sem ela, busca e recomendação ficam desligadas e o cadastro manual continua funcionando.
 
+Medição de tempo: `PERF_LOG=1` (só servidor) loga `[perf] <etapa> <ms>ms`; desligado por padrão. Ver `docs/performance.md`.
+
 Supabase roda só na nuvem (sem Docker). Uma vez por máquina: `npx supabase login` e `npx supabase link --project-ref <ref>`.

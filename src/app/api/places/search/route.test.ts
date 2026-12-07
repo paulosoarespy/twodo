@@ -2,9 +2,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
-const getUser = vi.fn();
+const getClaims = vi.fn();
 vi.mock("@/lib/supabase/server", () => ({
-  createClient: async () => ({ auth: { getUser } }),
+  createClient: async () => ({ auth: { getClaims } }),
 }));
 const search = vi.fn();
 vi.mock("@/lib/places-cache", () => ({ cachedSearchPlaces: (q: string) => search(q) }));
@@ -14,13 +14,13 @@ import { GET } from "./route";
 const req = (q: string) => new NextRequest(`http://localhost/api/places/search?q=${encodeURIComponent(q)}`);
 
 beforeEach(() => {
-  getUser.mockResolvedValue({ data: { user: { id: "u1" } } });
+  getClaims.mockResolvedValue({ data: { claims: { sub: "u1" } } });
   search.mockReset();
 });
 
 describe("GET /api/places/search", () => {
   it("sem login → 401", async () => {
-    getUser.mockResolvedValue({ data: { user: null } });
+    getClaims.mockResolvedValue({ data: null });
     expect((await GET(req("pizza"))).status).toBe(401);
   });
 

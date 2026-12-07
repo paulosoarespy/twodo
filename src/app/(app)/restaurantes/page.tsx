@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { ListSkeleton } from "@/components/page-skeletons";
 import { buttonVariants } from "@/components/ui/button";
 import { RestaurantCard } from "@/components/restaurants/restaurant-card";
 import { guard } from "@/lib/redirect-if-needed";
@@ -13,11 +14,11 @@ const TABS: { key: string; status: ItemStatus; label: string }[] = [
 ];
 
 async function Restaurants({ searchParams }: PageProps<"/restaurantes">) {
-  await guard("/restaurantes");
   const { aba, tag: rawTag } = await searchParams;
   const tab = TABS.find((t) => t.key === aba) ?? TABS[0];
   const tag = typeof rawTag === "string" ? rawTag : undefined;
-  const [items, counts, tags] = await Promise.all([
+  const [, items, counts, tags] = await Promise.all([
+    guard("/restaurantes"),
     listRestaurants(tab.status, tag),
     countRestaurants(),
     spaceTags(),
@@ -75,7 +76,7 @@ async function Restaurants({ searchParams }: PageProps<"/restaurantes">) {
 
 export default function RestaurantsPage(props: PageProps<"/restaurantes">) {
   return (
-    <Suspense>
+    <Suspense fallback={<ListSkeleton />}>
       <Restaurants {...props} />
     </Suspense>
   );

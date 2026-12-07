@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { ListSkeleton } from "@/components/page-skeletons";
 import { RankingPodium } from "@/components/restaurants/ranking-podium";
 import { RankingList } from "@/components/restaurants/ranking-list";
 import { listRanked, spaceTags } from "@/lib/items";
@@ -7,10 +8,13 @@ import { TagFilter } from "@/components/restaurants/tag-filter";
 import { guard } from "@/lib/redirect-if-needed";
 
 async function Ranking({ searchParams }: PageProps<"/restaurantes/ranking">) {
-  await guard("/restaurantes/ranking");
   const { tag } = await searchParams;
   const active = typeof tag === "string" ? tag : undefined;
-  const [items, tags] = await Promise.all([listRanked(active), spaceTags()]);
+  const [items, tags] = await Promise.all([
+    listRanked(active),
+    spaceTags(),
+    guard("/restaurantes/ranking"),
+  ]);
   return (
     <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
       <Link href="/restaurantes?aba=fomos" className="text-sm text-muted-foreground">
@@ -26,7 +30,7 @@ async function Ranking({ searchParams }: PageProps<"/restaurantes/ranking">) {
 
 export default function RankingPage(props: PageProps<"/restaurantes/ranking">) {
   return (
-    <Suspense>
+    <Suspense fallback={<ListSkeleton />}>
       <Ranking {...props} />
     </Suspense>
   );

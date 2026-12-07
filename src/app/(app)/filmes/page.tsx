@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { ListSkeleton } from "@/components/page-skeletons";
 import { buttonVariants } from "@/components/ui/button";
 import { MovieCard } from "@/components/movies/movie-card";
 import { guard } from "@/lib/redirect-if-needed";
@@ -14,9 +15,9 @@ const LISTS: { key: MovieList; label: string }[] = [
 ];
 
 async function Movies({ searchParams }: PageProps<"/filmes">) {
-  await guard("/filmes");
   const list = parseMovieList((await searchParams).lista);
-  const [items, counts] = await Promise.all([listMovies(list), countMovies()]);
+  // Sessão e dados em paralelo: o RLS já limita os dados; o guard só decide o redirecionamento.
+  const [, items, counts] = await Promise.all([guard("/filmes"), listMovies(list), countMovies()]);
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
@@ -63,7 +64,7 @@ async function Movies({ searchParams }: PageProps<"/filmes">) {
 
 export default function MoviesPage(props: PageProps<"/filmes">) {
   return (
-    <Suspense>
+    <Suspense fallback={<ListSkeleton />}>
       <Movies {...props} />
     </Suspense>
   );

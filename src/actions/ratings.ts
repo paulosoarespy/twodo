@@ -50,9 +50,9 @@ export async function saveRating(
 
   const [{ data: authors }, { data: auth }] = await Promise.all([
     supabase.rpc("rating_authors", { p_item_id: item.id }),
-    supabase.auth.getUser(),
+    supabase.auth.getClaims(),
   ]);
-  const me = auth.user?.id;
+  const me = auth?.claims.sub;
   const ids = authors ?? [];
   const revealed = wasRevealed({
     mine: ids.includes(me ?? ""),

@@ -1,7 +1,8 @@
 import "server-only";
 import { timed } from "@/lib/timing";
+import { getSessionState } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
-import { fetchMembers, type Member } from "@/lib/members";
+import type { Member } from "@/lib/members";
 import { blindMovieScore, type MovieCriteria } from "@/lib/ratings";
 import { PHOTO_BUCKET, type Item } from "@/lib/items";
 import type { EntryView } from "@/components/entries/entry-list";
@@ -84,20 +85,20 @@ export type MovieDetail = Item & {
 async function getMovieDetailImpl(id: string): Promise<MovieDetail | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const supabase = await createClient();
-  const { data: item } = await supabase.from("items").select("*").eq("id", id).eq("kind", "movie").maybeSingle();
-  if (!item) return null;
-
-  const [{ data: entries }, members, { data: ratingRows }, { data: authorIds }] = await Promise.all([
+  // Item, registros, notas e membros (da sessão, já em cache) em paralelo.
+  const [{ data: item }, { data: entries }, members, { data: ratingRows }, { data: authorIds }] = await Promise.all([
+    supabase.from("items").select("*").eq("id", id).eq("kind", "movie").maybeSingle(),
     supabase
       .from("entries")
       .select("*")
       .eq("item_id", id)
       .order("date", { ascending: false })
       .order("created_at", { ascending: false }),
-    fetchMembers(supabase, item.space_id),
+    getSessionState().then((st) => st.members),
     supabase.from("ratings").select("author_id, criteria, updated_at").eq("item_id", id),
     supabase.rpc("rating_authors", { p_item_id: id }),
   ]);
+  if (!item) return null;
   const rows = entries ?? [];
   const paths = rows.map((e) => e.photo_path).filter((p): p is string => Boolean(p));
   const signed = new Map<string, string>();

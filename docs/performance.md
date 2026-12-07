@@ -27,3 +27,11 @@ Deslogado (só proxy + redirecionamento para `/login`): ~200 ms.
 6. Página: 1–3 rodadas próprias (ex.: `/filmes` lista + contagem; detalhe: item → (entries ∥ membros ∥ ratings ∥ rating_authors) → URLs assinadas).
 
 São ~6–8 rodadas em série, cada uma iad1 ↔ São Paulo (~120 ms de ida e volta, mais o processamento) → 0,8–1,5 s só de rede, o que bate com as medianas.
+
+## Esperas em série corrigidas (07)
+- Sessão: `getUser` no proxy + `getUser` na página + perfil ∥ membership + 2 consultas de membros → `getClaims` local (proxy e página) + 1 `rpc("session_state")`.
+- Páginas `/filmes`, `/filmes/[id]`, `/restaurantes`, `/restaurantes/[id]`, `/restaurantes/ranking`: o `guard` (sessão) roda em paralelo com as consultas da página.
+- Detalhe do filme e do restaurante: item, registros, notas e quem avaliou em paralelo; membros vêm da sessão (já em cache na requisição), sem consulta extra.
+- Ações e rotas de API: `getUser` → `getClaims` (`saveRating`, `saveProfile`, `/api/movies/search`, `/api/places/search`, `/api/places/photo`).
+- Região das funções: `gru1` (São Paulo), junto do Supabase.
+- `revalidatePath(..., "layout")` mantido: sem medição por etapa da ação (o preview não aceita login), não há número que justifique mudar.

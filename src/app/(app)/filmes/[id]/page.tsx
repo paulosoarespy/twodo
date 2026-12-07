@@ -14,8 +14,7 @@ import { guard } from "@/lib/redirect-if-needed";
 
 async function Movie({ params }: PageProps<"/filmes/[id]">) {
   const { id } = await params;
-  const { userId, members } = await guard(`/filmes/${id}`);
-  const item = await getMovieDetail(id);
+  const [{ userId, members }, item] = await Promise.all([guard(`/filmes/${id}`), getMovieDetail(id)]);
   if (!item) notFound();
   const meta = movieMeta(item);
 

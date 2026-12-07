@@ -17,8 +17,11 @@ import { guard } from "@/lib/redirect-if-needed";
 
 async function Restaurant({ params }: PageProps<"/restaurantes/[id]">) {
   const { id } = await params;
-  const { userId, members } = await guard(`/restaurantes/${id}`);
-  const [item, tags] = await Promise.all([getRestaurant(id), spaceTags()]);
+  const [{ userId, members }, item, tags] = await Promise.all([
+    guard(`/restaurantes/${id}`),
+    getRestaurant(id),
+    spaceTags(),
+  ]);
   if (!item) notFound();
   const negatives = item.entries.filter((e) => e.negative);
 

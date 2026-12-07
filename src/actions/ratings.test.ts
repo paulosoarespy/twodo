@@ -20,7 +20,7 @@ function chain(result: unknown) {
 beforeEach(() => {
   authors = [OTHER];
   vi.mocked(createClient).mockResolvedValue({
-    auth: { getUser: async () => ({ data: { user: { id: ME } } }) },
+    auth: { getClaims: async () => ({ data: { claims: { sub: ME } } }) },
     rpc: async () => ({ data: [...authors], error: null }),
     from: (table: string) => {
       if (table === "items") return chain({ data: { id: "i", space_id: "s", status: "done" } });

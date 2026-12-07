@@ -8,10 +8,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Foto inválida." }, { status: 400 });
   }
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Entre para ver." }, { status: 401 });
+  // getClaims valida o JWT localmente (ES256), sem ida ao servidor de Auth.
+  const { data: claims } = await supabase.auth.getClaims();
+  if (!claims?.claims.sub) return NextResponse.json({ error: "Entre para ver." }, { status: 401 });
 
   try {
     const upstream = await fetchPlacePhoto(name);

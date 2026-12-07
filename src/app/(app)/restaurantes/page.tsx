@@ -14,11 +14,11 @@ const TABS: { key: string; status: ItemStatus; label: string }[] = [
 ];
 
 async function Restaurants({ searchParams }: PageProps<"/restaurantes">) {
-  await guard("/restaurantes");
   const { aba, tag: rawTag } = await searchParams;
   const tab = TABS.find((t) => t.key === aba) ?? TABS[0];
   const tag = typeof rawTag === "string" ? rawTag : undefined;
-  const [items, counts, tags] = await Promise.all([
+  const [, items, counts, tags] = await Promise.all([
+    guard("/restaurantes"),
     listRestaurants(tab.status, tag),
     countRestaurants(),
     spaceTags(),

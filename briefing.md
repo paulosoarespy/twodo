@@ -14,9 +14,9 @@ Qualquer pessoa pode usar: entra com Google, cria um **espaço** e convida a out
 
 ## Usuários e identidade
 - Login com Google.
-- **Onboarding no primeiro login:** nome de exibição, ícone (avatar/emoji) e cor.
+- **Onboarding no primeiro login:** nome de exibição, personagem (forma) e cor. Dá para trocar depois em `/perfil`.
 - **Tema por usuário:** a cor escolhida vira a cor primária do app para quem está logado (botões primários, destaques, estados ativos). Cada pessoa vê o app na sua cor.
-- No conteúdo compartilhado, cada autor aparece com seu ícone e cor (ex.: comentário com marcador da cor do autor).
+- No conteúdo compartilhado, cada autor aparece com seu personagem na cor dele (ex.: visita e nota com o avatar do autor).
 - Na documentação e no código, os usuários são sempre genéricos: `user_a`, `user_b`, `member`, `author`.
 
 ## Frentes (MVP)
@@ -66,9 +66,10 @@ Qualquer pessoa pode usar: entra com Google, cria um **espaço** e convida a out
 
 ## Identidade visual
 - Nome: **TwoDo**.
-- Símbolo: dois pontos lado a lado, cada um na cor de um membro.
+- Personagens: seis formas (hexágono, flor, círculo, quadrado, triângulo, gota) com dois olhinhos brancos; cada pessoa escolhe a sua.
+- Símbolo da dupla: os dois personagens lado a lado, cada um na cor de um membro. Logo oficial: hexágono azul + flor rosa.
 - Visual moderno e minimalista, baseado em componentes de biblioteca (shadcn/ui).
-- Cores padrão sugeridas no onboarding: azul `#2563EC` e rosa `#FF97D2` (entre outras opções).
+- Paleta de perfil (8 cores): Azul `#2563EB`, Rosa `#FF2FD0`, Verde, Laranja, Roxo, Amarelo, Ciano e Vermelho. Fontes Instrument Serif (títulos) e Instrument Sans (interface). Kit completo em `docs/brand/`.
 
 ## Projeto aberto
 O repositório será público. Além do app, ele documenta **como foi construído**: decisões em `decisions.md`, arquitetura em `arquitetura.md` e o método de desenvolvimento em `CLAUDE.md`.

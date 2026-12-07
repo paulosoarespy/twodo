@@ -28,7 +28,7 @@ Toda decisão relevante (stack, modelo de dados, regra de negócio, mudança de 
 - Chaves de API só no servidor (`/api/*`, Server Actions). Nunca no cliente.
 - Toda tabela de conteúdo tem RLS por `space_id`.
 - Toda ação de usuário grava o autor (`created_by` / `author_id`).
-- Cor primária vem de `profiles.color` via CSS variable `--primary`; não hardcodar cores de usuário.
+- Cor primária vem de `profiles.color` via CSS variables `--primary` / `--primary-strong` (texto colorido) / `--primary-soft` (fundos e badges); conteúdo de outro autor usa `authorColor()`. Não hardcodar cores de usuário; azul/rosa só no logo oficial. Marca em `docs/brand/design-system.md`.
 - Preferir componentes shadcn/ui a componentes do zero.
 - Responder e documentar em português.
 

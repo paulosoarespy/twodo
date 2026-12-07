@@ -38,6 +38,7 @@ async function tmdb<T>(path: string, params: Record<string, string> = {}): Promi
   try {
     res = await fetch(url.toString(), {
       headers: { Authorization: `Bearer ${key}`, Accept: "application/json" },
+      signal: AbortSignal.timeout(5000),
     });
   } catch {
     throw new TmdbUnavailable();

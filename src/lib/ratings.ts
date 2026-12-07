@@ -57,3 +57,12 @@ export function movieSpaceScore(ratings: { criteria: MovieCriteria }[]): number 
   if (ratings.length === 0) return null;
   return ratings.reduce((acc, r) => acc + r.criteria.nota, 0) / ratings.length;
 }
+
+/** Nota às cegas: só mostra a média quando todos que avaliaram estão visíveis para mim. */
+export function blindMovieScore(
+  visible: { author_id: string; criteria: MovieCriteria }[],
+  authorIds: string[],
+): number | null {
+  if (authorIds.some((a) => !visible.some((r) => r.author_id === a))) return null;
+  return movieSpaceScore(visible);
+}

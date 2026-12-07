@@ -53,3 +53,15 @@ describe("movieSpaceScore", () => {
     expect(movieSpaceScore([])).toBeNull();
   });
 });
+
+import { blindMovieScore } from "./ratings";
+
+describe("blindMovieScore", () => {
+  const r = (author_id: string, nota: number) => ({ author_id, criteria: { nota } });
+  it("esconde enquanto alguém que avaliou não está visível", () => {
+    expect(blindMovieScore([r("a", 4)], ["a", "b"])).toBeNull();
+  });
+  it("todos visíveis → média", () => {
+    expect(blindMovieScore([r("a", 4), r("b", 5)], ["a", "b"])).toBe(4.5);
+  });
+});

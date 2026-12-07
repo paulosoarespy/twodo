@@ -92,3 +92,16 @@ describe("getMovie", () => {
     expect(r?.metadata.genre_ids).toEqual([28, 35]);
   });
 });
+
+describe("timeout", () => {
+  it("fetch abortado → TmdbUnavailable e usa signal", async () => {
+    let signal: unknown;
+    const fn = vi.fn(async (_u: string, init?: RequestInit) => {
+      signal = init?.signal;
+      throw new DOMException("timeout", "TimeoutError");
+    });
+    vi.stubGlobal("fetch", fn);
+    await expect(getMovie(1)).rejects.toBeInstanceOf(TmdbUnavailable);
+    expect(signal).toBeInstanceOf(AbortSignal);
+  });
+});

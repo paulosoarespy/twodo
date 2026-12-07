@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { fetchMembers, type Member } from "@/lib/members";
-import { movieSpaceScore, type MovieCriteria } from "@/lib/ratings";
+import { blindMovieScore, type MovieCriteria } from "@/lib/ratings";
 import { PHOTO_BUCKET, type Item } from "@/lib/items";
 import type { EntryView } from "@/components/entries/entry-list";
 import type { MovieMeta } from "@/lib/movie-types";
@@ -37,15 +37,20 @@ export async function listMovies(list: MovieList): Promise<MovieListItem[]> {
   if (!items?.length) return [];
   const ids = items.map((i) => i.id);
 
-  const [{ data: ratings }, { data: stats }] = await Promise.all([
-    supabase.from("ratings").select("item_id, criteria").in("item_id", ids),
+  const [{ data: ratings }, { data: stats }, authors] = await Promise.all([
+    supabase.from("ratings").select("item_id, author_id, criteria").in("item_id", ids),
     supabase.from("item_stats").select("item_id, visit_count, last_visit").in("item_id", ids),
+    // Quem avaliou cada filme (sem a nota), para não mostrar média parcial.
+    Promise.all(ids.map(async (id) => (await supabase.rpc("rating_authors", { p_item_id: id })).data ?? [])),
   ]);
   const byId = new Map((stats ?? []).map((s) => [s.item_id, s]));
-  const rows = items.map((i) => ({
+  const rows = items.map((i, idx) => ({
     ...i,
-    score: movieSpaceScore(
-      (ratings ?? []).filter((r) => r.item_id === i.id).map((r) => ({ criteria: r.criteria as MovieCriteria })),
+    score: blindMovieScore(
+      (ratings ?? [])
+        .filter((r) => r.item_id === i.id)
+        .map((r) => ({ author_id: r.author_id, criteria: r.criteria as MovieCriteria })),
+      authors[idx],
     ),
     watch_count: byId.get(i.id)?.visit_count ?? 0,
     last_watch: byId.get(i.id)?.last_visit ?? null,
@@ -133,28 +138,20 @@ export async function spaceMovieIds(): Promise<Set<string>> {
   return new Set((data ?? []).flatMap((r) => (r.external_id ? [r.external_id] : [])));
 }
 
-/** Até 3 gêneros mais frequentes nos favoritos e nos filmes que eu avaliei com 4 ou 5. */
+/**
+ * Até 3 gêneros mais frequentes nos favoritos do espaço.
+ * Só favoritos (compartilhados), para o filme do dia ser o mesmo para os dois.
+ */
 export async function favoriteGenreIds(): Promise<number[]> {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const [{ data: favorites }, { data: liked }] = await Promise.all([
-    supabase.from("items").select("id, metadata").eq("kind", "movie").eq("favorite", true),
-    supabase.from("ratings").select("item_id, criteria").eq("author_id", user?.id ?? ""),
-  ]);
-  const likedIds = (liked ?? [])
-    .filter((r) => ((r.criteria as Partial<MovieCriteria>).nota ?? 0) >= 4)
-    .map((r) => r.item_id);
-  const { data: likedItems } = likedIds.length
-    ? await supabase.from("items").select("id, metadata").eq("kind", "movie").in("id", likedIds)
-    : { data: [] };
+  const { data: favorites } = await supabase
+    .from("items")
+    .select("id, metadata")
+    .eq("kind", "movie")
+    .eq("favorite", true);
 
-  const seen = new Set<string>();
   const count = new Map<number, number>();
-  for (const it of [...(favorites ?? []), ...(likedItems ?? [])]) {
-    if (seen.has(it.id)) continue;
-    seen.add(it.id);
+  for (const it of favorites ?? []) {
     for (const g of ((it.metadata ?? {}) as Partial<MovieMeta>).genre_ids ?? [])
       count.set(g, (count.get(g) ?? 0) + 1);
   }

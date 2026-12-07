@@ -28,7 +28,8 @@ export function savingsSummary(
   members: Member[],
 ): SavingsSummary {
   const total = contributions.reduce((sum, c) => sum + c.amount_cents, 0);
-  const base = goal ?? total;
+  // Passou da meta (ou sem meta): os segmentos dividem o total, para a barra somar no máximo 100%.
+  const base = goal != null && total <= goal ? goal : total;
   return {
     total,
     goal,

@@ -32,6 +32,32 @@ describe("savingsSummary", () => {
     });
   });
 
+  it("acima da meta: os segmentos somam 100%, sem passar", () => {
+    const s = savingsSummary(
+      100000,
+      [
+        { author_id: "a", amount_cents: 80000 },
+        { author_id: "b", amount_cents: 60000 },
+      ],
+      m,
+    );
+    expect(s.byMember.map((x) => x.percent)).toEqual([57, 43]);
+  });
+
+  it("arredondamento nunca passa de 100%", () => {
+    const three = [...m, { id: "c", display_name: "member", shape: "circulo", color: null } as Member];
+    const s = savingsSummary(
+      null,
+      [
+        { author_id: "a", amount_cents: 1 },
+        { author_id: "b", amount_cents: 1 },
+        { author_id: "c", amount_cents: 1 },
+      ],
+      three,
+    );
+    expect(s.byMember.reduce((sum, x) => sum + x.percent, 0)).toBeLessThanOrEqual(100);
+  });
+
   it("sem meta: só o total, percentual de cada um sobre o total", () => {
     const s = savingsSummary(null, [{ author_id: "a", amount_cents: 1000 }], m);
     expect(s).toMatchObject({ goal: null, percent: null, total: 1000, reached: false });

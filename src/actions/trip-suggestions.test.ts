@@ -102,6 +102,13 @@ describe("chooseLodging", () => {
     });
   });
 
+  it("link fora do Google Maps é recusado sem gravar", async () => {
+    const evil = { ...place, metadata: { ...place.metadata, maps_url: "https://phishing.example/x" } };
+    const r = await chooseLodging("t1", evil);
+    expect(r.error).toBeTruthy();
+    expect(calls.find((c) => c.op === "update")).toBeUndefined();
+  });
+
   it("null limpa a hospedagem", async () => {
     await chooseLodging("t1", null);
     expect(calls.find((c) => c.op === "update")?.value).toEqual({ lodging_name: null, lodging_url: null });

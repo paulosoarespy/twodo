@@ -147,8 +147,15 @@ export async function addSuggestedRestaurant(tripId: string, input: PlaceResult)
 
 /** Hotel escolhido entre as sugestões: guarda nome e link na viagem; `null` limpa. */
 export async function chooseLodging(tripId: string, place: PlaceResult | null): Promise<{ error?: string }> {
-  const name = place?.title.trim().slice(0, 120) || null;
-  const url = place?.metadata.maps_url?.slice(0, 500) ?? null;
+  // Argumento vem do cliente: o link vira href, então só aceita o formato validado (Google Maps em https).
+  let name: string | null = null;
+  let url: string | null = null;
+  if (place) {
+    const parsed = placeInputSchema.safeParse(place);
+    if (!parsed.success) return { error: "Não foi possível escolher esse hotel." };
+    name = parsed.data.title.trim().slice(0, 120) || null;
+    url = parsed.data.metadata.maps_url?.slice(0, 500) ?? null;
+  }
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("trips")

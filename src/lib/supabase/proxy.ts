@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseEnv } from "@/lib/env";
+import { timed } from "@/lib/timing";
 import type { Database } from "@/types/database";
 
 /** Renova a sessão do Supabase a cada requisição e devolve os cookies atualizados. */
@@ -24,7 +25,7 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   });
 
   // Não colocar código entre a criação do client e getUser().
-  await supabase.auth.getUser();
+  await timed("proxy getUser", () => supabase.auth.getUser());
 
   return response;
 }

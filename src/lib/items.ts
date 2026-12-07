@@ -1,4 +1,5 @@
 import "server-only";
+import { timed } from "@/lib/timing";
 import { createClient } from "@/lib/supabase/server";
 import { fetchMembers, type Member } from "@/lib/members";
 import { spaceScore, type Criteria } from "@/lib/ratings";
@@ -31,7 +32,7 @@ export function meta(item: Item): RestaurantMeta {
 }
 
 /** Restaurantes do espaço (RLS limita ao espaço do usuário), favoritos primeiro. */
-export async function listRestaurants(
+async function listRestaurantsImpl(
   status: ItemStatus,
   tag?: string,
 ): Promise<RestaurantListItem[]> {
@@ -62,7 +63,7 @@ export async function listRestaurants(
   );
 }
 
-export async function countRestaurants(): Promise<Record<ItemStatus, number>> {
+async function countRestaurantsImpl(): Promise<Record<ItemStatus, number>> {
   const supabase = await createClient();
   const { data } = await supabase.from("items").select("status").eq("kind", "restaurant");
   const counts = { want: 0, done: 0 };
@@ -83,7 +84,7 @@ export type RestaurantDetail = Item & {
 };
 
 /** Restaurante do espaço com visitas (autor + foto assinada). `null` se não existe ou é de outro espaço. */
-export async function getRestaurant(id: string): Promise<RestaurantDetail | null> {
+async function getRestaurantImpl(id: string): Promise<RestaurantDetail | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const supabase = await createClient();
   const { data: item } = await supabase
@@ -143,7 +144,7 @@ export async function getRestaurant(id: string): Promise<RestaurantDetail | null
 export type RankedItem = Item & { score: number; visit_count: number };
 
 /** Restaurantes "Já fomos" com pelo menos uma avaliação, com a nota do espaço. */
-export async function listRanked(tag?: string): Promise<RankedItem[]> {
+async function listRankedImpl(tag?: string): Promise<RankedItem[]> {
   const supabase = await createClient();
   let query = supabase.from("items").select("*").eq("kind", "restaurant").eq("status", "done");
   if (tag) query = query.contains("tags", [tag]);
@@ -169,10 +170,30 @@ export async function listRanked(tag?: string): Promise<RankedItem[]> {
 }
 
 /** Tags usadas nos restaurantes do espaço, das mais usadas para as menos. */
-export async function spaceTags(): Promise<string[]> {
+async function spaceTagsImpl(): Promise<string[]> {
   const supabase = await createClient();
   const { data } = await supabase.from("items").select("tags").eq("kind", "restaurant");
   const count = new Map<string, number>();
   for (const row of data ?? []) for (const t of row.tags) count.set(t, (count.get(t) ?? 0) + 1);
   return [...count.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([t]) => t);
+}
+
+export function listRestaurants(...args: Parameters<typeof listRestaurantsImpl>) {
+  return timed("listRestaurants", () => listRestaurantsImpl(...args));
+}
+
+export function countRestaurants(...args: Parameters<typeof countRestaurantsImpl>) {
+  return timed("countRestaurants", () => countRestaurantsImpl(...args));
+}
+
+export function getRestaurant(...args: Parameters<typeof getRestaurantImpl>) {
+  return timed("getRestaurant", () => getRestaurantImpl(...args));
+}
+
+export function listRanked(...args: Parameters<typeof listRankedImpl>) {
+  return timed("listRanked", () => listRankedImpl(...args));
+}
+
+export function spaceTags(...args: Parameters<typeof spaceTagsImpl>) {
+  return timed("spaceTags", () => spaceTagsImpl(...args));
 }

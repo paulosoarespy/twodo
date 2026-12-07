@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { fetchMembers, type Member } from "@/lib/members";
+import { timed } from "@/lib/timing";
 import type { Database } from "@/types/database";
 
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
@@ -25,7 +26,7 @@ export const getSessionState = cache(async (): Promise<SessionState> => {
   const supabase = await createClient();
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = await timed("session getUser", () => supabase.auth.getUser());
 
   if (!user) {
     return {
@@ -39,17 +40,17 @@ export const getSessionState = cache(async (): Promise<SessionState> => {
     };
   }
 
-  const [{ data: profile }, { data: membership }] = await Promise.all([
+  const [{ data: profile }, { data: membership }] = await timed("session profile+membership", () => Promise.all([
     supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
     supabase
       .from("space_members")
       .select("spaces(*)")
       .eq("user_id", user.id)
       .maybeSingle(),
-  ]);
+  ]));
 
   const space = (membership?.spaces as Space | null) ?? null;
-  const members = space ? await fetchMembers(supabase, space.id) : [];
+  const members = space ? await timed("session members", () => fetchMembers(supabase, space.id)) : [];
 
   return {
     userId: user.id,

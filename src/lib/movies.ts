@@ -1,4 +1,5 @@
 import "server-only";
+import { timed } from "@/lib/timing";
 import { createClient } from "@/lib/supabase/server";
 import { fetchMembers, type Member } from "@/lib/members";
 import { blindMovieScore, type MovieCriteria } from "@/lib/ratings";
@@ -28,7 +29,7 @@ export function parseMovieList(v: string | string[] | undefined): MovieList {
 }
 
 /** Filmes de uma lista, com nota do espaço (só as notas que o RLS deixa ver). */
-export async function listMovies(list: MovieList): Promise<MovieListItem[]> {
+async function listMoviesImpl(list: MovieList): Promise<MovieListItem[]> {
   const supabase = await createClient();
   let query = supabase.from("items").select("*").eq("kind", "movie");
   if (list === "want" || list === "done") query = query.eq("status", list);
@@ -59,7 +60,7 @@ export async function listMovies(list: MovieList): Promise<MovieListItem[]> {
   return rows.sort((a, b) => Number(b.favorite) - Number(a.favorite) || key(b).localeCompare(key(a)));
 }
 
-export async function countMovies(): Promise<Record<MovieList, number>> {
+async function countMoviesImpl(): Promise<Record<MovieList, number>> {
   const supabase = await createClient();
   const { data } = await supabase.from("items").select("status, rewatch, favorite").eq("kind", "movie");
   const counts: Record<MovieList, number> = { want: 0, done: 0, rewatch: 0, favorite: 0 };
@@ -80,7 +81,7 @@ export type MovieDetail = Item & {
 };
 
 /** Filme do espaço com sessões e notas. `null` se não existe ou é de outro espaço. */
-export async function getMovieDetail(id: string): Promise<MovieDetail | null> {
+async function getMovieDetailImpl(id: string): Promise<MovieDetail | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const supabase = await createClient();
   const { data: item } = await supabase.from("items").select("*").eq("id", id).eq("kind", "movie").maybeSingle();
@@ -132,7 +133,7 @@ export async function getMovieDetail(id: string): Promise<MovieDetail | null> {
 }
 
 /** external_ids do TMDB já no espaço (qualquer lista). */
-export async function spaceMovieIds(): Promise<Set<string>> {
+async function spaceMovieIdsImpl(): Promise<Set<string>> {
   const supabase = await createClient();
   const { data } = await supabase.from("items").select("external_id").eq("kind", "movie").eq("source", "tmdb");
   return new Set((data ?? []).flatMap((r) => (r.external_id ? [r.external_id] : [])));
@@ -142,7 +143,7 @@ export async function spaceMovieIds(): Promise<Set<string>> {
  * Até 3 gêneros mais frequentes nos favoritos do espaço.
  * Só favoritos (compartilhados), para o filme do dia ser o mesmo para os dois.
  */
-export async function favoriteGenreIds(): Promise<number[]> {
+async function favoriteGenreIdsImpl(): Promise<number[]> {
   const supabase = await createClient();
   const { data: favorites } = await supabase
     .from("items")
@@ -156,4 +157,24 @@ export async function favoriteGenreIds(): Promise<number[]> {
       count.set(g, (count.get(g) ?? 0) + 1);
   }
   return [...count.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 3).map(([g]) => g);
+}
+
+export function listMovies(...args: Parameters<typeof listMoviesImpl>) {
+  return timed("listMovies", () => listMoviesImpl(...args));
+}
+
+export function countMovies(...args: Parameters<typeof countMoviesImpl>) {
+  return timed("countMovies", () => countMoviesImpl(...args));
+}
+
+export function getMovieDetail(...args: Parameters<typeof getMovieDetailImpl>) {
+  return timed("getMovieDetail", () => getMovieDetailImpl(...args));
+}
+
+export function spaceMovieIds(...args: Parameters<typeof spaceMovieIdsImpl>) {
+  return timed("spaceMovieIds", () => spaceMovieIdsImpl(...args));
+}
+
+export function favoriteGenreIds(...args: Parameters<typeof favoriteGenreIdsImpl>) {
+  return timed("favoriteGenreIds", () => favoriteGenreIdsImpl(...args));
 }

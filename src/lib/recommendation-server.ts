@@ -1,4 +1,5 @@
 import "server-only";
+import { timed } from "@/lib/timing";
 import { favoriteGenreIds, spaceMovieIds } from "@/lib/movies";
 import { cachedDiscover, cachedTrending } from "@/lib/tmdb-cache";
 import { pickRecommendation } from "@/lib/recommendation";
@@ -6,7 +7,7 @@ import { todayISO } from "@/lib/format";
 import type { MovieResult } from "@/lib/movie-types";
 
 /** Filme do dia do espaço: gêneros preferidos, senão tendências da semana. */
-export async function getRecommendation(spaceId: string): Promise<MovieResult | null> {
+async function getRecommendationImpl(spaceId: string): Promise<MovieResult | null> {
   const [exclude, genres] = await Promise.all([spaceMovieIds(), favoriteGenreIds()]);
   const seed = `${spaceId}|${todayISO()}`;
   if (genres.length) {
@@ -16,4 +17,8 @@ export async function getRecommendation(spaceId: string): Promise<MovieResult | 
   }
   const trending = await cachedTrending();
   return trending.ok ? pickRecommendation(trending.value, exclude, seed) : null;
+}
+
+export function getRecommendation(...args: Parameters<typeof getRecommendationImpl>) {
+  return timed("getRecommendation", () => getRecommendationImpl(...args));
 }

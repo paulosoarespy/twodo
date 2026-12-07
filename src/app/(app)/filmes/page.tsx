@@ -6,6 +6,7 @@ import { MovieCard } from "@/components/movies/movie-card";
 import { guard } from "@/lib/redirect-if-needed";
 import { countMovies, listMovies, parseMovieList, type MovieList } from "@/lib/movies";
 import { cn } from "@/lib/utils";
+import { DecideButton } from "@/components/decide/decide-button";
 
 const LISTS: { key: MovieList; label: string }[] = [
   { key: "want", label: "Quero assistir" },
@@ -27,6 +28,12 @@ async function Movies({ searchParams }: PageProps<"/filmes">) {
           Adicionar
         </Link>
       </header>
+
+      {list === "want" && (
+        <div className="flex gap-2">
+          <DecideButton kind="movie" items={items.map((i) => ({ id: i.id, title: i.title, image_url: i.image_url }))} />
+        </div>
+      )}
 
       <nav aria-label="Listas" className="flex gap-1 overflow-x-auto text-sm">
         {LISTS.map((l) => (

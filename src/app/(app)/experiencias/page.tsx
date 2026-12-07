@@ -7,6 +7,7 @@ import { guard } from "@/lib/redirect-if-needed";
 import { countExperiences, listExperiences } from "@/lib/experiences";
 import type { ItemStatus } from "@/lib/items";
 import { cn } from "@/lib/utils";
+import { DecideButton } from "@/components/decide/decide-button";
 
 const LISTS: { key: ItemStatus; label: string }[] = [
   { key: "want", label: "Quero fazer" },
@@ -26,6 +27,12 @@ async function Experiences({ searchParams }: PageProps<"/experiencias">) {
           Nova experiência
         </Link>
       </header>
+
+      {list === "want" && (
+        <div className="flex gap-2">
+          <DecideButton kind="experience" items={items.map((i) => ({ id: i.id, title: i.title, image_url: i.image_url }))} />
+        </div>
+      )}
 
       <nav aria-label="Listas" className="flex gap-1 text-sm">
         {LISTS.map((l) => (

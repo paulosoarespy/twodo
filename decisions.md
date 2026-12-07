@@ -13,6 +13,11 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-07 — 08a validada; correções entram na 08b
+**Etapa:** 00-princípios
+**Decisão:** 08a (PR #6) testada em produção: criar, marcar como feito, nota, favorito, lista "Feito" e rótulos ok. Achado: criar já como feito grava `done` sem registro. Correção vai como Task 0 da 08b, no banco: trigger `items_done_entry` cria um registro de hoje (São Paulo) quando o item vira `done` sem nenhum registro, com backfill dos itens atuais; vale para todas as ações de criar e para `setStatus`. Junto: `rating_authors_many` para tirar o N+1 das listas de filmes e experiências, e `kind` obrigatório em `RatingForm`, `RateButton` e `DeleteEntryButton`. Pendente: teste manual da nota às cegas com a segunda conta e da foto no registro (item "Teste experiência" no espaço).
+**Por quê:** no banco a regra cobre todas as portas de entrada de uma vez, inclusive as futuras.
+**Alternativas consideradas:** inserir o registro em cada ação (5 lugares, sem atomicidade).
 ## 2026-12-07 — Plano da 08b-viagens
 **Etapa:** 00-princípios
 **Decisão:** viagem fica fora de `items`, em `trips` (destino, ida, volta, hospedagem em centavos BRL, notas) com `trip_items` ligando restaurantes e experiências do mesmo espaço (trigger recusa outro espaço e filmes). Sem status "quero/feito": a fase vem das datas no fuso de São Paulo (Sem data, Planejada, Acontecendo, Já fomos). Rota `/viagens` como 5º item da navegação; a página do restaurante e da experiência mostra "Na viagem". Plano em `docs/superpowers/plans/2026-12-07-08b-viagens.md`.

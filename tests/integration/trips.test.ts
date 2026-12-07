@@ -76,6 +76,14 @@ describe("viagens", () => {
     expect((await link(userA, id, foreignItem, spaceA)).error?.message).toContain("item_not_in_space");
   });
 
+  it("quem é de fora recebe o mesmo erro para viagem existente e inexistente", async () => {
+    const id = (await trip(userA, spaceA)).data!.id;
+    const real = await link(userC, id, foreignItem, spaceC);
+    const fake = await link(userC, "00000000-0000-4000-8000-000000000000", foreignItem, spaceC);
+    expect(real.error?.message).toBe(fake.error?.message);
+    expect(real.error?.message).toContain("item_not_in_space");
+  });
+
   it("volta antes da ida é recusada", async () => {
     const { error } = await trip(userA, spaceA, { start_date: "2026-12-20", end_date: "2026-12-19" });
     expect(error).not.toBeNull();

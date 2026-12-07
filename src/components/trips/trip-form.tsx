@@ -14,6 +14,7 @@ type TripValues = {
   start_date: string | null;
   end_date: string | null;
   lodging_cost_cents: number | null;
+  savings_goal_cents: number | null;
   notes: string | null;
 };
 
@@ -33,7 +34,9 @@ export function TripForm({ trip }: { trip?: TripValues }) {
   }
 
   const error = clientError ?? state.error;
-  const cost = trip?.lodging_cost_cents != null ? formatBRL(trip.lodging_cost_cents).replace(/^R\$\s*/, "") : "";
+  const money = (cents: number | null | undefined) => (cents != null ? formatBRL(cents).replace(/^R\$\s*/, "") : "");
+  const cost = money(trip?.lodging_cost_cents);
+  const goal = money(trip?.savings_goal_cents);
   return (
     <form action={action} onSubmit={onSubmit} noValidate className="flex flex-col gap-3">
       <Label htmlFor="destination">Destino</Label>
@@ -50,6 +53,8 @@ export function TripForm({ trip }: { trip?: TripValues }) {
       </div>
       <Label htmlFor="lodging_cost">Hospedagem (R$)</Label>
       <Input id="lodging_cost" name="lodging_cost" inputMode="decimal" placeholder="Ex.: 1.200,00" defaultValue={cost} />
+      <Label htmlFor="savings_goal">Meta de economia (R$)</Label>
+      <Input id="savings_goal" name="savings_goal" inputMode="decimal" placeholder="Ex.: 5.000,00" defaultValue={goal} />
       <Label htmlFor="notes">Notas</Label>
       <Textarea id="notes" name="notes" maxLength={1000} defaultValue={trip?.notes ?? ""} />
       {error && (

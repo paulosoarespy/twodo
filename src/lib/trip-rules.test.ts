@@ -61,6 +61,7 @@ describe("tripSchema", () => {
       start_date: "2026-12-20",
       end_date: "2026-12-27",
       lodging_cost_cents: 123456,
+      savings_goal_cents: null,
       notes: "levar protetor",
     });
     expect(tripSchema.parse({ destination: "x", start_date: "", end_date: "", lodging_cost: "", notes: "" })).toEqual({
@@ -68,6 +69,7 @@ describe("tripSchema", () => {
       start_date: null,
       end_date: null,
       lodging_cost_cents: null,
+      savings_goal_cents: null,
       notes: null,
     });
   });

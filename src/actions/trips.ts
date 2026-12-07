@@ -26,6 +26,7 @@ function parseTrip(formData: FormData) {
     start_date: field("start_date"),
     end_date: field("end_date"),
     lodging_cost: field("lodging_cost"),
+    savings_goal: field("savings_goal"),
     notes: field("notes"),
   });
   if (parsed.success) return { data: parsed.data };

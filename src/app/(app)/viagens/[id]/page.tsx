@@ -5,6 +5,7 @@ import { DetailSkeleton } from "@/components/page-skeletons";
 import { TripActions } from "@/components/trips/trip-actions";
 import { TripItems } from "@/components/trips/trip-items";
 import { TripSuggestions } from "@/components/trips/trip-suggestions";
+import { SavingsCard } from "@/components/trips/savings-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { todayISO } from "@/lib/format";
 import { guard } from "@/lib/redirect-if-needed";
@@ -60,6 +61,13 @@ async function Trip({ params }: PageProps<"/viagens/[id]">) {
         )}
       </header>
       {trip.notes && <p className="whitespace-pre-line text-sm text-neutro-800">{trip.notes}</p>}
+      <SavingsCard
+        tripId={trip.id}
+        today={todayISO()}
+        viewerId={trip.viewerId}
+        summary={trip.savings}
+        contributions={trip.contributions}
+      />
       <TripItems
         tripId={trip.id}
         restaurants={trip.restaurants}

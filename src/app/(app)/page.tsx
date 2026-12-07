@@ -7,9 +7,10 @@ import { signOut } from "@/actions/auth";
 import { PairMark } from "@/components/brand/pair-mark";
 import { authorColor } from "@/lib/theme";
 import { toShape } from "@/lib/avatar-shapes";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { guard } from "@/lib/redirect-if-needed";
 import { MovieRecommendation } from "@/components/movies/movie-recommendation";
+import { RecentTimeline } from "@/components/timeline/recent-timeline";
 
 async function Home() {
   const { profile, members, userId, space } = await guard("/");
@@ -33,6 +34,14 @@ async function Home() {
       <Suspense fallback={null}>
         <MovieRecommendation />
       </Suspense>
+      <Suspense fallback={null}>
+        <RecentTimeline />
+      </Suspense>
+      {partner && (
+        <Link href="/match" className={buttonVariants({ variant: "outline" })}>
+          Modo match
+        </Link>
+      )}
       <form action={signOut}>
         <Button type="submit" variant="outline">
           Sair

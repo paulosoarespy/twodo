@@ -315,6 +315,63 @@ export type Database = {
         }
         Relationships: []
       }
+      swipes: {
+        Row: {
+          author_id: string
+          choice: string
+          created_at: string
+          item_id: string
+          space_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string
+          choice: string
+          created_at?: string
+          item_id: string
+          space_id: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string
+          choice?: string
+          created_at?: string
+          item_id?: string
+          space_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "swipes_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "swipes_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "item_stats"
+            referencedColumns: ["item_id"]
+          },
+          {
+            foreignKeyName: "swipes_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "swipes_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       trip_items: {
         Row: {
           added_by: string
@@ -502,6 +559,59 @@ export type Database = {
       }
       session_state: { Args: Record<PropertyKey, never>; Returns: Json }
       shares_space_with: { Args: { p_user_id: string }; Returns: boolean }
+      space_matches: {
+        Args: { p_kind: string }
+        Returns: {
+          created_at: string
+          created_by: string
+          external_id: string | null
+          favorite: boolean
+          id: string
+          image_url: string | null
+          kind: string
+          metadata: NonNullable<Json>
+          rewatch: boolean
+          source: string
+          space_id: string
+          status: string
+          tags: string[]
+          title: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "items"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      swipe: { Args: { p_choice: string; p_item_id: string }; Returns: boolean }
+      swipe_queue: {
+        Args: { p_kind: string }
+        Returns: {
+          created_at: string
+          created_by: string
+          external_id: string | null
+          favorite: boolean
+          id: string
+          image_url: string | null
+          kind: string
+          metadata: NonNullable<Json>
+          rewatch: boolean
+          source: string
+          space_id: string
+          status: string
+          tags: string[]
+          title: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "items"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
     }
     Enums: {
       [_ in never]: never

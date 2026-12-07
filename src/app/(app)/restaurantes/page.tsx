@@ -7,6 +7,7 @@ import { guard } from "@/lib/redirect-if-needed";
 import { countRestaurants, listRestaurants, spaceTags, type ItemStatus } from "@/lib/items";
 import { TagFilter } from "@/components/restaurants/tag-filter";
 import { cn } from "@/lib/utils";
+import { DecideButton } from "@/components/decide/decide-button";
 
 const TABS: { key: string; status: ItemStatus; label: string }[] = [
   { key: "quero", status: "want", label: "Quero ir" },
@@ -37,6 +38,15 @@ async function Restaurants({ searchParams }: PageProps<"/restaurantes">) {
           </Link>
         </div>
       </header>
+
+      {tab.status === "want" && (
+        <div className="flex gap-2">
+          <DecideButton kind="restaurant" items={items.map((i) => ({ id: i.id, title: i.title, image_url: i.image_url }))} />
+          <Link href="/match?tipo=restaurant" className={buttonVariants({ size: "sm", variant: "outline" })}>
+            Match
+          </Link>
+        </div>
+      )}
 
       <nav aria-label="Listas" className="grid grid-cols-2 gap-1 text-sm">
         {TABS.map((t) => (

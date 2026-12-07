@@ -53,3 +53,16 @@ export function HomeSkeleton() {
     </main>
   );
 }
+
+/** Linha do tempo: título e cartões em coluna. */
+export function TimelineSkeleton() {
+  return (
+    <main className={main} aria-busy="true" aria-label="Carregando">
+      <Skeleton className="h-10 w-56" />
+      <Skeleton className="h-5 w-32" />
+      {[0, 1, 2, 3].map((i) => (
+        <Skeleton key={i} className="h-24 w-full rounded-xl" />
+      ))}
+    </main>
+  );
+}

@@ -45,6 +45,18 @@ export function formatBRL(cents: number): string {
   return BRL.format(cents / 100);
 }
 
+const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const dm = (iso: string) => ({ d: Number(iso.slice(8, 10)), m: MONTHS[Number(iso.slice(5, 7)) - 1] });
+
+/** "20–27 dez", "28 dez – 3 jan", "20 dez"; sem início → null. */
+export function formatTripRange(start: string | null, end: string | null): string | null {
+  if (!start) return null;
+  const a = dm(start);
+  if (!end || end === start) return `${a.d} ${a.m}`;
+  const b = dm(end);
+  return a.m === b.m && start.slice(0, 4) === end.slice(0, 4) ? `${a.d}–${b.d} ${a.m}` : `${a.d} ${a.m} – ${b.d} ${b.m}`;
+}
+
 /** Dias da viagem contando ida e volta. */
 export function tripDays(start: string | null, end: string | null): number | null {
   if (!start) return null;

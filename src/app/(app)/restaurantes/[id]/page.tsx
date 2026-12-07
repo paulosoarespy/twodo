@@ -11,16 +11,19 @@ import { RatingSummary } from "@/components/ratings/rating-summary";
 import { meta, spaceTags } from "@/lib/items";
 import { TagEditor } from "@/components/restaurants/tag-editor";
 import { suggestTags } from "@/lib/tags";
+import { InTrips } from "@/components/trips/in-trips";
+import { tripsForItem } from "@/lib/trips";
 import { RestaurantHeader } from "@/components/restaurants/restaurant-header";
 import { getRestaurant } from "@/lib/items";
 import { guard } from "@/lib/redirect-if-needed";
 
 async function Restaurant({ params }: PageProps<"/restaurantes/[id]">) {
   const { id } = await params;
-  const [{ userId, members }, item, tags] = await Promise.all([
+  const [{ userId, members }, item, tags, trips] = await Promise.all([
     guard(`/restaurantes/${id}`),
     getRestaurant(id),
     spaceTags(),
+    tripsForItem(id),
   ]);
   if (!item) notFound();
   const negatives = item.entries.filter((e) => e.negative);
@@ -31,6 +34,7 @@ async function Restaurant({ params }: PageProps<"/restaurantes/[id]">) {
         ← Restaurantes
       </Link>
       <RestaurantHeader item={item} />
+      <InTrips trips={trips} />
       <TagEditor
         itemId={item.id}
         tags={item.tags}

@@ -6,6 +6,8 @@ import { DetailSkeleton } from "@/components/page-skeletons";
 import { AddEntry } from "@/components/entries/add-entry";
 import { DeleteEntryButton } from "@/components/entries/delete-entry-button";
 import { EntryList } from "@/components/entries/entry-list";
+import { InTrips } from "@/components/trips/in-trips";
+import { tripsForItem } from "@/lib/trips";
 import { ExperienceActions } from "@/components/experiences/experience-actions";
 import { ExperienceRating } from "@/components/experiences/experience-rating";
 import { FavoriteButton } from "@/components/restaurants/favorite-button";
@@ -15,9 +17,10 @@ import { guard } from "@/lib/redirect-if-needed";
 
 async function Experience({ params }: PageProps<"/experiencias/[id]">) {
   const { id } = await params;
-  const [{ userId, members }, item] = await Promise.all([
+  const [{ userId, members }, item, trips] = await Promise.all([
     guard(`/experiencias/${id}`),
     getExperienceDetail(id),
+    tripsForItem(id),
   ]);
   if (!item) notFound();
   const meta = experienceMeta(item);
@@ -50,6 +53,7 @@ async function Experience({ params }: PageProps<"/experiencias/[id]">) {
             Abrir link
           </a>
         )}
+        <InTrips trips={trips} />
       </header>
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Nota</h2>

@@ -18,9 +18,16 @@ export type PlaceResult = {
   };
 };
 
+export type NearbyCategory = "restaurant" | "hotel";
+
+/** Máximo de sugestões perto do destino. */
+export const NEARBY_LIMIT = 8;
+
 export interface PlacesProvider {
   source: PlaceSource;
   search(query: string): Promise<PlaceResult[]>;
+  /** Lugares perto do destino (texto livre, ex.: "Lisboa"). Destino não encontrado: []. */
+  nearby(destination: string, category: NearbyCategory): Promise<PlaceResult[]>;
 }
 
 export class PlacesUnavailableError extends Error {

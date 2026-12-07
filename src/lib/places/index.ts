@@ -1,11 +1,12 @@
 import "server-only";
 import { geoapifyProvider } from "./geoapify";
 import { googleProvider } from "./google";
-import { PlacesUnavailableError, type PlaceResult, type PlacesProvider } from "./types";
+import { timed } from "@/lib/timing";
+import { PlacesUnavailableError, type NearbyCategory, type PlaceResult, type PlacesProvider } from "./types";
 
 export { PlacesUnavailableError };
 export type { PlaceResult, PlacesProvider };
-export type { PlaceSource } from "./types";
+export type { NearbyCategory, PlaceSource } from "./types";
 export { fetchPlacePhoto, PHOTO_NAME_RE } from "./google";
 
 type Env = Record<string, string | undefined>;
@@ -20,11 +21,25 @@ export function getPlacesProvider(env: Env = process.env): PlacesProvider {
     search: async () => {
       throw new PlacesUnavailableError(`PLACES_PROVIDER inválido: ${name}`);
     },
+    nearby: async () => {
+      throw new PlacesUnavailableError(`PLACES_PROVIDER inválido: ${name}`);
+    },
   };
 }
 
 export function searchPlaces(query: string): Promise<PlaceResult[]> {
   return getPlacesProvider().search(query);
+}
+
+/** Lugares perto do destino. Destino com menos de 2 caracteres: [] sem ir à rede. */
+export function searchNearby(
+  destination: string,
+  category: NearbyCategory,
+  env: Env = process.env,
+): Promise<PlaceResult[]> {
+  const dest = destination.trim();
+  if (dest.length < 2) return Promise.resolve([]);
+  return timed("searchNearby", () => getPlacesProvider(env).nearby(dest, category));
 }
 
 /** Crédito exigido pelo provedor ativo (Geoapify usa dados do OpenStreetMap). */

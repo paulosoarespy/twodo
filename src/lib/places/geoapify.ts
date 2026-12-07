@@ -1,5 +1,11 @@
 import "server-only";
-import { PlacesUnavailableError, type PlaceResult, type PlacesProvider } from "./types";
+import {
+  NEARBY_LIMIT,
+  PlacesUnavailableError,
+  type NearbyCategory,
+  type PlaceResult,
+  type PlacesProvider,
+} from "./types";
 
 type RawGeoapify = {
   place_id?: string;
@@ -18,6 +24,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   "catering.fast_food": "Lanchonete",
   "catering.ice_cream": "Sorveteria",
   "catering.restaurant": "Restaurante",
+  "accommodation.hotel": "Hotel",
 };
 
 function categoryLabel(p: RawGeoapify): string | null {
@@ -87,4 +94,54 @@ async function search(query: string): Promise<PlaceResult[]> {
     .filter((p): p is PlaceResult => p !== null);
 }
 
-export const geoapifyProvider: PlacesProvider = { source: "geoapify", search };
+const NEARBY_CATEGORIES: Record<NearbyCategory, string> = {
+  restaurant: "catering.restaurant",
+  hotel: "accommodation.hotel",
+};
+const NEARBY_RADIUS_M = 5000;
+
+async function getJson(url: string): Promise<unknown> {
+  let res: Response;
+  try {
+    res = await fetch(url);
+  } catch (err) {
+    throw new PlacesUnavailableError(`rede: ${String(err)}`);
+  }
+  if (!res.ok) throw new PlacesUnavailableError(`status ${res.status}`);
+  return res.json();
+}
+
+async function nearby(destination: string, category: NearbyCategory): Promise<PlaceResult[]> {
+  const key = process.env.GEOAPIFY_API_KEY;
+  if (!key) throw new PlacesUnavailableError("GEOAPIFY_API_KEY ausente");
+
+  // Sem filtro de país: viagem pode ser fora do Brasil.
+  const geo = (await getJson(
+    `https://api.geoapify.com/v1/geocode/search?${new URLSearchParams({
+      text: destination,
+      limit: "1",
+      lang: "pt",
+      format: "json",
+      apiKey: key,
+    })}`,
+  )) as { results?: { lat?: number; lon?: number }[] };
+  const point = geo.results?.[0];
+  if (typeof point?.lat !== "number" || typeof point?.lon !== "number") return [];
+
+  const body = (await getJson(
+    `https://api.geoapify.com/v2/places?${new URLSearchParams({
+      categories: NEARBY_CATEGORIES[category],
+      filter: `circle:${point.lon},${point.lat},${NEARBY_RADIUS_M}`,
+      bias: `proximity:${point.lon},${point.lat}`,
+      limit: String(NEARBY_LIMIT),
+      lang: "pt",
+      apiKey: key,
+    })}`,
+  )) as { features?: { properties?: unknown }[] };
+  return (body.features ?? [])
+    .map((f) => normalizeGeoapify(f.properties))
+    .filter((p): p is PlaceResult => p !== null)
+    .slice(0, NEARBY_LIMIT);
+}
+
+export const geoapifyProvider: PlacesProvider = { source: "geoapify", search, nearby };

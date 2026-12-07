@@ -1,6 +1,6 @@
 "use server";
 
-import { kindPath, revalidateKind } from "@/lib/revalidate";
+import { kindPath, revalidateKind, revalidateTrips } from "@/lib/revalidate";
 import { GOOGLE_RATING_ERROR, parseGoogleRating } from "@/lib/google-rating";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -127,12 +127,15 @@ export async function deleteItem(itemId: string): Promise<ItemFormState> {
 
   const folder = `${item.space_id}/${itemId}`;
   const { data: files } = await supabase.storage.from(PHOTO_BUCKET).list(folder);
-  const { error } = await supabase.from("items").delete().eq("id", itemId);
+  const { data: deleted, error } = await supabase.from("items").delete().eq("id", itemId).select("id");
   if (error) return { error: itemErrorMessage(error) };
+  if (!deleted?.length) return { error: "Não foi possível apagar." };
   if (files?.length) {
     await supabase.storage.from(PHOTO_BUCKET).remove(files.map((f) => `${folder}/${f.name}`));
   }
   revalidateKind(item.kind);
+  // Restaurantes e experiências aparecem nas viagens.
+  if (item.kind === "restaurant" || item.kind === "experience") revalidateTrips();
   redirect(kindPath(item.kind));
 }
 

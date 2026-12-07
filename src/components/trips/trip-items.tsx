@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { X } from "lucide-react";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { unlinkItem } from "@/actions/trips";
 import { AddToTrip } from "@/components/trips/add-to-trip";
 
@@ -10,8 +10,9 @@ type TripItem = { id: string; title: string };
 
 function ItemRow({ tripId, item, href }: { tripId: string; item: TripItem; href: string }) {
   const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
   return (
-    <li className="flex items-center gap-2 rounded-xl bg-card p-3">
+    <li className="flex flex-wrap items-center gap-2 rounded-xl bg-card p-3">
       <Link href={href} className="flex-1 truncate font-medium">
         {item.title}
       </Link>
@@ -20,10 +21,15 @@ function ItemRow({ tripId, item, href }: { tripId: string; item: TripItem; href:
         aria-label={`Tirar ${item.title} da viagem`}
         disabled={pending}
         className="p-1 text-muted-foreground hover:text-destructive"
-        onClick={() => start(async () => void (await unlinkItem(tripId, item.id)))}
+        onClick={() => start(async () => setError((await unlinkItem(tripId, item.id)).error ?? null))}
       >
         <X className="size-4" />
       </button>
+      {error && (
+        <p role="alert" className="w-full text-xs text-destructive">
+          {error}
+        </p>
+      )}
     </li>
   );
 }

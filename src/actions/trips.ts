@@ -62,8 +62,9 @@ export async function updateTrip(tripId: string, _prev: TripFormState, formData:
 
 export async function deleteTrip(tripId: string): Promise<{ error?: string }> {
   const supabase = await createClient();
-  const { error } = await supabase.from("trips").delete().eq("id", tripId);
-  if (error) return { error: GENERIC };
+  // O RLS filtra sem erro: 0 linhas quer dizer que nada foi apagado.
+  const { data, error } = await supabase.from("trips").delete().eq("id", tripId).select("id");
+  if (error || !data?.length) return { error: "Não foi possível apagar." };
   revalidateTrips();
   redirect("/viagens");
 }
@@ -87,8 +88,13 @@ export async function linkItem(tripId: string, itemId: string): Promise<{ error?
 
 export async function unlinkItem(tripId: string, itemId: string): Promise<{ error?: string }> {
   const supabase = await createClient();
-  const { error } = await supabase.from("trip_items").delete().eq("trip_id", tripId).eq("item_id", itemId);
-  if (error) return { error: GENERIC };
+  const { data, error } = await supabase
+    .from("trip_items")
+    .delete()
+    .eq("trip_id", tripId)
+    .eq("item_id", itemId)
+    .select("item_id");
+  if (error || !data?.length) return { error: "Não foi possível tirar da viagem." };
   revalidateLink();
   return {};
 }

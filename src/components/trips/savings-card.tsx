@@ -16,18 +16,27 @@ const VISIBLE = 5;
 
 function DeleteContribution({ id }: { id: string }) {
   const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
   return (
+    <>
     <button
       type="button"
       aria-label="Apagar aporte"
       disabled={pending}
       className="p-1 text-muted-foreground hover:text-destructive"
       onClick={() => {
-        if (confirm("Apagar este aporte?")) start(async () => void (await deleteContribution(id)));
+        if (!confirm("Apagar este aporte?")) return;
+        start(async () => setError((await deleteContribution(id)).error ?? null));
       }}
     >
       <Trash2 className="size-4" />
     </button>
+    {error && (
+      <p role="alert" className="text-xs text-destructive">
+        {error}
+      </p>
+    )}
+    </>
   );
 }
 

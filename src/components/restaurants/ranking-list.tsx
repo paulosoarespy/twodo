@@ -32,7 +32,7 @@ export function RankingList({ items, start = 0 }: { items: RankedItem[]; start?:
                 <li key={item.id}>
                   <Link
                     href={`/restaurantes/${item.id}`}
-                    className="flex items-center gap-3 rounded-lg border p-3"
+                    className="flex items-center gap-3 rounded-xl bg-card p-4"
                   >
                     <span data-testid="ranking-position" className="w-6 text-center text-sm text-muted-foreground">
                       {position}

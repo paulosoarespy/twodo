@@ -28,7 +28,7 @@ export function EntryList({ entries, action }: Props) {
   return (
     <ul className="flex flex-col gap-3">
       {entries.map((e) => (
-        <li key={e.id} className="flex flex-col gap-2 rounded-lg border p-3">
+        <li key={e.id} className="flex flex-col gap-2 rounded-xl bg-card p-4">
           <div className="flex items-center gap-2 text-sm">
             <span data-testid="author-avatar" className="shrink-0">
               <Avatar shape={e.author.shape} color={authorColor(e.author.color)} />

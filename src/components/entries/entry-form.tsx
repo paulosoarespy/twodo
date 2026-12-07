@@ -35,7 +35,7 @@ export function EntryForm({ itemId, today, onDone }: Props) {
 
   const error = clientError ?? state.error;
   return (
-    <form action={action} onSubmit={onSubmit} className="flex flex-col gap-3 rounded-lg border p-3">
+    <form action={action} onSubmit={onSubmit} className="flex flex-col gap-3 rounded-xl bg-card p-4">
       <Label htmlFor="date">Data</Label>
       <Input id="date" name="date" type="date" defaultValue={today} required />
       <Label htmlFor="dish">Prato</Label>

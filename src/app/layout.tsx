@@ -4,7 +4,6 @@ import { Instrument_Sans, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { Suspense } from "react";
 import { ThemeStyle } from "@/components/theme-style";
-import { DEFAULT_COLOR } from "@/lib/theme";
 
 const instrumentSans = Instrument_Sans({
   variable: "--font-instrument-sans",
@@ -27,7 +26,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: DEFAULT_COLOR,
+  themeColor: "#111114",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

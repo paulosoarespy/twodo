@@ -27,7 +27,7 @@ export function RatingSummary({ ratings, pendingAuthors, visitCount, googleRatin
   const score = pendingAuthors.length > 0 ? null : spaceScore(ratings, visitCount);
   const rated = ratings.length + pendingAuthors.length;
   return (
-    <div className="flex flex-col gap-3 rounded-lg border p-3">
+    <div className="flex flex-col gap-3 rounded-xl bg-card p-4">
       <div className="flex items-end gap-4">
         <div>
           <p className="text-xs text-muted-foreground">Nota de vocês</p>

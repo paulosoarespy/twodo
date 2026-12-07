@@ -84,7 +84,7 @@ export function RatingForm({ itemId, visitCount, initial, onDone }: Props) {
   const error = clientError ?? state.error;
 
   return (
-    <form action={action} onSubmit={onSubmit} className="flex flex-col gap-3 rounded-lg border p-3">
+    <form action={action} onSubmit={onSubmit} className="flex flex-col gap-3 rounded-xl bg-card p-4">
       {REQUIRED.map((k) => (
         <ScoreRow key={k} name={k} value={values[k]} onChange={set(k)} />
       ))}

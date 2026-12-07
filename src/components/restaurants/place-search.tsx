@@ -79,7 +79,7 @@ export function PlaceSearch({ attribution = null }: { attribution?: string | nul
       {results && results.length > 0 && (
         <ul className="flex flex-col gap-3">
           {results.map((p) => (
-            <li key={p.external_id} className="flex gap-3 rounded-lg border p-3">
+            <li key={p.external_id} className="flex gap-3 rounded-xl bg-card p-4">
               {p.image_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={p.image_url} alt="" className="size-16 shrink-0 rounded-md object-cover" />

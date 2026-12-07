@@ -29,3 +29,15 @@ describe("onboardingSchema", () => {
   });
 
 });
+
+import { manualMovieSchema } from "./validation";
+
+describe("manualMovieSchema", () => {
+  it("exige título", () => {
+    expect(manualMovieSchema.safeParse({ title: " ", year: "" }).success).toBe(false);
+  });
+  it("rejeita ano 1800 e aceita vazio", () => {
+    expect(manualMovieSchema.safeParse({ title: "Filme", year: "1800" }).success).toBe(false);
+    expect(manualMovieSchema.safeParse({ title: "Filme", year: "" }).data?.year).toBeNull();
+  });
+});

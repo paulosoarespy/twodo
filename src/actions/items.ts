@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { kindPath, revalidateKind } from "@/lib/revalidate";
 import { GOOGLE_RATING_ERROR, parseGoogleRating } from "@/lib/google-rating";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -76,24 +76,41 @@ export async function addManualRestaurant(
   redirect(`/restaurantes/${data.id}`);
 }
 
-export async function toggleFavorite(itemId: string): Promise<ItemFormState> {
+async function toggleFlag(itemId: string, flag: "favorite" | "rewatch"): Promise<ItemFormState> {
   const supabase = await createClient();
-  const { data: item } = await supabase.from("items").select("favorite").eq("id", itemId).single();
-  if (!item) return { error: "Restaurante não encontrado." };
+  const { data: item } = await supabase
+    .from("items")
+    .select("kind, favorite, rewatch")
+    .eq("id", itemId)
+    .maybeSingle();
+  if (!item) return { error: "Item não encontrado." };
   const { error } = await supabase
     .from("items")
-    .update({ favorite: !item.favorite })
+    .update(flag === "favorite" ? { favorite: !item.favorite } : { rewatch: !item.rewatch })
     .eq("id", itemId);
-  if (error) return { error: itemErrorMessage(error) };
-  revalidatePath("/restaurantes", "layout");
+  if (error) return { error: itemErrorMessage(error, item.kind) };
+  revalidateKind(item.kind);
   return {};
 }
 
+export async function toggleFavorite(itemId: string): Promise<ItemFormState> {
+  return toggleFlag(itemId, "favorite");
+}
+
+export async function toggleRewatch(itemId: string): Promise<ItemFormState> {
+  return toggleFlag(itemId, "rewatch");
+}
+
 export async function setStatus(itemId: string, status: ItemStatus): Promise<ItemFormState> {
+  if (status !== "want" && status !== "done") return { error: "Lista inválida." };
   const supabase = await createClient();
-  const { error } = await supabase.from("items").update({ status }).eq("id", itemId);
+  const { data, error } = await supabase
+    .from("items")
+    .update({ status })
+    .eq("id", itemId)
+    .select("kind");
   if (error) return { error: itemErrorMessage(error) };
-  revalidatePath("/restaurantes", "layout");
+  revalidateKind(data?.[0]?.kind);
   return {};
 }
 
@@ -102,10 +119,10 @@ export async function deleteItem(itemId: string): Promise<ItemFormState> {
   const supabase = await createClient();
   const { data: item } = await supabase
     .from("items")
-    .select("space_id")
+    .select("space_id, kind")
     .eq("id", itemId)
     .maybeSingle();
-  if (!item) return { error: "Restaurante não encontrado." };
+  if (!item) return { error: "Item não encontrado." };
 
   const folder = `${item.space_id}/${itemId}`;
   const { data: files } = await supabase.storage.from(PHOTO_BUCKET).list(folder);
@@ -114,8 +131,8 @@ export async function deleteItem(itemId: string): Promise<ItemFormState> {
   if (files?.length) {
     await supabase.storage.from(PHOTO_BUCKET).remove(files.map((f) => `${folder}/${f.name}`));
   }
-  revalidatePath("/restaurantes", "layout");
-  redirect("/restaurantes");
+  revalidateKind(item.kind);
+  redirect(kindPath(item.kind));
 }
 
 /** Nota do Google digitada à mão; mantém as outras chaves de metadata. */
@@ -128,10 +145,10 @@ export async function setGoogleRating(
   if (rating === "invalid") return { error: GOOGLE_RATING_ERROR };
   const supabase = await createClient();
   const { data: item } = await supabase.from("items").select("metadata").eq("id", itemId).single();
-  if (!item) return { error: "Restaurante não encontrado." };
+  if (!item) return { error: "Item não encontrado." };
   const metadata = { ...((item.metadata ?? {}) as Record<string, unknown>), google_rating: rating };
   const { error } = await supabase.from("items").update({ metadata }).eq("id", itemId);
   if (error) return { error: itemErrorMessage(error) };
-  revalidatePath("/restaurantes", "layout");
+  revalidateKind("restaurant");
   return {};
 }

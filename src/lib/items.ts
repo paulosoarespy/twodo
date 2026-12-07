@@ -17,8 +17,12 @@ export type RestaurantMeta = {
 };
 export type RestaurantListItem = Item & { visit_count: number; last_visit: string | null };
 
-export function itemErrorMessage(err: { code?: string; message: string }): string {
-  if (err.code === "23505") return "Esse restaurante já está na lista";
+export function itemErrorMessage(
+  err: { code?: string; message: string },
+  kind: string = "restaurant",
+): string {
+  if (err.code === "23505")
+    return kind === "movie" ? "Esse filme já está na lista" : "Esse restaurante já está na lista";
   return "Algo deu errado. Tente de novo.";
 }
 

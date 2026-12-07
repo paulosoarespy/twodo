@@ -1,0 +1,110 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  redirect: vi.fn((url: string) => {
+    throw new Error(`REDIRECT:${url}`);
+  }),
+}));
+vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
+vi.mock("@/lib/profile", () => ({ getSessionState: async () => ({ space: { id: "s" } }) }));
+const cachedMovie = vi.fn();
+vi.mock("@/lib/tmdb-cache", () => ({ cachedMovie: (id: number) => cachedMovie(id) }));
+
+import { createClient } from "@/lib/supabase/server";
+import { addMovie } from "@/actions/movies";
+import { deleteItem } from "@/actions/items";
+import { saveRating } from "@/actions/ratings";
+
+const movie = {
+  external_id: "10",
+  title: "Título do TMDB",
+  image_url: null,
+  metadata: { year: 2020, overview: null, genres: [], genre_ids: [], tmdb_rating: null, runtime: null, original_title: null },
+};
+
+let inserted: Record<string, unknown> | null;
+let insertError: { code: string; message: string } | null;
+let upserted: unknown;
+
+function chain(result: unknown) {
+  const c: Record<string, unknown> = {};
+  for (const m of ["select", "eq", "delete"]) c[m] = () => c;
+  c.maybeSingle = async () => result;
+  c.single = async () => result;
+  c.then = (r: (v: unknown) => unknown) => Promise.resolve({ error: null }).then(r);
+  return c;
+}
+
+beforeEach(() => {
+  inserted = null;
+  insertError = null;
+  upserted = null;
+  cachedMovie.mockReset();
+  vi.mocked(createClient).mockResolvedValue({
+    auth: { getUser: async () => ({ data: { user: { id: "me" } } }) },
+    rpc: async () => ({ data: [], error: null }),
+    storage: { from: () => ({ list: async () => ({ data: [] }), remove: async () => ({}) }) },
+    from: (table: string) => {
+      if (table === "items")
+        return {
+          ...chain({ data: { id: "m1", space_id: "s", status: "done", kind: "movie" } }),
+          insert: (row: Record<string, unknown>) => {
+            inserted = row;
+            return { select: () => ({ single: async () => (insertError ? { error: insertError } : { data: { id: "m1" } }) }) };
+          },
+        };
+      if (table === "item_stats") return chain({ data: { visit_count: 1 } });
+      return {
+        upsert: async (row: unknown) => {
+          upserted = row;
+          return { error: null };
+        },
+      };
+    },
+  } as never);
+});
+
+describe("addMovie", () => {
+  it.each([1.5, -1, 0])("id inválido %s não chama o TMDB", async (id) => {
+    expect((await addMovie(id, "want")).error).toBeTruthy();
+    expect(cachedMovie).not.toHaveBeenCalled();
+  });
+
+  it("TMDB fora → mensagem", async () => {
+    cachedMovie.mockResolvedValue({ ok: false });
+    expect(await addMovie(10, "want")).toEqual({ error: "Busca indisponível agora." });
+  });
+
+  it("filme inexistente → mensagem", async () => {
+    cachedMovie.mockResolvedValue({ ok: true, value: null });
+    expect(await addMovie(10, "want")).toEqual({ error: "Filme não encontrado." });
+  });
+
+  it("grava os dados do TMDB e vai para a página do filme", async () => {
+    cachedMovie.mockResolvedValue({ ok: true, value: movie });
+    await expect(addMovie(10, "want")).rejects.toThrow("REDIRECT:/filmes/m1");
+    expect(inserted).toMatchObject({ kind: "movie", source: "tmdb", external_id: "10", title: "Título do TMDB", status: "want" });
+  });
+
+  it("duplicado → mensagem de filme", async () => {
+    cachedMovie.mockResolvedValue({ ok: true, value: movie });
+    insertError = { code: "23505", message: "dup" };
+    expect(await addMovie(10, "want")).toEqual({ error: "Esse filme já está na lista" });
+  });
+});
+
+describe("ações por frente", () => {
+  it("apagar filme volta para /filmes", async () => {
+    await expect(deleteItem("m1")).rejects.toThrow("REDIRECT:/filmes");
+  });
+
+  it("nota de filme 6 é rejeitada e 4 grava {nota:4}", async () => {
+    const f = new FormData();
+    f.set("nota", "6");
+    expect((await saveRating("m1", {}, f)).error).toBe("Dê uma nota de 1 a 5");
+    f.set("nota", "4");
+    expect((await saveRating("m1", {}, f)).ok).toBe(true);
+    expect(upserted).toMatchObject({ criteria: { nota: 4 } });
+  });
+});

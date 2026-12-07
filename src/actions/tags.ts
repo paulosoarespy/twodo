@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateKind } from "@/lib/revalidate";
 import { createClient } from "@/lib/supabase/server";
 import { normalizeTags } from "@/lib/tags";
 
@@ -13,8 +13,8 @@ export async function setTags(itemId: string, tags: string[]): Promise<{ error?:
     .from("items")
     .update({ tags: normalizeTags(tags) })
     .eq("id", itemId)
-    .select("id");
+    .select("id, kind");
   if (error || !data?.length) return { error: "Não foi possível salvar as tags." };
-  revalidatePath("/restaurantes", "layout");
+  revalidateKind(data[0].kind);
   return {};
 }

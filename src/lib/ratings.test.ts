@@ -42,3 +42,14 @@ describe("wasRevealed", () => {
     expect(wasRevealed({ mine: false, others: 0 })).toBe(false);
   });
 });
+
+import { movieSpaceScore } from "./ratings";
+
+describe("movieSpaceScore", () => {
+  it("média das notas", () => {
+    expect(movieSpaceScore([{ criteria: { nota: 4 } }, { criteria: { nota: 5 } }])).toBe(4.5);
+  });
+  it("sem notas → null", () => {
+    expect(movieSpaceScore([])).toBeNull();
+  });
+});

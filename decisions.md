@@ -13,6 +13,11 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-07 — Etapa 07-performance e renumeração
+**Etapa:** 00-princípios
+**Decisão:** lentidão em todo o site (cliques > 2 s; adicionar filme ~5 s) vira a etapa `07-performance`, antes das experiências. Experiências e viagens passam a ser 08 e transversais 09. Plano em `docs/superpowers/plans/2026-12-07-07-performance.md`: medir primeiro em preview (`PERF_LOG`), depois sessão em uma consulta (`getUser` hoje roda no proxy e de novo na página, mais 3 consultas em série), `loading.tsx`, consultas em paralelo, revalidação menor e região da Vercel junto do Supabase (só com o sim do usuário). Correção pequena achada no teste da 06 ("Apagar visita" → "Apagar sessão" no filme) vai como primeira tarefa da 08.
+**Por quê:** a lentidão afeta todas as frentes e a 08 adicionaria telas sobre a mesma base.
+
 ## 2026-12-07 — 06-filmes implementada
 **Etapa:** 06-filmes
 **Decisão:** frente de Filmes no núcleo de `items` (`kind = 'movie'`): busca no TMDB só no servidor (`lib/tmdb.ts`, token v4, pt-BR, timeout 5 s), `addMovie` recebe só o id do TMDB, cadastro manual (título + ano) quando a busca falha. Listas Quero assistir / Assistidos / Rever / Favoritos. Assistir = `entries` ("Sessões"); nota de 1 a 5 por membro em `ratings` `{nota}`, às cegas, com `ratings_validate` por `kind` (migration `20261207120000_movie_ratings.sql`, já aplicada). O card da lista só mostra a nota de vocês quando todos que avaliaram estão visíveis. Componentes de visita e nota generalizados por `kind` (`RatingSummary` usa `externalRating`/`externalLabel`). Ações compartilhadas revalidam a frente pelo `kind`. "Filme para hoje" na home: gêneros dos **favoritos do espaço** (não as notas de cada um, para ser o mesmo filme para os dois) ou tendências da semana, sem filmes já na lista. Filmes ganham item "Filmes" na barra de navegação.

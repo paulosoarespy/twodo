@@ -102,3 +102,16 @@ describe("tripSchema com meta", () => {
     expect(tripSchema.safeParse({ destination: "x", savings_goal: "0" }).error?.issues[0].message).toBe("Valor inválido.");
   });
 });
+
+describe("savingsSummary com ex-membro", () => {
+  it("aporte de quem saiu entra como 'Ex-membro' e a soma fecha com o total", () => {
+    const m = [{ id: "a", display_name: "user_a", shape: "circulo", color: null }] as Member[];
+    const s = savingsSummary(100000, [{ author_id: "a", amount_cents: 30000 }, { author_id: "z", amount_cents: 20000 }], m);
+    expect(s.byMember.map((x) => x.member.display_name)).toEqual(["user_a", "Ex-membro"]);
+    expect(s.byMember.reduce((sum, x) => sum + x.total, 0)).toBe(s.total);
+  });
+  it("sem aporte de ex-membro, não aparece", () => {
+    const m = [{ id: "a", display_name: "user_a", shape: "circulo", color: null }] as Member[];
+    expect(savingsSummary(null, [], m).byMember).toHaveLength(1);
+  });
+});

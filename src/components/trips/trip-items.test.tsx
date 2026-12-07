@@ -13,3 +13,16 @@ describe("TripItems", () => {
     expect(screen.getByRole("button", { name: "Adicionar experiência" })).toBeInTheDocument();
   });
 });
+
+describe("AddToTrip", () => {
+  it("o diálogo tem descrição para leitor de tela", async () => {
+    const { AddToTrip } = await import("./add-to-trip");
+    const { default: userEvent } = await import("@testing-library/user-event");
+    const { render: r, screen: s } = await import("@testing-library/react");
+    r(<AddToTrip tripId="t" kind="restaurant" options={[{ id: "i", title: "Lugar" }]} />);
+    await userEvent.click(s.getByRole("button", { name: "Adicionar restaurante" }));
+    expect(
+      await s.findByRole("dialog", { description: "Escolha um item da lista para ligar a esta viagem." }),
+    ).toBeInTheDocument();
+  });
+});

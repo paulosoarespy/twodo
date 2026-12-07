@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { linkItem } from "@/actions/trips";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 type Option = { id: string; title: string };
 
@@ -32,6 +32,7 @@ export function AddToTrip({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{label}</DialogTitle>
+            <DialogDescription>Escolha um item da lista para ligar a esta viagem.</DialogDescription>
           </DialogHeader>
           {options.length === 0 ? (
             <p className="text-sm text-muted-foreground">

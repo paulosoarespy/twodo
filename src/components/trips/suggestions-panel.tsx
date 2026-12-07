@@ -15,7 +15,7 @@ export function SuggestionsPanel({
   restaurants,
   hotels,
   linkedIds,
-  lodgingName,
+  lodgingUrl,
   attribution,
 }: {
   tripId: string;
@@ -23,7 +23,8 @@ export function SuggestionsPanel({
   hotels: PlaceResult[];
   /** `external_id` dos restaurantes já ligados à viagem. */
   linkedIds: string[];
-  lodgingName: string | null;
+  /** Link da hospedagem escolhida (`trips.lodging_url`). */
+  lodgingUrl: string | null;
   attribution: string | null;
 }) {
   const [tab, setTab] = useState<NearbyCategory>(restaurants.length || !hotels.length ? "restaurant" : "hotel");
@@ -64,7 +65,7 @@ export function SuggestionsPanel({
                   tripId={tripId}
                   kind={tab}
                   place={p}
-                  done={tab === "restaurant" ? linkedIds.includes(p.external_id) : p.title === lodgingName}
+                  done={tab === "restaurant" ? linkedIds.includes(p.external_id) : lodgingUrl != null && p.metadata.maps_url === lodgingUrl}
                 />
               ))}
             </ul>

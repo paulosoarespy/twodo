@@ -3,11 +3,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import { geoapifyProvider } from "./geoapify";
+import { clearGeocodeCache, geoapifyProvider } from "./geoapify";
 import { googleProvider } from "./google";
 import { searchNearby } from "./index";
 
 afterEach(() => {
+  clearGeocodeCache();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });

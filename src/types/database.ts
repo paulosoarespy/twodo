@@ -183,7 +183,6 @@ export type Database = {
           color: string | null
           created_at: string
           display_name: string | null
-          icon: string | null
           id: string
           onboarded_at: string | null
           shape: string
@@ -193,7 +192,6 @@ export type Database = {
           color?: string | null
           created_at?: string
           display_name?: string | null
-          icon?: string | null
           id: string
           onboarded_at?: string | null
           shape?: string
@@ -202,7 +200,6 @@ export type Database = {
           color?: string | null
           created_at?: string
           display_name?: string | null
-          icon?: string | null
           id?: string
           onboarded_at?: string | null
           shape?: string

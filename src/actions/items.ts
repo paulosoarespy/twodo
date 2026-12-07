@@ -84,6 +84,7 @@ async function toggleFlag(itemId: string, flag: "favorite" | "rewatch"): Promise
     .eq("id", itemId)
     .maybeSingle();
   if (!item) return { error: "Item não encontrado." };
+  if (flag === "rewatch" && item.kind !== "movie") return { error: "Só filmes podem ir para rever." };
   const { error } = await supabase
     .from("items")
     .update(flag === "favorite" ? { favorite: !item.favorite } : { rewatch: !item.rewatch })

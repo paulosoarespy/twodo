@@ -63,7 +63,7 @@ Qualquer pessoa pode usar: entra com Google, cria um **espaço** e convida a out
 5. Experiência dos restaurantes (nota às cegas, pódio)
 6. Filmes
 7. Performance
-8. Experiências e viagens (+ "Apagar sessão" no filme)
+8. Experiências e viagens: 08a experiências avulsas (feita), 08b viagens
 9. Linha do tempo, decide por nós, match
 
 ## Identidade visual

@@ -10,13 +10,21 @@ function hash(s: string): number {
   return h >>> 0;
 }
 
+/** Título comparável: minúsculas, sem acento e sem espaços extras. */
+export function normalizeTitle(s: string): string {
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+}
+
 /** Um candidato fora do espaço e com pôster; o mesmo seed devolve o mesmo filme. */
 export function pickRecommendation(
   candidates: MovieResult[],
   exclude: Set<string>,
   seed: string,
+  excludeTitles: Set<string> = new Set(),
 ): MovieResult | null {
-  const pool = candidates.filter((c) => c.image_url && !exclude.has(c.external_id));
+  const pool = candidates.filter(
+    (c) => c.image_url && !exclude.has(c.external_id) && !excludeTitles.has(normalizeTitle(c.title)),
+  );
   if (pool.length === 0) return null;
   return pool[hash(seed) % pool.length];
 }

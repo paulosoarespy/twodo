@@ -70,3 +70,20 @@ export const manualMovieSchema = z.object({
       return n;
     }),
 });
+
+const optionalField = (max: number, message: string) =>
+  z
+    .string()
+    .trim()
+    .max(max, message)
+    .optional()
+    .transform((v) => (v ? v : null));
+
+export const experienceSchema = z.object({
+  title: z.string().trim().min(1, "Dê um nome à experiência.").max(120, "Use até 120 caracteres."),
+  place: optionalField(120, "Use até 120 caracteres no local."),
+  link: optionalField(500, "Link inválido.").refine(
+    (v) => v == null || (/^https?:\/\//i.test(v) && URL.canParse(v)),
+    "Link inválido.",
+  ),
+});

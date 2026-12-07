@@ -9,7 +9,7 @@ type Props = {
   itemId: string;
   visitCount: number;
   mine?: Criteria | MovieCriteria;
-  kind?: "restaurant" | "movie";
+  kind?: "restaurant" | "movie" | "experience";
 };
 
 export function RateButton({ itemId, visitCount, mine, kind = "restaurant" }: Props) {

@@ -34,7 +34,7 @@ export async function saveRating(
   if (!item) return { error: "Item não encontrado." };
 
   let criteria: Record<string, number>;
-  if (item.kind === "movie") {
+  if (item.kind === "movie" || item.kind === "experience") {
     const movie = movieSchema.safeParse({ nota: formData.get("nota") ?? "" });
     if (!movie.success) return { error: "Dê uma nota de 1 a 5" };
     criteria = movie.data;

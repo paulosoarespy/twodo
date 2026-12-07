@@ -35,7 +35,11 @@ export function formatScore(n: number): string {
 
 export function ratingErrorMessage(err: { message: string }, kind: string = "restaurant"): string {
   if (err.message.includes("item_not_done"))
-    return kind === "movie" ? "Marque como assistido antes de avaliar" : "Registre uma visita antes de avaliar";
+    return kind === "movie"
+      ? "Marque como assistido antes de avaliar"
+      : kind === "experience"
+        ? "Marque como feito antes de avaliar"
+        : "Registre uma visita antes de avaliar";
   if (err.message.includes("consistency_locked")) return "Consistência libera depois de 3 visitas";
   return "Algo deu errado. Tente de novo.";
 }

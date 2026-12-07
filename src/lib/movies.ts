@@ -7,6 +7,7 @@ import { blindMovieScore, type MovieCriteria } from "@/lib/ratings";
 import { PHOTO_BUCKET, type Item } from "@/lib/items";
 import type { EntryView } from "@/components/entries/entry-list";
 import type { MovieMeta } from "@/lib/movie-types";
+import { normalizeTitle } from "@/lib/recommendation";
 
 export type MovieList = "want" | "done" | "rewatch" | "favorite";
 export const MOVIE_LISTS: MovieList[] = ["want", "done", "rewatch", "favorite"];
@@ -133,11 +134,15 @@ async function getMovieDetailImpl(id: string): Promise<MovieDetail | null> {
   };
 }
 
-/** external_ids do TMDB já no espaço (qualquer lista). */
-async function spaceMovieIdsImpl(): Promise<Set<string>> {
+/** Filmes já no espaço (qualquer lista): ids do TMDB e títulos normalizados (pega os manuais). */
+async function spaceMovieIdsImpl(): Promise<{ tmdbIds: Set<string>; titles: Set<string> }> {
   const supabase = await createClient();
-  const { data } = await supabase.from("items").select("external_id").eq("kind", "movie").eq("source", "tmdb");
-  return new Set((data ?? []).flatMap((r) => (r.external_id ? [r.external_id] : [])));
+  const { data } = await supabase.from("items").select("source, external_id, title").eq("kind", "movie");
+  const rows = data ?? [];
+  return {
+    tmdbIds: new Set(rows.flatMap((r) => (r.source === "tmdb" && r.external_id ? [r.external_id] : []))),
+    titles: new Set(rows.map((r) => normalizeTitle(r.title))),
+  };
 }
 
 /**

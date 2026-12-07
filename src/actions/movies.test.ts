@@ -13,7 +13,7 @@ vi.mock("@/lib/tmdb-cache", () => ({ cachedMovie: (id: number) => cachedMovie(id
 
 import { createClient } from "@/lib/supabase/server";
 import { addMovie } from "@/actions/movies";
-import { deleteItem } from "@/actions/items";
+import { deleteItem, toggleRewatch } from "@/actions/items";
 import { saveRating } from "@/actions/ratings";
 
 const movie = {
@@ -26,6 +26,7 @@ const movie = {
 let inserted: Record<string, unknown> | null;
 let insertError: { code: string; message: string } | null;
 let upserted: unknown;
+let itemKind = "movie";
 
 function chain(result: unknown) {
   const c: Record<string, unknown> = {};
@@ -40,6 +41,7 @@ beforeEach(() => {
   inserted = null;
   insertError = null;
   upserted = null;
+  itemKind = "movie";
   cachedMovie.mockReset();
   vi.mocked(createClient).mockResolvedValue({
     auth: { getClaims: async () => ({ data: { claims: { sub: "me" } } }) },
@@ -48,7 +50,7 @@ beforeEach(() => {
     from: (table: string) => {
       if (table === "items")
         return {
-          ...chain({ data: { id: "m1", space_id: "s", status: "done", kind: "movie" } }),
+          ...chain({ data: { id: "m1", space_id: "s", status: "done", kind: itemKind } }),
           insert: (row: Record<string, unknown>) => {
             inserted = row;
             return { select: () => ({ single: async () => (insertError ? { error: insertError } : { data: { id: "m1" } }) }) };
@@ -106,5 +108,26 @@ describe("ações por frente", () => {
     f.set("nota", "4");
     expect((await saveRating("m1", {}, f)).ok).toBe(true);
     expect(upserted).toMatchObject({ criteria: { nota: 4 } });
+  });
+});
+
+describe("nota de experiência", () => {
+  it("grava {nota:4}", async () => {
+    itemKind = "experience";
+    const f = new FormData();
+    f.set("nota", "4");
+    expect((await saveRating("e1", {}, f)).ok).toBe(true);
+    expect(upserted).toMatchObject({ criteria: { nota: 4 } });
+  });
+});
+
+describe("toggleRewatch", () => {
+  it("restaurante devolve erro e não altera nada", async () => {
+    const update = vi.fn();
+    vi.mocked(createClient).mockResolvedValue({
+      from: () => ({ ...chain({ data: { kind: "restaurant", favorite: false, rewatch: false } }), update }),
+    } as never);
+    expect((await toggleRewatch("r1")).error).toBe("Só filmes podem ir para rever.");
+    expect(update).not.toHaveBeenCalled();
   });
 });

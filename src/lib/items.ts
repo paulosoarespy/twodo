@@ -1,5 +1,6 @@
 import "server-only";
 import { timed } from "@/lib/timing";
+import { kindLabels } from "@/lib/kind-labels";
 import { getSessionState } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 import type { Member } from "@/lib/members";
@@ -23,8 +24,7 @@ export function itemErrorMessage(
   err: { code?: string; message: string },
   kind: string = "restaurant",
 ): string {
-  if (err.code === "23505")
-    return kind === "movie" ? "Esse filme já está na lista" : "Esse restaurante já está na lista";
+  if (err.code === "23505") return kindLabels(kind).duplicate;
   return "Algo deu errado. Tente de novo.";
 }
 

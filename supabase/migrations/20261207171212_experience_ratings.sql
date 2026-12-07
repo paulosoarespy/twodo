@@ -1,0 +1,1 @@
+-- 08a: aplicada vazia por engano; o conteúdo está em 20261207171500_experience_ratings_fix.sql.

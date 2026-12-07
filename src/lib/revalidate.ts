@@ -1,10 +1,12 @@
 import { revalidatePath } from "next/cache";
 
-export type ItemKind = "restaurant" | "movie";
+export type ItemKind = "restaurant" | "movie" | "experience";
 
 /** Rota da frente de um item. */
-export function kindPath(kind: string | null | undefined): "/filmes" | "/restaurantes" {
-  return kind === "movie" ? "/filmes" : "/restaurantes";
+export function kindPath(kind: string | null | undefined): "/filmes" | "/restaurantes" | "/experiencias" {
+  if (kind === "movie") return "/filmes";
+  if (kind === "experience") return "/experiencias";
+  return "/restaurantes";
 }
 
 /** Revalida a frente do item e a home (recomendação, contagens). */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { onboardingSchema } from "./validation";
+import { experienceSchema, onboardingSchema } from "./validation";
 
 const valid = { display_name: "user_a", shape: "hexagono", color: "#2563EB" };
 
@@ -39,5 +39,20 @@ describe("manualMovieSchema", () => {
   it("rejeita ano 1800 e aceita vazio", () => {
     expect(manualMovieSchema.safeParse({ title: "Filme", year: "1800" }).success).toBe(false);
     expect(manualMovieSchema.safeParse({ title: "Filme", year: "" }).data?.year).toBeNull();
+  });
+});
+
+describe("experienceSchema", () => {
+  const msg = (v: Record<string, string>) => experienceSchema.safeParse(v).error?.issues[0].message;
+  it("título obrigatório e até 120", () => {
+    expect(msg({ title: "  " })).toBe("Dê um nome à experiência.");
+    expect(experienceSchema.safeParse({ title: "a".repeat(121) }).success).toBe(false);
+  });
+  it("link só http(s)", () => {
+    expect(msg({ title: "x", link: "javascript:alert(1)" })).toBe("Link inválido.");
+    expect(experienceSchema.parse({ title: "x", link: "https://exemplo.com" }).link).toBe("https://exemplo.com");
+  });
+  it("local e link vazios viram null", () => {
+    expect(experienceSchema.parse({ title: "x", place: "", link: "" })).toEqual({ title: "x", place: null, link: null });
   });
 });

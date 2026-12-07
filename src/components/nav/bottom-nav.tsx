@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Film, House, UtensilsCrossed } from "lucide-react";
+import { Film, House, Sparkles, UtensilsCrossed } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
   { href: "/", label: "Início", icon: House },
   { href: "/filmes", label: "Filmes", icon: Film },
   { href: "/restaurantes", label: "Restaurantes", icon: UtensilsCrossed },
+  { href: "/experiencias", label: "Experiências", icon: Sparkles },
 ];
 
 export function BottomNav() {
@@ -27,7 +28,7 @@ export function BottomNav() {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex flex-col items-center gap-0.5 px-4 py-2 text-xs",
+                  "flex flex-col items-center gap-0.5 px-2 py-2 text-xs",
                   active ? "text-primary" : "text-muted-foreground",
                 )}
               >

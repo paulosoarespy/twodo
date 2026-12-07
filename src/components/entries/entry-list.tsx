@@ -4,6 +4,8 @@ import { formatDate } from "@/lib/format";
 import type { Member } from "@/lib/members";
 import { Avatar } from "@/components/brand/avatar";
 import { authorColor } from "@/lib/theme";
+import { kindLabels } from "@/lib/kind-labels";
+import type { ItemKind } from "@/lib/revalidate";
 
 export type EntryView = {
   id: string;
@@ -19,15 +21,15 @@ type Props = {
   entries: EntryView[];
   /** Ação extra por visita (ex.: apagar), mostrada só quando devolve algo. */
   action?: (entry: EntryView) => ReactNode;
-  kind?: "restaurant" | "movie";
+  kind?: ItemKind;
 };
 
 export function EntryList({ entries, action, kind = "restaurant" }: Props) {
-  const movie = kind === "movie";
+  const labels = kindLabels(kind);
   if (entries.length === 0) {
     return (
       <p className="py-6 text-center text-sm text-muted-foreground">
-        {movie ? "Ainda não assistiram" : "Nenhuma visita ainda"}
+        {labels.empty}
       </p>
     );
   }
@@ -41,7 +43,7 @@ export function EntryList({ entries, action, kind = "restaurant" }: Props) {
             </span>
             <span className="font-medium">{e.author.display_name}</span>
             <span className="text-muted-foreground">
-              {movie ? "Assistido em " : ""}
+              {labels.datePrefix}
               {formatDate(e.date)}
             </span>
             {e.negative && (
@@ -51,11 +53,11 @@ export function EntryList({ entries, action, kind = "restaurant" }: Props) {
             )}
             {action?.(e)}
           </div>
-          {!movie && e.dish && <p className="text-sm font-medium">{e.dish}</p>}
+          {kind === "restaurant" && e.dish && <p className="text-sm font-medium">{e.dish}</p>}
           {e.note && <p className="whitespace-pre-line text-sm text-muted-foreground">{e.note}</p>}
           {e.photo_url && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={e.photo_url} alt={movie ? "Foto da sessão" : "Foto da visita"} className="max-h-72 w-full rounded-md object-cover" />
+            <img src={e.photo_url} alt={labels.photoAlt} className="max-h-72 w-full rounded-md object-cover" />
           )}
         </li>
       ))}

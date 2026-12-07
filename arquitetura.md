@@ -67,7 +67,7 @@ erDiagram
 ```
 
 ### Tabelas
-- **profiles** — `id` (= auth.users.id), `display_name`, `icon`, `color` (hex), `onboarded_at`
+- **profiles** — `id` (= auth.users.id), `display_name`, `shape` (forma do personagem: `hexagono`, `flor`, `circulo`, `quadrado`, `triangulo`, `gota`), `color` (hex da paleta da marca), `onboarded_at`
 - **spaces** — `id`, `name`, `invite_code`, `created_at`
 - **space_members** — `space_id`, `user_id`, `joined_at` (máx. 2 por space, garantido por trigger; `unique(user_id)`: um espaço por pessoa no MVP). Criar e entrar só pelas funções `create_space()` / `join_space(code)`
 - **items** — tabela única para tudo que pode ser guardado:
@@ -101,7 +101,7 @@ create policy "membros do space" on items
 ```mermaid
 flowchart LR
     A[Login Google] --> B{profile.onboarded_at?}
-    B -- não --> C[Onboarding<br/>nome, ícone, cor]
+    B -- não --> C[Onboarding<br/>nome, personagem, cor]
     C --> D{tem space?}
     B -- sim --> D
     D -- não --> E[Criar space<br/>ou entrar com código]
@@ -112,14 +112,15 @@ flowchart LR
 ### Rotas e guarda (02-auth)
 `/login`, `/auth/callback`, `/onboarding`, `/espaco`, `/convite/[code]`, `/`. Cada página chama `guard(path)` (`src/lib/redirect-if-needed.ts`) dentro de `<Suspense>`; a regra fica em `resolveDestination()` (`src/lib/routing.ts`). `next` só aceita caminhos internos (`safeNext`).
 
-Funções do banco (`security definer`): `create_space(p_name)`, `join_space(p_code)` (erros `already_member`, `space_full`, `invite_not_found`), `invite_preview(p_code)` (nome, ícone, cor de quem convidou e se o espaço está completo).
+Funções do banco (`security definer`): `create_space(p_name)`, `join_space(p_code)` (erros `already_member`, `space_full`, `invite_not_found`), `invite_preview(p_code)` (nome, forma, cor de quem convidou e se o espaço está completo).
 
 ### Tema por usuário
 1. A cor fica em `profiles.color`.
-2. O layout raiz renderiza `<ThemeStyle />` dentro de `<Suspense>`, que injeta `<style>:root{--primary:…;--primary-foreground:…}</style>` com a cor do profile (`themeVars()` em `src/lib/theme.ts`). Fica em Suspense porque `cacheComponents` exige dados de sessão fora do shell estático.
-3. Os componentes shadcn já usam `--primary`, então botões e destaques mudam sozinhos.
-4. Contraste do texto sobre a cor primária é calculado no servidor (claro ou escuro).
-5. Conteúdo de outro autor usa a cor **dele** (vinda do profile do autor), não a do usuário logado.
+2. O layout raiz renderiza `<ThemeStyle />` dentro de `<Suspense>`, que injeta `<style>:root{--user-50…700;--primary;--primary-soft;--primary-strong;--ring}</style>` com a escala da cor do profile (`userThemeStyle()` em `src/lib/theme.ts`, mesma mistura com branco/preto do Figma). Fica em Suspense porque `cacheComponents` exige dados de sessão fora do shell estático.
+3. Tokens da marca em `src/styles/tokens.css` (cópia de `docs/brand/tokens.css`), mapeados no `@theme` do `globals.css` (`bg-primary-soft`, `text-primary-strong`, `bg-neutro-100`, `font-serif`…). Tema claro fixo até existirem tokens escuros.
+4. Texto sobre `--primary` é sempre branco (regra da marca, inclusive amarelo e ciano).
+5. Conteúdo de outro autor usa a cor **dele** (`authorColor()`), não a do usuário logado.
+6. Personagens: `<Avatar>`, `<PairMark>` e `<Wordmark>` em `src/components/brand/`, formas em `src/lib/avatar-shapes.ts`.
 
 ### Busca externa
 `UI → /api/movies/search?q=` → TMDB → resposta normalizada `{external_id, title, image_url, metadata}` → usuário escolhe → Server Action cria `item`.
@@ -172,7 +173,7 @@ twodo/
     │   ├── supabase/        # clients server/browser
     │   ├── tmdb.ts
     │   ├── places/          # provedores de busca (geoapify, google)
-    │   └── theme.ts         # cor → CSS variables
+    │   └── theme.ts         # paleta, escala da cor → CSS variables, authorColor
     ├── actions/             # Server Actions por domínio
     └── types/               # tipos gerados do Supabase
 ```

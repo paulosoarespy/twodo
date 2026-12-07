@@ -13,6 +13,17 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-07 — 04-branding implementada
+**Etapa:** 04-branding
+**Decisão:** marca aplicada em todo o app. `profiles.shape` (6 formas, padrão `hexagono`; quem entrou no espaço de outra pessoa virou `flor`) e cores migradas para `PROFILE_COLORS`. `invite_preview` devolve `shape`. Escala `--user-*` gerada com mistura em 0–1 (é o que bate com `tokens.css`; a de `docs/brand/theme.ts` erra o azul-700 por 1). `userThemeStyle` também injeta `--primary`, `--primary-soft`, `--primary-strong` e `--ring`; `authorColor(null)` cai em `var(--primary)`. Tokens em `src/styles/tokens.css`; raios só no `@theme` (`rounded-lg` 16 botão/input, `rounded-xl` 20 card, `rounded-full` chip). Botão `lg` segue a spec (16/600, h-14); `default` fica h-10. A variante `outline` é o botão secundário da marca. Avatar do autor nas visitas (28 px) e nas notas (20 px), sem mostrar a nota escondida. `/perfil` em `(app)`, aberto pelo símbolo da dupla na home. Login com símbolo oficial e wordmark. Favicon `icon.svg`; ícones PWA da marca; maskable gerado com o símbolo a 75%; `theme_color`/`background_color` `#111114`. A barra do iPhone continua `default`, porque `black-translucent` jogaria o conteúdo para baixo dela.
+**Migrations:** `20261207100000_brand_profile.sql` já foi aplicada. `20261207110000_drop_profile_icon.sql` só deve ser aplicada **depois do merge**: ela repete a troca de cores para quem fez onboarding nesse intervalo e remove `profiles.icon`. Depois de aplicar, rodar `db:types`.
+**Por quê:** execução do plano `2026-12-05-04-branding.md` e revisão final.
+
+## 2026-12-06 — Plano da 04-branding revisado
+**Etapa:** 00-princípios
+**Decisão:** plano `2026-12-05-04-branding.md` revisado sobre a `main` com a 05 mesclada: caminhos em `src/app/(app)/`, `/perfil` dentro de `(app)`, avatar também nas notas da 05 (`rating-summary`) sem revelar nota escondida, `invite_preview` recriada com drop/create, fim da etapa por push + PR (sem merge, sem atribuição ao Claude). Plano commitado na branch `04-branding`.
+**Por quê:** o plano original era anterior à 03-geoapify, à 05 e à regra de PR.
+
 ## 2026-12-06 — PR no nome do usuário, merge pelo usuário
 **Etapa:** 05-experiencia-restaurantes
 **Decisão:** toda alteração vai para o GitHub na branch da etapa. O Claude abre o PR com `gh pr create` (GitHub CLI instalado e logado na conta do usuário), e o usuário revisa e faz o merge na `main`. O Claude nunca faz merge. Commits e PRs ficam no nome do usuário: sem `Co-Authored-By: Claude` e sem "Generated with Claude Code".

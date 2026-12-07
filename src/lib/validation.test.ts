@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { ICONS, onboardingSchema } from "./validation";
+import { onboardingSchema } from "./validation";
 
-const valid = { display_name: "user_a", icon: "🦊", color: "#2563EC" };
+const valid = { display_name: "user_a", shape: "hexagono", color: "#2563EB" };
 
 describe("onboardingSchema", () => {
   it("aceita um perfil válido e tira os espaços do nome", () => {
@@ -18,15 +18,14 @@ describe("onboardingSchema", () => {
     expect(onboardingSchema.safeParse({ ...valid, display_name: "a".repeat(30) }).success).toBe(true);
   });
 
-  it("rejeita ícone fora da lista", () => {
-    expect(onboardingSchema.safeParse({ ...valid, icon: "💀" }).success).toBe(false);
+  it("rejeita forma fora da lista", () => {
+    expect(onboardingSchema.safeParse({ ...valid, shape: "estrela" }).success).toBe(false);
   });
 
-  it("rejeita cor fora da paleta", () => {
+  it("rejeita cor fora da paleta, inclusive as cores antigas", () => {
     expect(onboardingSchema.safeParse({ ...valid, color: "#123456" }).success).toBe(false);
+    expect(onboardingSchema.safeParse({ ...valid, color: "#2563EC" }).success).toBe(false);
+    expect(onboardingSchema.safeParse({ ...valid, color: "#F5B400" }).success).toBe(true);
   });
 
-  it("tem os 12 ícones definidos", () => {
-    expect(ICONS).toEqual(["🦊", "🐻", "🐼", "🐸", "🐙", "🦄", "🐝", "🌻", "🍕", "🎬", "✈️", "⭐"]);
-  });
 });

@@ -1,10 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
+import { toShape, type AvatarShape } from "@/lib/avatar-shapes";
 
 export type Member = {
   id: string;
   display_name: string | null;
-  icon: string | null;
+  shape: AvatarShape;
   color: string | null;
 };
 
@@ -27,11 +28,11 @@ export async function fetchMembers(
 
   const { data: profiles } = await supabase
     .from("profiles")
-    .select("id, display_name, icon, color")
+    .select("id, display_name, shape, color")
     .in("id", ids);
   const byId = new Map((profiles ?? []).map((p) => [p.id, p]));
   return ids.flatMap((id) => {
     const profile = byId.get(id);
-    return profile ? [profile] : [];
+    return profile ? [{ ...profile, shape: toShape(profile.shape) }] : [];
   });
 }

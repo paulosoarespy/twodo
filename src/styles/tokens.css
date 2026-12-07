@@ -1,0 +1,62 @@
+/* TwoDo — tokens de marca
+ * Fonte da verdade: Figma, página "Branding", coleção de variáveis "TwoDo / Cores".
+ * Cópia de docs/brand/tokens.css, importada em src/app/globals.css.
+ * --primary e a escala --user-* são sobrescritas em runtime pela cor do usuário logado (ver theme.ts).
+ */
+
+/* Fontes carregadas por next/font/google em src/app/layout.tsx (--font-instrument-*). */
+
+:root {
+  /* Azul (personagem hexágono) */
+  --azul-50: #F2F6FE;  --azul-100: #E5ECFD; --azul-200: #C6D6FA; --azul-300: #9DB9F6;
+  --azul-400: #6692F1; --azul-500: #2563EB; --azul-600: #2055CA; --azul-700: #1A45A4;
+  --azul-800: #14357F; --azul-900: #0E2659;
+
+  /* Rosa (personagem flor) */
+  --rosa-50: #FFF3FC;  --rosa-100: #FFE6F9; --rosa-200: #FFC9F3; --rosa-300: #FFA1EA;
+  --rosa-400: #FF6DDE; --rosa-500: #FF2FD0; --rosa-600: #DB28B3; --rosa-700: #B32192;
+  --rosa-800: #8A1970; --rosa-900: #61124F;
+
+  /* Neutros */
+  --neutro-0: #FFFFFF;  --neutro-50: #F7F7F9;  --neutro-100: #EFEFF3; --neutro-200: #E6E6EB;
+  --neutro-400: #A3A3AE; --neutro-600: #6B6B76; --neutro-800: #26262D; --neutro-900: #111114;
+  --neutro-950: #0A0A0C;
+
+  /* Estados */
+  --estado-sucesso: #12B76A; --estado-alerta: #F79009; --estado-erro: #F04438; --estado-info: #2E90FA;
+
+  /* Cor do usuário logado (default = azul). theme.ts injeta os valores reais. */
+  --user-50: var(--azul-50);   --user-100: var(--azul-100); --user-500: var(--azul-500);
+  --user-600: var(--azul-600); --user-700: var(--azul-700);
+
+  /* Semânticos (nomes do shadcn/ui) */
+  --background: var(--neutro-0);
+  --foreground: var(--neutro-900);
+  --muted: var(--neutro-50);
+  --muted-foreground: var(--neutro-600);
+  --border: var(--neutro-200);
+  --input: var(--neutro-200);
+  --card: var(--neutro-50);
+  --card-foreground: var(--neutro-900);
+  --primary: var(--user-500);
+  --primary-foreground: #FFFFFF;
+  --primary-soft: var(--user-100);      /* badges, fundos de destaque */
+  --primary-strong: var(--user-700);    /* texto/link colorido sobre fundo claro */
+  --ring: var(--user-500);
+  --destructive: var(--estado-erro);
+
+  /* Tipografia */
+  --font-serif: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
+  --font-sans: var(--font-instrument-sans), "Instrument Sans", system-ui, sans-serif;
+
+  /* Raios: definidos no @theme do globals.css (rounded-lg 16 botão/input, rounded-xl 20 card, rounded-full chip). */
+}
+
+/* Escala tipográfica */
+.text-display { font: italic 400 56px/60px var(--font-serif); }
+.text-title-1 { font: italic 400 40px/44px var(--font-serif); }
+.text-title-2 { font: 600 28px/34px var(--font-sans); }
+.text-title-3 { font: 600 20px/28px var(--font-sans); }
+.text-body    { font: 400 16px/24px var(--font-sans); }
+.text-small   { font: 400 14px/20px var(--font-sans); }
+.text-caption { font: 500 12px/16px var(--font-sans); text-transform: uppercase; letter-spacing: 0.04em; }

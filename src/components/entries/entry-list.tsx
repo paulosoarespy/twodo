@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/format";
 import type { Member } from "@/lib/members";
+import { Avatar } from "@/components/brand/avatar";
+import { authorColor } from "@/lib/theme";
 
 export type EntryView = {
   id: string;
@@ -26,16 +28,12 @@ export function EntryList({ entries, action }: Props) {
   return (
     <ul className="flex flex-col gap-3">
       {entries.map((e) => (
-        <li key={e.id} className="flex flex-col gap-2 rounded-lg border p-3">
+        <li key={e.id} className="flex flex-col gap-2 rounded-xl bg-card p-4">
           <div className="flex items-center gap-2 text-sm">
-            <span
-              data-testid="author-dot"
-              className="size-2.5 shrink-0 rounded-full"
-              style={{ backgroundColor: e.author.color ?? undefined }}
-            />
-            <span className="font-medium">
-              {e.author.icon} {e.author.display_name}
+            <span data-testid="author-avatar" className="shrink-0">
+              <Avatar shape={e.author.shape} color={authorColor(e.author.color)} />
             </span>
+            <span className="font-medium">{e.author.display_name}</span>
             <span className="text-muted-foreground">{formatDate(e.date)}</span>
             {e.negative && (
               <Badge variant="destructive" className="ml-auto">

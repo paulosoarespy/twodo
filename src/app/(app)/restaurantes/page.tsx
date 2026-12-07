@@ -26,7 +26,7 @@ async function Restaurants({ searchParams }: PageProps<"/restaurantes">) {
   return (
     <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
       <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight">Restaurantes</h1>
+        <h1 className="font-serif text-4xl italic">Restaurantes</h1>
         <div className="flex gap-2">
           <Link href={`/restaurantes/ranking${tag ? `?tag=${encodeURIComponent(tag)}` : ""}`} className={buttonVariants({ size: "sm", variant: "outline" })}>
             Ranking
@@ -37,15 +37,15 @@ async function Restaurants({ searchParams }: PageProps<"/restaurantes">) {
         </div>
       </header>
 
-      <nav aria-label="Listas" className="grid grid-cols-2 rounded-lg bg-muted p-1 text-sm">
+      <nav aria-label="Listas" className="grid grid-cols-2 gap-1 text-sm">
         {TABS.map((t) => (
           <Link
             key={t.key}
             href={`/restaurantes?aba=${t.key}${tag ? `&tag=${encodeURIComponent(tag)}` : ""}`}
             aria-current={t === tab ? "page" : undefined}
             className={cn(
-              "rounded-md py-1.5 text-center",
-              t === tab ? "bg-background font-medium shadow-sm" : "text-muted-foreground",
+              "rounded-full py-2 text-center font-semibold",
+              t === tab ? "bg-primary text-primary-foreground" : "bg-neutro-100 text-neutro-900",
             )}
           >
             {t.label} ({counts[t.status]})

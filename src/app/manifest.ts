@@ -7,8 +7,9 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "O que vocês dois querem viver, num lugar só.",
     start_url: "/",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#2563EC",
+    // Fundo da splash e barra do app instalado: neutro/900 da marca.
+    background_color: "#111114",
+    theme_color: "#111114",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },

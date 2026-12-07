@@ -14,8 +14,8 @@ export function TagFilter({ tags, active, basePath, params = {} }: Props) {
   };
   const chip = (selected: boolean) =>
     cn(
-      "shrink-0 rounded-full border px-3 py-1 text-xs",
-      selected ? "border-primary bg-primary text-primary-foreground" : "text-muted-foreground",
+      "shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold",
+      selected ? "bg-primary text-primary-foreground" : "bg-neutro-100 text-neutro-900",
     );
   return (
     <nav aria-label="Filtrar por tag" className="-mx-4 flex gap-1.5 overflow-x-auto px-4">

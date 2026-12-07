@@ -186,6 +186,7 @@ export type Database = {
           icon: string | null
           id: string
           onboarded_at: string | null
+          shape: string
         }
         ComputedFields: never
         Insert: {
@@ -195,6 +196,7 @@ export type Database = {
           icon?: string | null
           id: string
           onboarded_at?: string | null
+          shape?: string
         }
         Update: {
           color?: string | null
@@ -203,6 +205,7 @@ export type Database = {
           icon?: string | null
           id?: string
           onboarded_at?: string | null
+          shape?: string
         }
         Relationships: []
       }
@@ -354,8 +357,8 @@ export type Database = {
         Returns: {
           color: string
           display_name: string
-          icon: string
           is_full: boolean
+          shape: string
         }[]
       }
       is_space_member: { Args: { p_space_id: string }; Returns: boolean }

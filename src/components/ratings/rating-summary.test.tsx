@@ -15,7 +15,7 @@ import { fireEvent } from "@testing-library/react";
 const member = (color: string | null): Member => ({
   id: "b",
   display_name: "user_b",
-  icon: null,
+  shape: "hexagono",
   color,
 });
 const crit = { ambiente: 4, comida: 4, atendimento: 4 };
@@ -45,6 +45,22 @@ describe("RatingSummary", () => {
     const score = screen.getByTestId("member-score");
     expect(score.style.color).toBe("rgb(255, 0, 0)");
     expect(screen.getByTestId("member-bar").style.width).toBe("80%");
+  });
+
+  it("quem já avaliou aparece com o personagem, sem a nota", () => {
+    render(
+      <RatingSummary
+        ratings={[]}
+        pendingAuthors={[member("#ff0000")]}
+        visitCount={1}
+        googleRating={null}
+        memberCount={2}
+      />,
+    );
+    const pending = screen.getByTestId("pending-author");
+    expect(pending.querySelector('[data-testid="author-avatar"] path[fill="#FF0000"]')).not.toBeNull();
+    expect(screen.queryByTestId("member-score")).toBeNull();
+    expect(screen.queryByTestId("member-bar")).toBeNull();
   });
 
   it("sem cor usa --primary", () => {

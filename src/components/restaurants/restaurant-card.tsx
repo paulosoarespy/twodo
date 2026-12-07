@@ -7,7 +7,7 @@ import { meta, type RestaurantListItem } from "@/lib/items";
 export function RestaurantCard({ item }: { item: RestaurantListItem }) {
   const m = meta(item);
   return (
-    <li className="flex items-center gap-3 rounded-lg border p-3">
+    <li className="flex items-center gap-3 rounded-xl bg-card p-4">
       <Link href={`/restaurantes/${item.id}`} className="flex min-w-0 flex-1 items-center gap-3">
         {item.image_url ? (
           // eslint-disable-next-line @next/next/no-img-element

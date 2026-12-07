@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { EntryList, type EntryView } from "./entry-list";
 
-const author = { id: "b", display_name: "user_b", icon: "🐼", color: "#FF97D2" };
+const author = { id: "b", display_name: "user_b", shape: "flor" as const, color: "#FF2FD0" };
 const entry = (over: Partial<EntryView> = {}): EntryView => ({
   id: "e1",
   date: "2026-12-05",
@@ -20,8 +20,8 @@ describe("EntryList", () => {
     expect(screen.getByText("05/12/2026")).toBeInTheDocument();
     expect(screen.getByText("Lasanha")).toBeInTheDocument();
     expect(screen.getByText(/user_b/)).toBeInTheDocument();
-    expect(screen.getByText(/🐼/)).toBeInTheDocument();
-    expect(screen.getByTestId("author-dot")).toHaveStyle({ backgroundColor: "#FF97D2" });
+    const avatar = screen.getByTestId("author-avatar");
+    expect(avatar.querySelector('path[fill="#FF2FD0"]')).not.toBeNull();
   });
 
   it("visita negativa tem o selo", () => {

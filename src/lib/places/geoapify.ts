@@ -1,0 +1,90 @@
+import "server-only";
+import { PlacesUnavailableError, type PlaceResult, type PlacesProvider } from "./types";
+
+type RawGeoapify = {
+  place_id?: string;
+  name?: string;
+  formatted?: string;
+  lat?: number;
+  lon?: number;
+  category?: string;
+  categories?: string[];
+};
+
+const CATEGORY_LABELS: Record<string, string> = {
+  "catering.cafe": "Café",
+  "catering.bar": "Bar",
+  "catering.pub": "Bar",
+  "catering.fast_food": "Lanchonete",
+  "catering.ice_cream": "Sorveteria",
+  "catering.restaurant": "Restaurante",
+};
+
+function categoryLabel(p: RawGeoapify): string | null {
+  // A API manda `category` às vezes como "a;b" (vários valores juntos).
+  const all = [p.category, ...(p.categories ?? [])]
+    .filter((c): c is string => typeof c === "string")
+    .flatMap((c) => c.split(";"))
+    .map((c) => c.trim());
+  for (const c of all) {
+    const key = Object.keys(CATEGORY_LABELS).find((k) => c === k || c.startsWith(`${k}.`));
+    if (key) return CATEGORY_LABELS[key];
+  }
+  return all.some((c) => c.startsWith("catering.")) ? "Restaurante" : null;
+}
+
+export function normalizeGeoapify(raw: unknown): PlaceResult | null {
+  const p = (raw ?? {}) as RawGeoapify;
+  if (!p.place_id || !p.name?.trim()) return null;
+  const lat = typeof p.lat === "number" ? p.lat : null;
+  const lng = typeof p.lon === "number" ? p.lon : null;
+  return {
+    source: "geoapify",
+    external_id: p.place_id,
+    title: p.name.trim(),
+    image_url: null,
+    metadata: {
+      address: p.formatted ?? null,
+      google_rating: null,
+      google_ratings_count: null,
+      category: categoryLabel(p),
+      maps_url:
+        lat !== null && lng !== null
+          ? `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`
+          : null,
+      lat,
+      lng,
+      photo_name: null,
+    },
+  };
+}
+
+async function search(query: string): Promise<PlaceResult[]> {
+  const key = process.env.GEOAPIFY_API_KEY;
+  if (!key) throw new PlacesUnavailableError("GEOAPIFY_API_KEY ausente");
+
+  const params = new URLSearchParams({
+    text: query,
+    lang: "pt",
+    limit: "10",
+    filter: "countrycode:br",
+    format: "json",
+    apiKey: key,
+  });
+  const bias = process.env.PLACES_BIAS?.trim();
+  if (bias) params.set("bias", `proximity:${bias}`);
+
+  let res: Response;
+  try {
+    res = await fetch(`https://api.geoapify.com/v1/geocode/search?${params}`);
+  } catch (err) {
+    throw new PlacesUnavailableError(`rede: ${String(err)}`);
+  }
+  if (!res.ok) throw new PlacesUnavailableError(`status ${res.status}`);
+  const body = (await res.json()) as { results?: unknown[] };
+  return (body.results ?? [])
+    .map(normalizeGeoapify)
+    .filter((p): p is PlaceResult => p !== null);
+}
+
+export const geoapifyProvider: PlacesProvider = { source: "geoapify", search };

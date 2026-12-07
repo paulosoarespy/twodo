@@ -1,0 +1,31 @@
+import { describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+vi.mock("@/actions/ratings", () => ({ saveRating: vi.fn(async () => ({})) }));
+import { RatingForm } from "./rating-form";
+
+describe("RatingForm", () => {
+  it("consistência bloqueada com 2 visitas", () => {
+    render(<RatingForm itemId="i" visitCount={2} />);
+    expect(screen.getByText("Libera depois de 3 visitas (faltam 1)")).toBeInTheDocument();
+    for (const radio of screen.getAllByRole("radio", { name: /Consistência/ })) {
+      expect(radio).toBeDisabled();
+    }
+  });
+
+  it("consistência liberada com 3 visitas", () => {
+    render(<RatingForm itemId="i" visitCount={3} />);
+    for (const radio of screen.getAllByRole("radio", { name: /Consistência/ })) {
+      expect(radio).toBeEnabled();
+    }
+  });
+
+  it("enviar sem comida mostra erro", async () => {
+    render(<RatingForm itemId="i" visitCount={1} />);
+    await userEvent.click(screen.getByRole("radio", { name: "Ambiente 4" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Atendimento 4" }));
+    await userEvent.click(screen.getByRole("button", { name: "Salvar avaliação" }));
+    expect(await screen.findByText("Dê nota para ambiente, comida e atendimento")).toBeInTheDocument();
+  });
+});

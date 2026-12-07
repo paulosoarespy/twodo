@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GOOGLE_RATING_ERROR, parseGoogleRating } from "@/lib/google-rating";
 import { PALETTE } from "@/lib/theme";
 
 export const ICONS = ["🦊", "🐻", "🐼", "🐸", "🐙", "🦄", "🐝", "🌻", "🍕", "🎬", "✈️", "⭐"] as const;
@@ -14,3 +15,41 @@ export const onboardingSchema = z.object({
 });
 
 export type OnboardingInput = z.infer<typeof onboardingSchema>;
+
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .transform((v) => (v ? v : null));
+
+export const manualRestaurantSchema = z.object({
+  title: z.string().trim().min(1, "Dê um nome ao restaurante.").max(120, "Use até 120 caracteres."),
+  address: optionalText(200),
+  category: optionalText(60),
+  google_rating: z
+    .string()
+    .optional()
+    .transform((v, ctx) => {
+      const r = parseGoogleRating(v ?? "");
+      if (r === "invalid") {
+        ctx.addIssue({ code: "custom", message: GOOGLE_RATING_ERROR });
+        return z.NEVER;
+      }
+      return r;
+    }),
+});
+
+/** `today` em AAAA-MM-DD; a data da visita não pode passar dele. */
+export function entrySchema(today: string) {
+  return z.object({
+    date: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Escolha a data.")
+      .refine((d) => d <= today, "A data não pode ser no futuro"),
+    dish: optionalText(120),
+    note: optionalText(1000),
+    negative: z.boolean(),
+  });
+}

@@ -112,7 +112,7 @@ export async function getRestaurant(id: string): Promise<RestaurantDetail | null
 
   const byId = new Map(members.map((m) => [m.id, m]));
   const authorOf = (id: string): Member =>
-    byId.get(id) ?? { id, display_name: "Ex-membro", icon: null, color: null };
+    byId.get(id) ?? { id, display_name: "Ex-membro", shape: "hexagono", color: null };
   return {
     ...item,
     visit_count: rows.length,

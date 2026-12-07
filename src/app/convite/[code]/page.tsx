@@ -1,3 +1,6 @@
+import { Avatar } from "@/components/brand/avatar";
+import { toShape } from "@/lib/avatar-shapes";
+import { authorColor } from "@/lib/theme";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AcceptInviteButton } from "@/components/space/space-forms";
@@ -30,11 +33,7 @@ async function Invite({ params }: PageProps<"/convite/[code]">) {
 
   return (
     <div className="flex flex-col items-center gap-4 text-center">
-      <span
-        className="size-16 rounded-full"
-        style={{ backgroundColor: inviter.color ?? undefined }}
-        aria-hidden="true"
-      />
+      <Avatar shape={toShape(inviter.shape)} color={authorColor(inviter.color)} size={64} />
       <p className="text-lg">
         <strong>{inviter.display_name}</strong> convidou você para dividir um TwoDo.
       </p>

@@ -1,7 +1,9 @@
+import { Avatar } from "@/components/brand/avatar";
 import { formatRating } from "@/lib/format";
 import type { RatingView } from "@/lib/items";
 import type { Member } from "@/lib/members";
 import { formatScore, memberScore, spaceScore } from "@/lib/ratings";
+import { authorColor } from "@/lib/theme";
 
 type Props = {
   ratings: RatingView[];
@@ -11,7 +13,15 @@ type Props = {
   memberCount: number;
 };
 
-const colorOf = (m: Member) => m.color ?? "var(--primary)";
+const colorOf = (m: Member) => authorColor(m.color);
+
+function AuthorAvatar({ member }: { member: Member }) {
+  return (
+    <span data-testid="author-avatar" className="shrink-0">
+      <Avatar shape={member.shape} color={colorOf(member)} size={20} />
+    </span>
+  );
+}
 
 export function RatingSummary({ ratings, pendingAuthors, visitCount, googleRating, memberCount }: Props) {
   const score = pendingAuthors.length > 0 ? null : spaceScore(ratings, visitCount);
@@ -41,10 +51,8 @@ export function RatingSummary({ ratings, pendingAuthors, visitCount, googleRatin
             return (
               <li key={r.author.id} className="flex flex-col gap-1">
                 <div className="flex items-center gap-2">
-                  <span className="size-2.5 rounded-full" style={{ backgroundColor: color }} />
-                  <span>
-                    {r.author.icon} {r.author.display_name}
-                  </span>
+                  <AuthorAvatar member={r.author} />
+                  <span>{r.author.display_name}</span>
                   <span data-testid="member-score" className="ml-auto text-lg font-semibold" style={{ color }}>
                     {formatScore(s)}
                   </span>
@@ -61,10 +69,8 @@ export function RatingSummary({ ratings, pendingAuthors, visitCount, googleRatin
           })}
           {pendingAuthors.map((m) => (
             <li key={m.id} data-testid="pending-author" className="flex items-center gap-2 text-muted-foreground">
-              <span className="size-2.5 rounded-full" style={{ backgroundColor: colorOf(m) }} />
-              <span>
-                {m.icon} {m.display_name} já avaliou · avalie para ver a nota
-              </span>
+              <AuthorAvatar member={m} />
+              <span>{m.display_name} já avaliou · avalie para ver a nota</span>
             </li>
           ))}
         </ul>

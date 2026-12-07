@@ -55,7 +55,7 @@ async function Movie({ params }: PageProps<"/filmes/[id]">) {
         <EntryList
           kind="movie"
           entries={item.entries}
-          action={(e) => (e.author.id === userId ? <DeleteEntryButton entryId={e.id} /> : null)}
+          action={(e) => (e.author.id === userId ? <DeleteEntryButton entryId={e.id} kind="movie" /> : null)}
         />
       </section>
     </main>

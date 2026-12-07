@@ -13,7 +13,7 @@ vi.mock("@/lib/tmdb-cache", () => ({ cachedMovie: (id: number) => cachedMovie(id
 
 import { createClient } from "@/lib/supabase/server";
 import { addMovie } from "@/actions/movies";
-import { deleteItem } from "@/actions/items";
+import { deleteItem, toggleRewatch } from "@/actions/items";
 import { saveRating } from "@/actions/ratings";
 
 const movie = {
@@ -106,5 +106,16 @@ describe("ações por frente", () => {
     f.set("nota", "4");
     expect((await saveRating("m1", {}, f)).ok).toBe(true);
     expect(upserted).toMatchObject({ criteria: { nota: 4 } });
+  });
+});
+
+describe("toggleRewatch", () => {
+  it("restaurante devolve erro e não altera nada", async () => {
+    const update = vi.fn();
+    vi.mocked(createClient).mockResolvedValue({
+      from: () => ({ ...chain({ data: { kind: "restaurant", favorite: false, rewatch: false } }), update }),
+    } as never);
+    expect((await toggleRewatch("r1")).error).toBe("Só filmes podem ir para rever.");
+    expect(update).not.toHaveBeenCalled();
   });
 });

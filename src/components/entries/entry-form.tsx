@@ -7,11 +7,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { validatePhoto } from "@/lib/photos";
+import { kindLabels } from "@/lib/kind-labels";
+import type { ItemKind } from "@/lib/revalidate";
 
-type Props = { itemId: string; today: string; onDone?: () => void; kind?: "restaurant" | "movie" };
+type Props = { itemId: string; today: string; onDone?: () => void; kind?: ItemKind };
 
 export function EntryForm({ itemId, today, onDone, kind = "restaurant" }: Props) {
-  const movie = kind === "movie";
+  const labels = kindLabels(kind);
+  const restaurant = kind === "restaurant";
   const [state, action, pending] = useActionState<EntryFormState, FormData>(
     addEntry.bind(null, itemId),
     {},
@@ -37,9 +40,9 @@ export function EntryForm({ itemId, today, onDone, kind = "restaurant" }: Props)
   const error = clientError ?? state.error;
   return (
     <form action={action} onSubmit={onSubmit} className="flex flex-col gap-3 rounded-xl bg-card p-4">
-      <Label htmlFor="date">{movie ? "Quando vocês assistiram?" : "Data"}</Label>
+      <Label htmlFor="date">{labels.dateLabel}</Label>
       <Input id="date" name="date" type="date" defaultValue={today} required />
-      {!movie && (
+      {restaurant && (
         <>
           <Label htmlFor="dish">Prato</Label>
           <Input id="dish" name="dish" maxLength={120} />
@@ -47,7 +50,7 @@ export function EntryForm({ itemId, today, onDone, kind = "restaurant" }: Props)
       )}
       <Label htmlFor="note">Comentário</Label>
       <Textarea id="note" name="note" maxLength={1000} />
-      {!movie && (
+      {restaurant && (
         <div className="flex items-center gap-2">
           <input id="negative" name="negative" type="checkbox" className="size-4 accent-primary" />
           <Label htmlFor="negative">Foi uma experiência ruim</Label>
@@ -61,7 +64,7 @@ export function EntryForm({ itemId, today, onDone, kind = "restaurant" }: Props)
         </p>
       )}
       <Button type="submit" disabled={pending}>
-        {pending ? "Salvando..." : movie ? "Marcar como assistido" : "Salvar visita"}
+        {pending ? "Salvando..." : labels.saveEntry}
       </Button>
     </form>
   );

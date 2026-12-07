@@ -25,3 +25,10 @@ describe("pickRecommendation", () => {
     expect(pickRecommendation(list, new Set(["1", "2", "3"]), "x")).toBeNull();
   });
 });
+
+describe("pickRecommendation com títulos", () => {
+  it("descarta candidato com o mesmo título de um filme manual do espaço", () => {
+    const only = [{ ...m("9"), title: "Interestelar" }];
+    expect(pickRecommendation(only, new Set(), "x", new Set(["interestelar"]))).toBeNull();
+  });
+});

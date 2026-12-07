@@ -12,7 +12,7 @@ const cachedMovie = vi.fn();
 vi.mock("@/lib/tmdb-cache", () => ({ cachedMovie: (id: number) => cachedMovie(id) }));
 
 import { createClient } from "@/lib/supabase/server";
-import { addMovie } from "@/actions/movies";
+import { addManualMovie, addMovie } from "@/actions/movies";
 import { deleteItem, toggleRewatch } from "@/actions/items";
 import { saveRating } from "@/actions/ratings";
 
@@ -129,5 +129,15 @@ describe("toggleRewatch", () => {
     } as never);
     expect((await toggleRewatch("r1")).error).toBe("Só filmes podem ir para rever.");
     expect(update).not.toHaveBeenCalled();
+  });
+});
+
+describe("addManualMovie já assistido", () => {
+  it("grava status done e vai para a página do filme", async () => {
+    const f = new FormData();
+    f.set("title", "Filme manual");
+    f.set("status", "done");
+    await expect(addManualMovie({}, f)).rejects.toThrow("REDIRECT:/filmes/m1");
+    expect(inserted).toMatchObject({ kind: "movie", status: "done", source: "manual" });
   });
 });

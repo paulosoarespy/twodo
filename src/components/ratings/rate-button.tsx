@@ -1,5 +1,6 @@
 "use client";
 
+import type { ItemKind } from "@/lib/revalidate";
 import { useCallback, useEffect, useState } from "react";
 import { RatingForm } from "@/components/ratings/rating-form";
 import { Button } from "@/components/ui/button";
@@ -9,10 +10,10 @@ type Props = {
   itemId: string;
   visitCount: number;
   mine?: Criteria | MovieCriteria;
-  kind?: "restaurant" | "movie" | "experience";
+  kind: ItemKind;
 };
 
-export function RateButton({ itemId, visitCount, mine, kind = "restaurant" }: Props) {
+export function RateButton({ itemId, visitCount, mine, kind }: Props) {
   const [open, setOpen] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const close = useCallback(() => setOpen(false), []);

@@ -13,6 +13,24 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-07 — 08b-viagens implementada
+**Etapa:** 08b-viagens
+**Decisão:**
+- **Correção da 08a:** item criado ou movido para feito sem registro ganha um registro de hoje (trigger `items_done_entry`, migration `20261207200000_done_entry.sql`, aplicada). O backfill usou a data de criação do item como aproximação. As listas usam `rating_authors_many` (sem N+1). `RatingForm`, `RateButton` e `DeleteEntryButton` passam a exigir `kind`.
+- **Viagens** em tabelas próprias `trips` / `trip_items` (migration `20261207210000_trips.sql`, aplicada), fora de `items`. Vínculo só com restaurante e experiência do mesmo espaço, checado no banco. Fase calculada pelas datas no fuso de São Paulo. Custo de hospedagem em centavos BRL, aceitando "1.234,56", "1234,5", "1234" e "R$ 80". Rotas `/viagens`, `/viagens/nova`, `/viagens/[id]`, `/viagens/[id]/editar`. "Na viagem" nas páginas de restaurante e experiência. Navegação com 5 itens (texto 11 px). Componente `dialog` do shadcn adicionado.
+**Por quê:** plano 08b; viagem não tem registro nem nota, o estado vem das datas.
+**Pendências (revisão final, menores):** o trigger de vínculo devolve erros diferentes que deixam alguém de fora, com os dois ids, saber se a viagem existe; `deleteTrip`/`unlinkItem` não avisam quando o RLS filtra a linha; apagar um item não revalida `/viagens`; o diálogo de adicionar não tem descrição para leitor de tela; listas dependem só do RLS (igual às outras frentes).
+
+## 2026-12-07 — 08a validada; correções entram na 08b
+**Etapa:** 00-princípios
+**Decisão:** 08a (PR #6) testada em produção: criar, marcar como feito, nota, favorito, lista "Feito" e rótulos ok. Achado: criar já como feito grava `done` sem registro. Correção vai como Task 0 da 08b, no banco: trigger `items_done_entry` cria um registro de hoje (São Paulo) quando o item vira `done` sem nenhum registro, com backfill dos itens atuais; vale para todas as ações de criar e para `setStatus`. Junto: `rating_authors_many` para tirar o N+1 das listas de filmes e experiências, e `kind` obrigatório em `RatingForm`, `RateButton` e `DeleteEntryButton`. Pendente: teste manual da nota às cegas com a segunda conta e da foto no registro (item "Teste experiência" no espaço).
+**Por quê:** no banco a regra cobre todas as portas de entrada de uma vez, inclusive as futuras.
+**Alternativas consideradas:** inserir o registro em cada ação (5 lugares, sem atomicidade).
+## 2026-12-07 — Plano da 08b-viagens
+**Etapa:** 00-princípios
+**Decisão:** viagem fica fora de `items`, em `trips` (destino, ida, volta, hospedagem em centavos BRL, notas) com `trip_items` ligando restaurantes e experiências do mesmo espaço (trigger recusa outro espaço e filmes). Sem status "quero/feito": a fase vem das datas no fuso de São Paulo (Sem data, Planejada, Acontecendo, Já fomos). Rota `/viagens` como 5º item da navegação; a página do restaurante e da experiência mostra "Na viagem". Plano em `docs/superpowers/plans/2026-12-07-08b-viagens.md`.
+**Por quê:** viagem não tem registros nem nota e junta itens que continuam nas suas frentes.
+**Alternativas consideradas:** `kind = 'trip'` em `items` com datas no `metadata` (perde checagem de datas e custo no banco).
 ## 2026-12-07 — 08a-experiencias implementada
 **Etapa:** 08a-experiencias
 **Decisão:** frente de experiências em `/experiencias` (listas "Quero fazer" e "Feito", "Nova experiência", detalhe com registros, foto, nota às cegas `{nota}` 1–5, favorito, mover para Quero fazer e apagar) e 4º item "Experiências" na navegação. Cadastro só manual: título, local e link (`http(s)` apenas). Rótulos por tipo em `src/lib/kind-labels.ts` (filme "Apagar sessão", restaurante "Apagar visita", experiência "Apagar registro"). `toggleRewatch` recusa o que não for filme. A recomendação de filme descarta candidatos com o mesmo título normalizado de um filme do espaço (inclui manuais). Migration `20261207171500_experience_ratings_fix.sql` aplicada; a `20261207171212_experience_ratings.sql` foi aplicada vazia por engano e ficou só com um comentário. Home ainda não mostra experiências.

@@ -14,3 +14,9 @@ export function revalidateKind(kind: string | null | undefined): void {
   revalidatePath(kindPath(kind), "layout");
   revalidatePath("/");
 }
+
+/** Revalida as viagens e a home. */
+export function revalidateTrips(): void {
+  revalidatePath("/viagens", "layout");
+  revalidatePath("/");
+}

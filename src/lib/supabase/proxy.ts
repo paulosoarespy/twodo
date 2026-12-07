@@ -24,8 +24,9 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     },
   });
 
-  // Não colocar código entre a criação do client e getUser().
-  await timed("proxy getUser", () => supabase.auth.getUser());
+  // Não colocar código entre a criação do client e getClaims().
+  // getClaims renova o token quando expira e valida o JWT localmente (ES256), sem ida ao Auth.
+  await timed("proxy getClaims", () => supabase.auth.getClaims());
 
   return response;
 }

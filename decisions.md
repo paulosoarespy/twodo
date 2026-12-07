@@ -13,6 +13,12 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-07 — 10-viagens-extras implementada
+**Etapa:** 10-viagens-extras
+**Decisão:** título do mês da linha do tempo com só a primeira letra maiúscula ("Dezembro de 2026"). Sugestões no destino: `nearby` no provedor de lugares (Geoapify: geocode sem filtro de país + raio de 5 km; Google: text search), até 8 por categoria, cache de 1 hora em `cachedSearchNearby`; seção "Sugestões no destino" na viagem, em `Suspense` próprio, escondida sem chave. Restaurante sugerido vira item "quero ir" ligado à viagem (se já existe, só liga). Hotel vira a hospedagem da viagem (`trips.lodging_name`, `lodging_url`), com o link validado no servidor (só Google Maps em https). Meta de economia: `trips.savings_goal_cents` (> 0, vazio remove) e `trip_contributions` (valor > 0, data até hoje, nota até 200; só o autor apaga); card com "Guardado R$ X de R$ Y", percentual até 100, selo "Meta atingida!" e barra empilhada por membro em `authorColor()` (acima da meta os segmentos dividem o total). Migrations `20261207230000_trip_lodging.sql` e `20261207231000_trip_savings.sql`, aplicadas.
+**Por quê:** fecha o que o briefing pedia para viagens.
+**Pendências menores (revisão):** o formulário de viagem mostra um erro por vez e "Valor inválido." não diz o campo; erro ao apagar aporte não aparece; Geoapify geocodifica o destino duas vezes por viagem (cota, não tempo); "Escolhida" compara pelo nome do hotel; aporte de ex-membro conta no total sem segmento na barra.
+
 ## 2026-12-07 — 09 validada e plano da 10-viagens-extras
 **Etapa:** 00-princípios
 **Decisão:** 09 (PR #8) testada em produção: linha do tempo (ordem, viagem futura fora, card na home), decide por nós (1 item sem "Sortear outro", 0 itens sem botão) e match (fila, fim da fila) ok; o match com as duas contas fica para o teste manual. Achado: título do mês "Dezembro De 2026" (classe `capitalize`); vira Task 0 da 10. A 10 fecha o que falta das viagens no briefing: sugestões de restaurantes e hotéis no destino (`nearby` no provedor de lugares: geocode + raio de 5 km no Geoapify, text search no Google; restaurante vira item "quero ir" ligado à viagem; hotel vira a hospedagem escolhida em `trips.lodging_name/lodging_url`) e meta de economia (`trips.savings_goal_cents`, tabela `trip_contributions` com aportes por membro, só o autor apaga; barra empilhada com `authorColor()`). Plano em `docs/superpowers/plans/2026-12-07-10-viagens-extras.md`.

@@ -61,7 +61,7 @@ erDiagram
     items ||--o{ entries : "registros"
     items ||--o{ ratings : "notas"
     spaces ||--o{ trips : "viagens"
-    trips ||--o{ savings_deposits : "aportes"
+    trips ||--o{ trip_contributions : "aportes"
     trips ||--o{ trip_items : "planeja"
     items ||--o{ trip_items : ""
 ```
@@ -76,7 +76,8 @@ erDiagram
   - `tags` (text[]), `created_by`, `created_at`
 - **entries** — visita / sessão / vez que fez: `item_id`, `date`, `author_id`, `note`, `dish` (restaurante), `negative` (bool), `photo_path`
 - **ratings** — `item_id`, `author_id`, `criteria` (jsonb: `{ambiente, comida, atendimento, consistencia}` ou `{nota}`)
-- **trips** — `space_id`, `destination`, `start_date`, `end_date`, `lodging_cost`, `savings_goal`
+- **trips** — `space_id`, `destination`, `start_date`, `end_date`, `lodging_cost_cents`, `lodging_name`, `lodging_url`, `savings_goal_cents`
+- **trip_contributions** — `trip_id`, `author_id`, `amount_cents`, `date`, `note` (aportes da meta de economia)
 - **trip_items** — `trip_id`, `item_id` (restaurantes/experiências desejados no destino)
 - **savings_deposits** — `trip_id`, `author_id`, `amount`, `date`
 - **swipes** (match) — `item_id`, `user_id`, `liked`
@@ -208,6 +209,8 @@ Textos que mudam entre restaurante, filme e experiência (botão de registrar, a
 - O trigger `trip_items_validate` copia o `space_id` da viagem e recusa item de outro espaço (`item_not_in_space`) ou que não seja restaurante/experiência (`invalid_trip_item`). Apagar viagem mantém os itens; apagar item some com o vínculo.
 - Fase pelas datas no fuso de São Paulo (`tripPhase` em `src/lib/trip-rules.ts`): Sem data, Planejada, Acontecendo, Já fomos. Só a ida = viagem de um dia.
 - Restaurante e experiência mostram "Na viagem: <destino>" (`tripsForItem`).
+- **Sugestões no destino (10):** `PlacesProvider.nearby(destino, "restaurant" | "hotel")`, até 8 resultados. Geoapify geocodifica o destino (sem filtro de país) e busca num raio de 5 km (`catering.restaurant` / `accommodation.hotel`); Google usa text search "restaurantes em …" / "hotéis em …". Cache de 1 hora em `cachedSearchNearby` (`places-cache.ts`). `TripSuggestions` carrega num `Suspense` próprio e some sem chave. Restaurante sugerido vira item "quero ir" ligado à viagem (`addSuggestedRestaurant`, reaproveita o existente no `23505`); hotel vira a hospedagem da viagem (`chooseLodging`, link validado por `placeInputSchema`).
+- **Meta de economia (10):** `trips.savings_goal_cents` e `trip_contributions` (RLS: membros veem e inserem como autor; só o autor apaga; trigger copia o `space_id` da viagem). `savingsSummary` em `src/lib/savings.ts` calcula total, percentual (até 100) e a parte de cada membro; a barra empilhada usa `authorColor()`.
 
 ## Registro automático ao marcar como feito
 O trigger `items_done_entry` cria um registro de hoje (São Paulo) quando um item fica `done` sem nenhum registro, para qualquer ação que crie ou mova item. `rating_authors_many(ids)` traz quem avaliou vários itens numa chamada (listas de filmes e experiências).

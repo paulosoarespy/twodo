@@ -43,24 +43,20 @@ export function savingsSummary(
 }
 
 export function contributionSchema(today: string) {
-  return z.object({
-    amount: z.string().transform((v, ctx) => {
-      const cents = parseBRL(v);
-      if (cents === "invalid" || cents == null || cents <= 0) {
-        ctx.addIssue({ code: "custom", message: "Valor inválido." });
-        return z.NEVER;
-      }
-      return cents;
-    }),
-    date: z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/, "Data inválida.")
-      .refine((d) => d <= today, "A data não pode ser no futuro."),
-    note: z
-      .string()
-      .trim()
-      .max(200, "Use até 200 caracteres.")
-      .optional()
-      .transform((v) => (v ? v : null)),
-  }).transform(({ amount, ...rest }) => ({ amount_cents: amount, ...rest }));
+  return z
+    .object({ amount: z.string().optional(), date: z.string().optional(), note: z.string().optional() })
+    .superRefine((v, ctx) => {
+      const add = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
+      const cents = parseBRL(v.amount ?? "");
+      if (cents === "invalid" || cents == null || cents <= 0) add("amount", "Valor inválido.");
+      const date = v.date ?? "";
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) add("date", "Data inválida.");
+      else if (date > today) add("date", "A data não pode ser no futuro.");
+      if ((v.note ?? "").trim().length > 200) add("note", "Use até 200 caracteres.");
+    })
+    .transform((v) => ({
+      amount_cents: parseBRL(v.amount ?? "") as number,
+      date: v.date as string,
+      note: v.note?.trim() || null,
+    }));
 }

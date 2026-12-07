@@ -70,3 +70,15 @@ describe("linkItem", () => {
     expect((await linkItem("t1", "i1")).error).toBe("Já está nessa viagem.");
   });
 });
+
+describe("createTrip com vários erros", () => {
+  it("devolve todos os erros de campo de uma vez", async () => {
+    const r = await createTrip({}, form({ destination: "", start_date: "2026-12-20", end_date: "2026-12-19", lodging_cost: "abc" }));
+    expect(r.fieldErrors).toMatchObject({
+      destination: "Para onde vocês vão?",
+      end_date: "A volta é antes da ida.",
+      lodging_cost: "Valor inválido.",
+    });
+    expect(inserted).toBeNull();
+  });
+});

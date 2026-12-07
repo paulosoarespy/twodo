@@ -66,13 +66,17 @@ export function mergeTimeline(
 
 const monthFmt = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" });
 
+function upperFirst(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
 export function groupByMonth(events: TimelineEvent[]): { month: string; label: string; events: TimelineEvent[] }[] {
   const groups: { month: string; label: string; events: TimelineEvent[] }[] = [];
   for (const e of events) {
     const month = e.date.slice(0, 7);
     let g = groups[groups.length - 1];
     if (!g || g.month !== month) {
-      g = { month, label: monthFmt.format(new Date(`${month}-01T00:00:00Z`)), events: [] };
+      g = { month, label: upperFirst(monthFmt.format(new Date(`${month}-01T00:00:00Z`))), events: [] };
       groups.push(g);
     }
     g.events.push(e);

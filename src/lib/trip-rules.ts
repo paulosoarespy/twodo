@@ -87,6 +87,17 @@ export const tripSchema = z
         }
         return cents;
       }),
+    savings_goal: z
+      .string()
+      .optional()
+      .transform((v, ctx) => {
+        const cents = parseBRL(v ?? "");
+        if (cents === "invalid" || cents === 0) {
+          ctx.addIssue({ code: "custom", message: "Valor inválido." });
+          return z.NEVER;
+        }
+        return cents;
+      }),
     notes: z
       .string()
       .trim()
@@ -100,6 +111,10 @@ export const tripSchema = z
     else if (v.end_date && v.start_date && v.end_date < v.start_date)
       ctx.addIssue({ code: "custom", path: ["end_date"], message: "A volta é antes da ida." });
   })
-  .transform(({ lodging_cost, ...rest }) => ({ ...rest, lodging_cost_cents: lodging_cost }));
+  .transform(({ lodging_cost, savings_goal, ...rest }) => ({
+    ...rest,
+    lodging_cost_cents: lodging_cost,
+    savings_goal_cents: savings_goal,
+  }));
 
 export type TripInput = z.infer<typeof tripSchema>;

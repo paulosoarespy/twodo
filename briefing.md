@@ -41,8 +41,8 @@ Qualquer pessoa pode usar: entra com Google, cria um **espaço** e convida a out
 ### 3. Experiências e viagens
 - Experiências avulsas (ex.: nadar com golfinhos) com status quero fazer / feito.
 - **Viagem:** destino, datas, custo de hospedagem, restaurantes e experiências desejadas no destino.
-- Sugestões automáticas de restaurantes e hotéis no destino (Google Places).
-- **Meta de economia:** valor-alvo, aportes registrados por membro e gráfico de progresso.
+- Sugestões automáticas de restaurantes e hotéis no destino (Geoapify ou Google Places) (feita na 10).
+- **Meta de economia:** valor-alvo, aportes registrados por membro e gráfico de progresso (feita na 10).
 
 ## Funções transversais
 - **Linha do tempo** do espaço: tudo que viveram, em ordem cronológica (visitas, filmes, experiências).
@@ -65,6 +65,7 @@ Qualquer pessoa pode usar: entra com Google, cria um **espaço** e convida a out
 7. Performance
 8. Experiências e viagens: 08a experiências avulsas e 08b viagens (feitas)
 9. Linha do tempo, decide por nós, match (feita)
+10. Viagens: sugestões no destino e meta de economia (feita)
 
 ## Identidade visual
 - Nome: **TwoDo**.

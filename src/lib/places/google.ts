@@ -1,5 +1,11 @@
 import "server-only";
-import { PlacesUnavailableError, type PlaceResult, type PlacesProvider } from "./types";
+import {
+  NEARBY_LIMIT,
+  PlacesUnavailableError,
+  type NearbyCategory,
+  type PlaceResult,
+  type PlacesProvider,
+} from "./types";
 
 export { PlacesUnavailableError };
 export type { PlaceResult };
@@ -56,7 +62,11 @@ export function normalizePlace(raw: unknown): PlaceResult {
 export const googleProvider: PlacesProvider = {
   source: "google",
   search: (query) => searchPlaces(query),
+  nearby: async (destination: string, category: NearbyCategory) =>
+    (await searchPlaces(`${NEARBY_QUERY[category]} em ${destination}`)).slice(0, NEARBY_LIMIT),
 };
+
+const NEARBY_QUERY: Record<NearbyCategory, string> = { restaurant: "restaurantes", hotel: "hotéis" };
 
 function apiKey(): string {
   const key = process.env.GOOGLE_PLACES_API_KEY;

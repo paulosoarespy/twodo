@@ -49,6 +49,7 @@ describe("createTrip", () => {
       start_date: "2026-12-20",
       end_date: "2026-12-27",
       lodging_cost_cents: 123456,
+      savings_goal_cents: null,
       notes: "n",
     });
   });

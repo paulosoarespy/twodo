@@ -372,6 +372,62 @@ export type Database = {
           },
         ]
       }
+      trip_contributions: {
+        Row: {
+          amount_cents: number
+          author_id: string
+          created_at: string
+          date: string
+          id: string
+          note: string | null
+          space_id: string
+          trip_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          author_id?: string
+          created_at?: string
+          date?: string
+          id?: string
+          note?: string | null
+          space_id: string
+          trip_id: string
+        }
+        Update: {
+          amount_cents?: number
+          author_id?: string
+          created_at?: string
+          date?: string
+          id?: string
+          note?: string | null
+          space_id?: string
+          trip_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_contributions_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_contributions_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_contributions_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       trip_items: {
         Row: {
           added_by: string
@@ -441,7 +497,10 @@ export type Database = {
           end_date: string | null
           id: string
           lodging_cost_cents: number | null
+          lodging_name: string | null
+          lodging_url: string | null
           notes: string | null
+          savings_goal_cents: number | null
           space_id: string
           start_date: string | null
           updated_at: string
@@ -454,7 +513,10 @@ export type Database = {
           end_date?: string | null
           id?: string
           lodging_cost_cents?: number | null
+          lodging_name?: string | null
+          lodging_url?: string | null
           notes?: string | null
+          savings_goal_cents?: number | null
           space_id: string
           start_date?: string | null
           updated_at?: string
@@ -466,7 +528,10 @@ export type Database = {
           end_date?: string | null
           id?: string
           lodging_cost_cents?: number | null
+          lodging_name?: string | null
+          lodging_url?: string | null
           notes?: string | null
+          savings_goal_cents?: number | null
           space_id?: string
           start_date?: string | null
           updated_at?: string

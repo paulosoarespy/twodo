@@ -4,6 +4,9 @@ import { Suspense } from "react";
 import { DetailSkeleton } from "@/components/page-skeletons";
 import { TripActions } from "@/components/trips/trip-actions";
 import { TripItems } from "@/components/trips/trip-items";
+import { TripSuggestions } from "@/components/trips/trip-suggestions";
+import { SavingsCard } from "@/components/trips/savings-card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { todayISO } from "@/lib/format";
 import { guard } from "@/lib/redirect-if-needed";
 import { formatBRL, formatTripRange, TRIP_PHASE_LABEL, tripDays } from "@/lib/trip-rules";
@@ -36,17 +39,44 @@ async function Trip({ params }: PageProps<"/viagens/[id]">) {
           </span>
           {range && <span>{`${range} · ${days === 1 ? "1 dia" : `${days} dias`}`}</span>}
         </div>
-        {trip.lodging_cost_cents != null && (
-          <p className="text-sm">Hospedagem: {formatBRL(trip.lodging_cost_cents)}</p>
+        {(trip.lodging_name || trip.lodging_cost_cents != null) && (
+          <p className="text-sm">
+            Hospedagem:{" "}
+            {trip.lodging_name &&
+              (trip.lodging_url ? (
+                <a
+                  href={trip.lodging_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary-strong underline-offset-2 hover:underline"
+                >
+                  {trip.lodging_name}
+                </a>
+              ) : (
+                trip.lodging_name
+              ))}
+            {trip.lodging_name && trip.lodging_cost_cents != null && " · "}
+            {trip.lodging_cost_cents != null && formatBRL(trip.lodging_cost_cents)}
+          </p>
         )}
       </header>
       {trip.notes && <p className="whitespace-pre-line text-sm text-neutro-800">{trip.notes}</p>}
+      <SavingsCard
+        tripId={trip.id}
+        today={todayISO()}
+        viewerId={trip.viewerId}
+        summary={trip.savings}
+        contributions={trip.contributions}
+      />
       <TripItems
         tripId={trip.id}
         restaurants={trip.restaurants}
         experiences={trip.experiences}
         linkable={linkable}
       />
+      <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" aria-label="Carregando sugestões" />}>
+        <TripSuggestions trip={trip} />
+      </Suspense>
     </main>
   );
 }

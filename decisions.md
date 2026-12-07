@@ -13,6 +13,11 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-07 — Plano da 08b-viagens
+**Etapa:** 00-princípios
+**Decisão:** viagem fica fora de `items`, em `trips` (destino, ida, volta, hospedagem em centavos BRL, notas) com `trip_items` ligando restaurantes e experiências do mesmo espaço (trigger recusa outro espaço e filmes). Sem status "quero/feito": a fase vem das datas no fuso de São Paulo (Sem data, Planejada, Acontecendo, Já fomos). Rota `/viagens` como 5º item da navegação; a página do restaurante e da experiência mostra "Na viagem". Plano em `docs/superpowers/plans/2026-12-07-08b-viagens.md`.
+**Por quê:** viagem não tem registros nem nota e junta itens que continuam nas suas frentes.
+**Alternativas consideradas:** `kind = 'trip'` em `items` com datas no `metadata` (perde checagem de datas e custo no banco).
 ## 2026-12-07 — 08a-experiencias implementada
 **Etapa:** 08a-experiencias
 **Decisão:** frente de experiências em `/experiencias` (listas "Quero fazer" e "Feito", "Nova experiência", detalhe com registros, foto, nota às cegas `{nota}` 1–5, favorito, mover para Quero fazer e apagar) e 4º item "Experiências" na navegação. Cadastro só manual: título, local e link (`http(s)` apenas). Rótulos por tipo em `src/lib/kind-labels.ts` (filme "Apagar sessão", restaurante "Apagar visita", experiência "Apagar registro"). `toggleRewatch` recusa o que não for filme. A recomendação de filme descarta candidatos com o mesmo título normalizado de um filme do espaço (inclui manuais). Migration `20261207171500_experience_ratings_fix.sql` aplicada; a `20261207171212_experience_ratings.sql` foi aplicada vazia por engano e ficou só com um comentário. Home ainda não mostra experiências.

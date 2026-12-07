@@ -13,6 +13,19 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-07 — 11-ajustes implementada
+**Etapa:** 11-ajustes
+**Decisão:** pendências menores das revisões da 08b, 09 e 10 resolvidas:
+- formulários de viagem e de aporte mostram todos os erros de uma vez, cada um embaixo do seu campo (`fieldErrors`, `aria-describedby`); `tripSchema` e `contributionSchema` passaram a checar tudo num `superRefine` só;
+- `deleteTrip`, `unlinkItem`, `deleteItem` e `deleteContribution` tratam 0 linhas apagadas (RLS) como erro, e a tela mostra a mensagem; apagar restaurante ou experiência revalida `/viagens`;
+- o sorteio limpa o intervalo ao fechar o diálogo;
+- a linha do tempo compara strings em ordem de bytes, igual ao Postgres;
+- geocode do destino guardado por 1 h na instância (restaurantes e hotéis dividem a mesma busca); "Escolhida" compara pelo link do hotel (`lodging_url`); aporte de ex-membro vira segmento "Ex-membro" na barra; o diálogo de adicionar à viagem tem descrição;
+- migration `20261208000000_ajustes_11.sql`: índice parcial em `swipes` e erro único `item_not_in_space` no vínculo de viagem (quem é de fora não descobre se a viagem existe).
+**Correção do perfil que some (11, parte 2):** apagar a linha de `profiles` deixava a conta num ciclo no onboarding (o `update` afetava 0 linhas, sem erro). Migration `20261208010000_profile_self_insert.sql` recria o perfil vazio de quem está sem e cria a policy "criar o próprio perfil" (insert só com `id = auth.uid()`); `saveProfile` usa upsert e mostra "Não foi possível salvar. Tente de novo." quando nada é gravado. As duas migrations já estão aplicadas em produção.
+**Pendências menores (revisão final):** o índice `swipes_space_like` começa por `space_id` e as consultas de match filtram por `item_id` (a chave primária já atende; o índice provavelmente não é usado); geocode sem resultado também fica 1 h em cache; os avisos de erro ao apagar só somem ao tentar de novo.
+**Por quê:** fechar as pendências antes das próximas etapas; a conta do usuário estava travada em produção.
+
 ## 2026-12-07 — Plano da 11-ajustes
 **Etapa:** 00-princípios
 **Decisão:** a 11 junta as pendências menores das revisões da 08b, 09 e 10: formulários de viagem e aporte com todos os erros por campo; deletes que não apagam nada passam a avisar e apagar item revalida `/viagens`; sorteio para a animação ao fechar; ordem da linha do tempo por comparação crua de string (igual ao banco); geocode em cache, hospedagem "Escolhida" pelo link, aporte de ex-membro como segmento "Ex-membro", descrição no diálogo de adicionar; índice parcial em `swipes` e erro único no vínculo de viagem. Plano em `docs/superpowers/plans/2026-12-07-11-ajustes.md`. A validação em produção da 10 (PR #9) fica para quando a conta nova estiver no espaço: o usuário apagou o próprio perfil para testar com outra conta.

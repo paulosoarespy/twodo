@@ -107,11 +107,12 @@ describe("membros do espaço", () => {
     const { fetchMembers } = await import("@/lib/members");
     await userA.client
       .from("profiles")
-      .update({ display_name: "user_a", icon: "🦊", color: "#9333EA" })
+      .update({ display_name: "user_a", shape: "flor", color: "#7C3AED" })
       .eq("id", userA.id);
     const { data: space } = await userB.client.from("spaces").select("id").single();
     const members = await fetchMembers(userB.client, space!.id);
     expect(members.map((m) => m.id)).toEqual([userA.id, userB.id]);
-    expect(members[0].color).toBe("#9333EA");
+    expect(members[0].color).toBe("#7C3AED");
+    expect(members[0].shape).toBe("flor");
   });
 });

@@ -8,9 +8,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { validatePhoto } from "@/lib/photos";
 
-type Props = { itemId: string; today: string; onDone?: () => void };
+type Props = { itemId: string; today: string; onDone?: () => void; kind?: "restaurant" | "movie" };
 
-export function EntryForm({ itemId, today, onDone }: Props) {
+export function EntryForm({ itemId, today, onDone, kind = "restaurant" }: Props) {
+  const movie = kind === "movie";
   const [state, action, pending] = useActionState<EntryFormState, FormData>(
     addEntry.bind(null, itemId),
     {},
@@ -36,16 +37,22 @@ export function EntryForm({ itemId, today, onDone }: Props) {
   const error = clientError ?? state.error;
   return (
     <form action={action} onSubmit={onSubmit} className="flex flex-col gap-3 rounded-xl bg-card p-4">
-      <Label htmlFor="date">Data</Label>
+      <Label htmlFor="date">{movie ? "Quando vocês assistiram?" : "Data"}</Label>
       <Input id="date" name="date" type="date" defaultValue={today} required />
-      <Label htmlFor="dish">Prato</Label>
-      <Input id="dish" name="dish" maxLength={120} />
+      {!movie && (
+        <>
+          <Label htmlFor="dish">Prato</Label>
+          <Input id="dish" name="dish" maxLength={120} />
+        </>
+      )}
       <Label htmlFor="note">Comentário</Label>
       <Textarea id="note" name="note" maxLength={1000} />
-      <div className="flex items-center gap-2">
-        <input id="negative" name="negative" type="checkbox" className="size-4 accent-primary" />
-        <Label htmlFor="negative">Foi uma experiência ruim</Label>
-      </div>
+      {!movie && (
+        <div className="flex items-center gap-2">
+          <input id="negative" name="negative" type="checkbox" className="size-4 accent-primary" />
+          <Label htmlFor="negative">Foi uma experiência ruim</Label>
+        </div>
+      )}
       <Label htmlFor="photo">Foto</Label>
       <Input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic" />
       {error && (
@@ -54,7 +61,7 @@ export function EntryForm({ itemId, today, onDone }: Props) {
         </p>
       )}
       <Button type="submit" disabled={pending}>
-        {pending ? "Salvando..." : "Salvar visita"}
+        {pending ? "Salvando..." : movie ? "Marcar como assistido" : "Salvar visita"}
       </Button>
     </form>
   );

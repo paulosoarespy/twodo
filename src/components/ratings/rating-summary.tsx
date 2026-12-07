@@ -1,16 +1,21 @@
 import { Avatar } from "@/components/brand/avatar";
 import { formatRating } from "@/lib/format";
-import type { RatingView } from "@/lib/items";
+import type { Criteria, MovieCriteria } from "@/lib/ratings";
 import type { Member } from "@/lib/members";
-import { formatScore, memberScore, spaceScore } from "@/lib/ratings";
+import { formatScore, scoreOf } from "@/lib/ratings";
 import { authorColor } from "@/lib/theme";
 
+type RatingLike = { author: Member; criteria: Criteria | MovieCriteria; updated_at: string };
+
 type Props = {
-  ratings: RatingView[];
+  ratings: RatingLike[];
   pendingAuthors: Member[];
   visitCount: number;
-  googleRating: number | null | undefined;
+  /** Nota pública (Google 0–5 ou TMDB 0–10). */
+  externalRating: number | null | undefined;
+  externalLabel?: string;
   memberCount: number;
+  kind?: "restaurant" | "movie";
 };
 
 const colorOf = (m: Member) => authorColor(m.color);
@@ -23,8 +28,18 @@ function AuthorAvatar({ member }: { member: Member }) {
   );
 }
 
-export function RatingSummary({ ratings, pendingAuthors, visitCount, googleRating, memberCount }: Props) {
-  const score = pendingAuthors.length > 0 ? null : spaceScore(ratings, visitCount);
+export function RatingSummary({
+  ratings,
+  pendingAuthors,
+  visitCount,
+  externalRating,
+  externalLabel = "Google",
+  memberCount,
+}: Props) {
+  const score =
+    pendingAuthors.length > 0 || ratings.length === 0
+      ? null
+      : ratings.reduce((acc, r) => acc + scoreOf(r.criteria, visitCount), 0) / ratings.length;
   const rated = ratings.length + pendingAuthors.length;
   return (
     <div className="flex flex-col gap-3 rounded-xl bg-card p-4">
@@ -33,10 +48,10 @@ export function RatingSummary({ ratings, pendingAuthors, visitCount, googleRatin
           <p className="text-xs text-muted-foreground">Nota de vocês</p>
           <p className="text-3xl font-semibold">{score == null ? "–" : formatScore(score)}</p>
         </div>
-        {googleRating != null && (
+        {externalRating != null && (
           <div>
-            <p className="text-xs text-muted-foreground">Google</p>
-            <p className="text-xl">{formatRating(googleRating)}</p>
+            <p className="text-xs text-muted-foreground">{externalLabel}</p>
+            <p className="text-xl">{formatRating(externalRating)}</p>
           </div>
         )}
         <p className="ml-auto text-xs text-muted-foreground">
@@ -46,7 +61,7 @@ export function RatingSummary({ ratings, pendingAuthors, visitCount, googleRatin
       {rated > 0 && (
         <ul className="flex flex-col gap-2 text-sm">
           {ratings.map((r) => {
-            const s = memberScore(r.criteria, visitCount);
+            const s = scoreOf(r.criteria, visitCount);
             const color = colorOf(r.author);
             return (
               <li key={r.author.id} className="flex flex-col gap-1">

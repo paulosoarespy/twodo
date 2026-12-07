@@ -40,7 +40,7 @@ async function Restaurant({ params }: PageProps<"/restaurantes/[id]">) {
               ratings={item.ratings}
               pendingAuthors={item.pendingAuthors}
               visitCount={item.visit_count}
-              googleRating={meta(item).google_rating}
+              externalRating={meta(item).google_rating}
               memberCount={members.length}
             />
             <RateButton

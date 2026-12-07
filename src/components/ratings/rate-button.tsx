@@ -3,11 +3,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { RatingForm } from "@/components/ratings/rating-form";
 import { Button } from "@/components/ui/button";
-import type { Criteria } from "@/lib/ratings";
+import type { Criteria, MovieCriteria } from "@/lib/ratings";
 
-type Props = { itemId: string; visitCount: number; mine?: Criteria };
+type Props = {
+  itemId: string;
+  visitCount: number;
+  mine?: Criteria | MovieCriteria;
+  kind?: "restaurant" | "movie";
+};
 
-export function RateButton({ itemId, visitCount, mine }: Props) {
+export function RateButton({ itemId, visitCount, mine, kind = "restaurant" }: Props) {
   const [open, setOpen] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const close = useCallback(() => setOpen(false), []);
@@ -36,7 +41,7 @@ export function RateButton({ itemId, visitCount, mine }: Props) {
       )}
       {open ? (
         <>
-          <RatingForm itemId={itemId} visitCount={visitCount} initial={mine} onDone={done} />
+          <RatingForm itemId={itemId} visitCount={visitCount} initial={mine} onDone={done} kind={kind} />
           <Button variant="ghost" onClick={close}>
             Cancelar
           </Button>

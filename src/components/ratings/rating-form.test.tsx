@@ -29,3 +29,11 @@ describe("RatingForm", () => {
     expect(await screen.findByText("Dê nota para ambiente, comida e atendimento")).toBeInTheDocument();
   });
 });
+
+describe("RatingForm de filme", () => {
+  it("tem um único grupo Nota", () => {
+    render(<RatingForm itemId="i" visitCount={1} kind="movie" />);
+    expect(screen.getAllByRole("radio")).toHaveLength(5);
+    expect(screen.getByRole("radio", { name: "Nota 5" })).toBeInTheDocument();
+  });
+});

@@ -47,6 +47,11 @@ export function wasRevealed(before: { mine: boolean; others: number }): boolean 
 
 export type MovieCriteria = { nota: number };
 
+/** Nota de um membro: a nota do filme ou a média dos critérios do restaurante. */
+export function scoreOf(c: Criteria | MovieCriteria, visitCount: number): number {
+  return "nota" in c ? c.nota : memberScore(c, visitCount);
+}
+
 /** Média das notas de filme visíveis; `null` se ninguém avaliou. */
 export function movieSpaceScore(ratings: { criteria: MovieCriteria }[]): number | null {
   if (ratings.length === 0) return null;

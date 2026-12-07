@@ -23,7 +23,7 @@ const crit = { ambiente: 4, comida: 4, atendimento: 4 };
 describe("RatingSummary", () => {
   it("mostra pendente sem nota", () => {
     render(
-      <RatingSummary ratings={[]} pendingAuthors={[member("#ff0000")]} visitCount={1} googleRating={null} memberCount={2} />,
+      <RatingSummary ratings={[]} pendingAuthors={[member("#ff0000")]} visitCount={1} externalRating={null} memberCount={2} />,
     );
     expect(screen.getByTestId("pending-author").textContent).toContain(
       "já avaliou · avalie para ver a nota",
@@ -38,7 +38,7 @@ describe("RatingSummary", () => {
         ratings={[{ author: member("#ff0000"), criteria: crit, updated_at: "" }]}
         pendingAuthors={[]}
         visitCount={1}
-        googleRating={null}
+        externalRating={null}
         memberCount={2}
       />,
     );
@@ -53,7 +53,7 @@ describe("RatingSummary", () => {
         ratings={[]}
         pendingAuthors={[member("#ff0000")]}
         visitCount={1}
-        googleRating={null}
+        externalRating={null}
         memberCount={2}
       />,
     );
@@ -69,7 +69,7 @@ describe("RatingSummary", () => {
         ratings={[{ author: member(null), criteria: crit, updated_at: "" }]}
         pendingAuthors={[]}
         visitCount={1}
-        googleRating={null}
+        externalRating={null}
         memberCount={2}
       />,
     );
@@ -82,7 +82,7 @@ describe("RatingSummary", () => {
         ratings={[{ author: member("#ff0000"), criteria: crit, updated_at: "" }]}
         pendingAuthors={[]}
         visitCount={1}
-        googleRating={null}
+        externalRating={null}
         memberCount={1}
       />,
     );
@@ -97,5 +97,24 @@ describe("RateButton", () => {
     fireEvent.click(screen.getByText("Avaliar"));
     fireEvent.click(screen.getByText("salvar"));
     expect(screen.getByRole("status").textContent).toContain("Notas reveladas!");
+  });
+});
+
+describe("RatingSummary de filme", () => {
+  it("mostra a nota do TMDB e a nota de cada um", () => {
+    render(
+      <RatingSummary
+        kind="movie"
+        ratings={[{ author: member("#ff0000"), criteria: { nota: 4 }, updated_at: "" }]}
+        pendingAuthors={[]}
+        visitCount={1}
+        externalRating={7.8}
+        externalLabel="TMDB"
+        memberCount={2}
+      />,
+    );
+    expect(screen.getByText("TMDB")).toBeInTheDocument();
+    expect(screen.getByText("7,8")).toBeInTheDocument();
+    expect(screen.getByTestId("member-score")).toHaveTextContent("4,0");
   });
 });

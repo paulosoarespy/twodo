@@ -87,7 +87,12 @@ describe("groupByMonth", () => {
       entry("b", "2026-12-01", "2026-12-01T10:00:00Z"),
       entry("c", "2026-11-20", "2026-11-20T10:00:00Z"),
     ]);
-    expect(groups.map((g) => g.label)).toEqual(["dezembro de 2026", "novembro de 2026"]);
+    expect(groups.map((g) => g.label)).toEqual(["Dezembro de 2026", "Novembro de 2026"]);
     expect(groups[0].events).toHaveLength(2);
+  });
+
+  it("só a primeira letra do mês fica maiúscula", () => {
+    const [g] = groupByMonth([entry("a", "2027-03-05", "2027-03-05T10:00:00Z")]);
+    expect(g.label).toBe("Março de 2027");
   });
 });

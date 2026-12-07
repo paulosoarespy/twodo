@@ -23,7 +23,7 @@ async function Timeline({ searchParams }: PageProps<"/linha-do-tempo">) {
       ) : (
         groups.map((g) => (
           <section key={g.month} className="flex flex-col gap-3">
-            <h2 className="sticky top-0 z-[1] bg-background py-2 text-sm font-semibold capitalize text-muted-foreground">
+            <h2 className="sticky top-0 z-[1] bg-background py-2 text-sm font-semibold text-muted-foreground">
               {g.label}
             </h2>
             <ul className="flex flex-col gap-3">

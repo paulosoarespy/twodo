@@ -2,21 +2,29 @@
 
 import { useActionState, useState, type CSSProperties } from "react";
 import { saveProfile, type FormState } from "@/actions/profile";
+import { Avatar } from "@/components/brand/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SHAPE_LABELS, SHAPES_LIST, type AvatarShape } from "@/lib/avatar-shapes";
 import { DEFAULT_COLOR, PROFILE_COLORS, userThemeStyle } from "@/lib/theme";
-import { ICONS } from "@/lib/validation";
 import { cn } from "@/lib/utils";
 
 const option =
   "flex cursor-pointer items-center justify-center rounded-full ring-offset-2 ring-offset-background has-[:checked]:ring-2 has-[:checked]:ring-foreground has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring";
 
-export function OnboardingForm({ next }: { next: string }) {
+type Props = {
+  next: string;
+  /** `profile`: edição em /perfil (botão "Salvar", não marca onboarding). */
+  mode?: "onboarding" | "profile";
+  initial?: { display_name: string | null; shape: AvatarShape; color: string | null };
+};
+
+export function OnboardingForm({ next, mode = "onboarding", initial }: Props) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveProfile, {});
-  const [name, setName] = useState("");
-  const [icon, setIcon] = useState<string>(ICONS[0]);
-  const [color, setColor] = useState<string>(DEFAULT_COLOR);
+  const [name, setName] = useState(initial?.display_name ?? "");
+  const [shape, setShape] = useState<AvatarShape>(initial?.shape ?? SHAPES_LIST[0]);
+  const [color, setColor] = useState<string>(initial?.color ?? DEFAULT_COLOR);
 
   return (
     <form
@@ -26,10 +34,11 @@ export function OnboardingForm({ next }: { next: string }) {
       className="flex w-full max-w-sm flex-col gap-6"
     >
       <input type="hidden" name="next" value={next} />
+      <input type="hidden" name="mode" value={mode} />
 
       <div className="flex flex-col items-center gap-2">
-        <span className="flex size-16 items-center justify-center rounded-full bg-primary text-3xl">
-          {icon}
+        <span data-testid="preview-avatar" data-shape={shape}>
+          <Avatar shape={shape} color="var(--primary)" size={72} />
         </span>
         <span className="text-lg font-medium">{name.trim() || "Seu nome"}</span>
       </div>
@@ -48,20 +57,20 @@ export function OnboardingForm({ next }: { next: string }) {
       </div>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-medium">Ícone</legend>
+        <legend className="mb-2 text-sm font-medium">Personagem</legend>
         <div className="grid grid-cols-6 gap-2">
-          {ICONS.map((value) => (
-            <label key={value} className={cn(option, "size-11 bg-muted text-2xl")}>
+          {SHAPES_LIST.map((value) => (
+            <label key={value} className={cn(option, "size-12 bg-muted")}>
               <input
                 type="radio"
-                name="icon"
+                name="shape"
                 value={value}
-                aria-label={`Ícone ${value}`}
-                checked={icon === value}
-                onChange={() => setIcon(value)}
+                aria-label={SHAPE_LABELS[value]}
+                checked={shape === value}
+                onChange={() => setShape(value)}
                 className="sr-only"
               />
-              {value}
+              <Avatar shape={value} color="var(--primary)" size={32} />
             </label>
           ))}
         </div>
@@ -70,15 +79,15 @@ export function OnboardingForm({ next }: { next: string }) {
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-medium">Cor</legend>
         <div className="grid grid-cols-8 gap-2">
-          {PROFILE_COLORS.map(({ name, hex: value }) => (
-            <label key={value} className={cn(option, "size-8")} style={{ backgroundColor: value }}>
+          {PROFILE_COLORS.map(({ name: label, hex }) => (
+            <label key={hex} className={cn(option, "size-8")} style={{ backgroundColor: hex }}>
               <input
                 type="radio"
                 name="color"
-                value={value}
-                aria-label={name}
-                checked={color === value}
-                onChange={() => setColor(value)}
+                value={hex}
+                aria-label={label}
+                checked={color.toUpperCase() === hex}
+                onChange={() => setColor(hex)}
                 className="sr-only"
               />
             </label>
@@ -93,7 +102,7 @@ export function OnboardingForm({ next }: { next: string }) {
       )}
 
       <Button type="submit" size="lg" disabled={pending}>
-        {pending ? "Salvando…" : "Continuar"}
+        {pending ? "Salvando…" : mode === "profile" ? "Salvar" : "Continuar"}
       </Button>
     </form>
   );

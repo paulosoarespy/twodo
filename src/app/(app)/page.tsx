@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import Link from "next/link";
 import { Suspense } from "react";
 import { InviteCard } from "@/components/space/invite-card";
 import { signOut } from "@/actions/auth";
@@ -16,11 +17,13 @@ async function Home() {
 
   return (
     <main className="flex min-h-full flex-1 flex-col items-center justify-center gap-6 p-8">
-      <PairMark
-        size={96}
+      <Link href="/perfil" aria-label="Editar perfil">
+        <PairMark
+          size={96}
         a={profile ? { shape: toShape(profile.shape), color: authorColor(profile.color) } : undefined}
-        b={partner ? { shape: partner.shape, color: authorColor(partner.color) } : undefined}
-      />
+          b={partner ? { shape: partner.shape, color: authorColor(partner.color) } : undefined}
+        />
+      </Link>
       <h1 className="font-serif text-4xl italic">Olá, {profile?.display_name}</h1>
       {space && !partner && (
         <InviteCard url={`${origin}/convite/${space.invite_code}`} code={space.invite_code} />

@@ -1,8 +1,7 @@
 import { z } from "zod";
 import { GOOGLE_RATING_ERROR, parseGoogleRating } from "@/lib/google-rating";
+import { SHAPES_LIST } from "@/lib/avatar-shapes";
 import { PALETTE } from "@/lib/theme";
-
-export const ICONS = ["🦊", "🐻", "🐼", "🐸", "🐙", "🦄", "🐝", "🌻", "🍕", "🎬", "✈️", "⭐"] as const;
 
 export const onboardingSchema = z.object({
   display_name: z
@@ -10,7 +9,7 @@ export const onboardingSchema = z.object({
     .trim()
     .min(1, "Escolha um nome.")
     .max(30, "Use até 30 caracteres."),
-  icon: z.enum(ICONS, { error: "Escolha um ícone." }),
+  shape: z.enum(SHAPES_LIST as [string, ...string[]], { error: "Escolha um personagem." }),
   color: z.enum(PALETTE, { error: "Escolha uma cor." }),
 });
 

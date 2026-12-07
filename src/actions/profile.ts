@@ -10,7 +10,7 @@ export type FormState = { error?: string };
 export async function saveProfile(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = onboardingSchema.safeParse({
     display_name: formData.get("display_name"),
-    icon: formData.get("icon"),
+    shape: formData.get("shape"),
     color: formData.get("color"),
   });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
@@ -21,11 +21,13 @@ export async function saveProfile(_prev: FormState, formData: FormData): Promise
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
+  // No /perfil a pessoa já passou pelo onboarding: não mexe em onboarded_at.
+  const isProfile = formData.get("mode") === "profile";
   const { error } = await supabase
     .from("profiles")
-    .update({ ...parsed.data, onboarded_at: new Date().toISOString() })
+    .update(isProfile ? parsed.data : { ...parsed.data, onboarded_at: new Date().toISOString() })
     .eq("id", user.id);
   if (error) return { error: "Não foi possível salvar. Tente de novo." };
 
-  redirect(safeNext(formData.get("next")?.toString()));
+  redirect(isProfile ? "/" : safeNext(formData.get("next")?.toString()));
 }

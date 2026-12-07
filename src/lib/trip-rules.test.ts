@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatBRL, parseBRL, TRIP_PHASE_LABEL, tripDays, tripPhase, tripSchema } from "./trip-rules";
+import { formatBRL, parseBRL, sortTrips, TRIP_PHASE_LABEL, tripDays, tripPhase, tripSchema } from "./trip-rules";
 
 const today = "2026-12-07";
 
@@ -70,5 +70,35 @@ describe("tripSchema", () => {
       lodging_cost_cents: null,
       notes: null,
     });
+  });
+});
+
+describe("sortTrips", () => {
+  it("acontecendo, planejadas (mais próxima), sem data e já fomos (mais recentes)", () => {
+    const t = (id: string, phase: "undated" | "planned" | "ongoing" | "past", start: string | null, created = "2026-01-01") => ({
+      id,
+      phase,
+      start_date: start,
+      end_date: start,
+      created_at: created,
+    });
+    const sorted = sortTrips([
+      t("past-old", "past", "2026-01-01"),
+      t("planned-far", "planned", "2027-05-01"),
+      t("undated-old", "undated", null, "2026-01-01"),
+      t("ongoing", "ongoing", "2026-12-07"),
+      t("planned-near", "planned", "2026-12-20"),
+      t("past-new", "past", "2026-11-01"),
+      t("undated-new", "undated", null, "2026-06-01"),
+    ]);
+    expect(sorted.map((x) => x.id)).toEqual([
+      "ongoing",
+      "planned-near",
+      "planned-far",
+      "undated-new",
+      "undated-old",
+      "past-new",
+      "past-old",
+    ]);
   });
 });

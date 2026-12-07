@@ -16,6 +16,20 @@ export function tripPhase(start: string | null, end: string | null, today: strin
   return today <= (end ?? start) ? "ongoing" : "past";
 }
 
+type Sortable = { phase: TripPhase; start_date: string | null; end_date: string | null; created_at: string };
+const PHASE_ORDER: TripPhase[] = ["ongoing", "planned", "undated", "past"];
+
+/** Acontecendo; Planejada (mais próxima primeiro); Sem data e Já fomos (mais recentes primeiro). */
+export function sortTrips<T extends Sortable>(trips: T[]): T[] {
+  return [...trips].sort((a, b) => {
+    const byPhase = PHASE_ORDER.indexOf(a.phase) - PHASE_ORDER.indexOf(b.phase);
+    if (byPhase) return byPhase;
+    if (a.phase === "planned" || a.phase === "ongoing") return (a.start_date ?? "").localeCompare(b.start_date ?? "");
+    if (a.phase === "past") return (b.end_date ?? b.start_date ?? "").localeCompare(a.end_date ?? a.start_date ?? "");
+    return b.created_at.localeCompare(a.created_at);
+  });
+}
+
 /** "1.234,56", "1234,5", "R$ 80" → centavos. Vazio → null. */
 export function parseBRL(input: string): number | null | "invalid" {
   const s = input.replace(/^\s*R\$\s*/i, "").trim();

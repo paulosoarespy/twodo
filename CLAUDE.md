@@ -15,7 +15,7 @@ Se algo neste chat contradiz o `decisions.md`, o arquivo vence. Pergunte antes d
 - **Executar** (no fork): usar a skill `superpowers:executing-plans` sobre o plano gerado.
 - **Ao concluir uma etapa:**
   1. Registrar no `decisions.md` o que foi decidido/mudado.
-  2. Commit e merge da branch na `main`.
+  2. Commit e **push da branch** para o GitHub. O merge na `main` é feito pelo usuário (pull request no GitHub); o Claude não faz merge local na `main`.
   3. Voltar ao princípios para a próxima etapa.
 - Nunca trabalhar direto na `main`.
 

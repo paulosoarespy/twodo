@@ -13,6 +13,10 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-07 — 08b validada e plano da 09-transversais
+**Etapa:** 00-princípios
+**Decisão:** 08b (PR #7) testada em produção: registro automático ao criar como feito, criar/editar/apagar viagem, fases, custo, vincular e tirar itens, "Na viagem" e 5 itens na barra ok. Ponto menor: o formulário de viagem mostra um erro por vez. Plano da 09 em `docs/superpowers/plans/2026-12-07-09-transversais.md`: linha do tempo (registros + viagens com ida até hoje, paginação por cursor `(date, created_at, id)`, card na home); "decide por nós" só no cliente sobre a lista "quero" já carregada, sem repetir o anterior; modo match com tabela `swipes` e RPCs `swipe`, `swipe_queue`, `space_matches`, em que a escolha do outro nunca chega ao cliente e "passar" desfaz o match. Barra de baixo fica com 5 itens; as novas telas entram pela home e pelas listas. Fora da 09 e ainda pendentes do briefing: sugestões de restaurantes e hotéis no destino e meta de economia da viagem.
+**Por quê:** as três funções são as transversais do briefing; o match às cegas segue a regra da nota às cegas.
 ## 2026-12-07 — 08b-viagens implementada
 **Etapa:** 08b-viagens
 **Decisão:**

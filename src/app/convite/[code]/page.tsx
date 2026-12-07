@@ -31,11 +31,10 @@ async function Invite({ params }: PageProps<"/convite/[code]">) {
   return (
     <div className="flex flex-col items-center gap-4 text-center">
       <span
-        className="flex size-16 items-center justify-center rounded-full text-3xl"
+        className="size-16 rounded-full"
         style={{ backgroundColor: inviter.color ?? undefined }}
-      >
-        {inviter.icon}
-      </span>
+        aria-hidden="true"
+      />
       <p className="text-lg">
         <strong>{inviter.display_name}</strong> convidou você para dividir um TwoDo.
       </p>

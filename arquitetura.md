@@ -189,7 +189,11 @@ twodo/
 ```
 
 ## Convenções
-- Sessão do Supabase renovada em `src/proxy.ts` (no Next 16, `middleware` virou `proxy`).
+- Sessão do Supabase renovada em `src/proxy.ts` (no Next 16, `middleware` virou `proxy`) com `auth.getClaims()`, que valida o JWT localmente (chaves ES256 do projeto) e só vai ao Supabase para renovar o token.
+- `getSessionState()` (`src/lib/profile.ts`, `cache` por requisição) = `getClaims()` + uma chamada `rpc("session_state")` (perfil, espaço e membros, `security invoker`). Páginas rodam o `guard` em paralelo com as próprias consultas; o RLS limita os dados e o `guard` decide o redirecionamento.
+- Funções da Vercel em `gru1` (São Paulo, `vercel.json`), junto do Supabase (`sa-east-1`).
+- Telas em `(app)` têm esqueleto de carregamento (`loading.tsx` e fallback do `<Suspense>`, `src/components/page-skeletons.tsx`).
+- `PERF_LOG=1` liga o log de tempo por etapa (`timed()` em `src/lib/timing.ts`); medições em `docs/performance.md`.
 - Leitura em Server Components; escrita em Server Actions; nada de chamar o Supabase com service role no cliente.
 - Tipos do banco gerados com `supabase gen types`.
 - Fotos no bucket `photos/{space_id}/{item_id}/...`, com policy de Storage por membro do space.

@@ -13,6 +13,12 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-07 — 07-performance implementada
+**Etapa:** 07-performance
+**Decisão:** linha de base em produção (fetch RSC logado, mediana de 5): home 2,0 s, `/filmes` 1,8 s, detalhe 1,3 s, restaurantes 1,0 s, ranking 1,3 s; funções em `iad1` e Supabase em `sa-east-1`. Correções: `vercel.json` `regions: ["gru1"]` (com o sim do usuário); `getClaims()` no lugar de `getUser()` no proxy, na sessão, em `saveRating`, `saveProfile` e nas rotas `/api/*` (o projeto usa chaves ES256, validação local); função `session_state()` (`security invoker`, migration `20261207130000_session_state.sql`, já aplicada) traz perfil, espaço e membros numa chamada; páginas rodam o `guard` em paralelo com as consultas; detalhe de filme/restaurante em paralelo, com membros da sessão; esqueletos de carregamento nas telas de `(app)`. `timed()` + `PERF_LOG` ficam no código, desligados. `revalidatePath(..., "layout")` nas ações mantido.
+**Por quê:** cada tela fazia 6–8 idas em série ao Supabase cruzando EUA ↔ São Paulo.
+**Limite:** o preview da Vercel não aceita login (redirect URLs do Supabase só têm localhost e o domínio), então a medição por etapa não foi feita; a medição "depois" é em produção após o merge.
+
 ## 2026-12-07 — Etapa 07-performance e renumeração
 **Etapa:** 00-princípios
 **Decisão:** lentidão em todo o site (cliques > 2 s; adicionar filme ~5 s) vira a etapa `07-performance`, antes das experiências. Experiências e viagens passam a ser 08 e transversais 09. Plano em `docs/superpowers/plans/2026-12-07-07-performance.md`: medir primeiro em preview (`PERF_LOG`), depois sessão em uma consulta (`getUser` hoje roda no proxy e de novo na página, mais 3 consultas em série), `loading.tsx`, consultas em paralelo, revalidação menor e região da Vercel junto do Supabase (só com o sim do usuário). Correção pequena achada no teste da 06 ("Apagar visita" → "Apagar sessão" no filme) vai como primeira tarefa da 08.

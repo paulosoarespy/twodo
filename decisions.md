@@ -13,6 +13,11 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-07 — Plano da 11-ajustes
+**Etapa:** 00-princípios
+**Decisão:** a 11 junta as pendências menores das revisões da 08b, 09 e 10: formulários de viagem e aporte com todos os erros por campo; deletes que não apagam nada passam a avisar e apagar item revalida `/viagens`; sorteio para a animação ao fechar; ordem da linha do tempo por comparação crua de string (igual ao banco); geocode em cache, hospedagem "Escolhida" pelo link, aporte de ex-membro como segmento "Ex-membro", descrição no diálogo de adicionar; índice parcial em `swipes` e erro único no vínculo de viagem. Plano em `docs/superpowers/plans/2026-12-07-11-ajustes.md`. A validação em produção da 10 (PR #9) fica para quando a conta nova estiver no espaço: o usuário apagou o próprio perfil para testar com outra conta.
+**Por quê:** fechar as pendências antes de novas edições do usuário.
+
 ## 2026-12-07 — 10-viagens-extras implementada
 **Etapa:** 10-viagens-extras
 **Decisão:** título do mês da linha do tempo com só a primeira letra maiúscula ("Dezembro de 2026"). Sugestões no destino: `nearby` no provedor de lugares (Geoapify: geocode sem filtro de país + raio de 5 km; Google: text search), até 8 por categoria, cache de 1 hora em `cachedSearchNearby`; seção "Sugestões no destino" na viagem, em `Suspense` próprio, escondida sem chave. Restaurante sugerido vira item "quero ir" ligado à viagem (se já existe, só liga). Hotel vira a hospedagem da viagem (`trips.lodging_name`, `lodging_url`), com o link validado no servidor (só Google Maps em https). Meta de economia: `trips.savings_goal_cents` (> 0, vazio remove) e `trip_contributions` (valor > 0, data até hoje, nota até 200; só o autor apaga); card com "Guardado R$ X de R$ Y", percentual até 100, selo "Meta atingida!" e barra empilhada por membro em `authorColor()` (acima da meta os segmentos dividem o total). Migrations `20261207230000_trip_lodging.sql` e `20261207231000_trip_savings.sql`, aplicadas.

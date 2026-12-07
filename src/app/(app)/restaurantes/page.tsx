@@ -42,6 +42,9 @@ async function Restaurants({ searchParams }: PageProps<"/restaurantes">) {
       {tab.status === "want" && (
         <div className="flex gap-2">
           <DecideButton kind="restaurant" items={items.map((i) => ({ id: i.id, title: i.title, image_url: i.image_url }))} />
+          <Link href="/match?tipo=restaurant" className={buttonVariants({ size: "sm", variant: "outline" })}>
+            Match
+          </Link>
         </div>
       )}
 

@@ -32,6 +32,9 @@ async function Movies({ searchParams }: PageProps<"/filmes">) {
       {list === "want" && (
         <div className="flex gap-2">
           <DecideButton kind="movie" items={items.map((i) => ({ id: i.id, title: i.title, image_url: i.image_url }))} />
+          <Link href="/match?tipo=movie" className={buttonVariants({ size: "sm", variant: "outline" })}>
+            Match
+          </Link>
         </div>
       )}
 

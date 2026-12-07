@@ -31,6 +31,9 @@ async function Experiences({ searchParams }: PageProps<"/experiencias">) {
       {list === "want" && (
         <div className="flex gap-2">
           <DecideButton kind="experience" items={items.map((i) => ({ id: i.id, title: i.title, image_url: i.image_url }))} />
+          <Link href="/match?tipo=experience" className={buttonVariants({ size: "sm", variant: "outline" })}>
+            Match
+          </Link>
         </div>
       )}
 

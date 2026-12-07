@@ -24,3 +24,12 @@ describe("EntryForm", () => {
     expect(await screen.findByText("A data não pode ser no futuro")).toBeInTheDocument();
   });
 });
+
+describe("EntryForm de filme", () => {
+  it("não tem prato nem ponto negativo", () => {
+    render(<EntryForm itemId="i1" today="2026-12-05" kind="movie" />);
+    expect(screen.queryByLabelText("Prato")).toBeNull();
+    expect(screen.queryByLabelText("Foi uma experiência ruim")).toBeNull();
+    expect(screen.getByRole("button", { name: "Marcar como assistido" })).toBeInTheDocument();
+  });
+});

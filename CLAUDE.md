@@ -49,4 +49,6 @@ Gerenciador: **npm** (Node 24). Antes de escrever código Next, consultar `node_
 
 Variáveis da busca de lugares (só servidor): `PLACES_PROVIDER` (`geoapify` padrão ou `google`), `GEOAPIFY_API_KEY`, `PLACES_BIAS` (`"<lon>,<lat>"`, opcional) e `GOOGLE_PLACES_API_KEY` (só com `google`). Ver "Voltar ao Google" no `arquitetura.md`.
 
+Filmes (só servidor): `TMDB_API_KEY` = **API Read Access Token (v4)** do TMDB. Sem ela, busca e recomendação ficam desligadas e o cadastro manual continua funcionando.
+
 Supabase roda só na nuvem (sem Docker). Uma vez por máquina: `npx supabase login` e `npx supabase link --project-ref <ref>`.

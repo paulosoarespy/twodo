@@ -52,3 +52,21 @@ export function entrySchema(today: string) {
     negative: z.boolean(),
   });
 }
+
+export const manualMovieSchema = z.object({
+  title: z.string().trim().min(1, "Dê um nome ao filme.").max(120, "Use até 120 caracteres."),
+  year: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v, ctx) => {
+      if (!v) return null;
+      const n = Number(v);
+      const max = new Date().getFullYear() + 2;
+      if (!Number.isInteger(n) || n < 1888 || n > max) {
+        ctx.addIssue({ code: "custom", message: `Ano entre 1888 e ${max}.` });
+        return z.NEVER;
+      }
+      return n;
+    }),
+});

@@ -33,8 +33,9 @@ export function formatScore(n: number): string {
   return (Math.round(n * 10) / 10).toFixed(1).replace(".", ",");
 }
 
-export function ratingErrorMessage(err: { message: string }): string {
-  if (err.message.includes("item_not_done")) return "Registre uma visita antes de avaliar";
+export function ratingErrorMessage(err: { message: string }, kind: string = "restaurant"): string {
+  if (err.message.includes("item_not_done"))
+    return kind === "movie" ? "Marque como assistido antes de avaliar" : "Registre uma visita antes de avaliar";
   if (err.message.includes("consistency_locked")) return "Consistência libera depois de 3 visitas";
   return "Algo deu errado. Tente de novo.";
 }
@@ -42,4 +43,26 @@ export function ratingErrorMessage(err: { message: string }): string {
 /** A avaliação que estou salvando destrava a do outro? (nota às cegas) */
 export function wasRevealed(before: { mine: boolean; others: number }): boolean {
   return !before.mine && before.others > 0;
+}
+
+export type MovieCriteria = { nota: number };
+
+/** Nota de um membro: a nota do filme ou a média dos critérios do restaurante. */
+export function scoreOf(c: Criteria | MovieCriteria, visitCount: number): number {
+  return "nota" in c ? c.nota : memberScore(c, visitCount);
+}
+
+/** Média das notas de filme visíveis; `null` se ninguém avaliou. */
+export function movieSpaceScore(ratings: { criteria: MovieCriteria }[]): number | null {
+  if (ratings.length === 0) return null;
+  return ratings.reduce((acc, r) => acc + r.criteria.nota, 0) / ratings.length;
+}
+
+/** Nota às cegas: só mostra a média quando todos que avaliaram estão visíveis para mim. */
+export function blindMovieScore(
+  visible: { author_id: string; criteria: MovieCriteria }[],
+  authorIds: string[],
+): number | null {
+  if (authorIds.some((a) => !visible.some((r) => r.author_id === a))) return null;
+  return movieSpaceScore(visible);
 }

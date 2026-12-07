@@ -42,3 +42,26 @@ describe("wasRevealed", () => {
     expect(wasRevealed({ mine: false, others: 0 })).toBe(false);
   });
 });
+
+import { movieSpaceScore } from "./ratings";
+
+describe("movieSpaceScore", () => {
+  it("média das notas", () => {
+    expect(movieSpaceScore([{ criteria: { nota: 4 } }, { criteria: { nota: 5 } }])).toBe(4.5);
+  });
+  it("sem notas → null", () => {
+    expect(movieSpaceScore([])).toBeNull();
+  });
+});
+
+import { blindMovieScore } from "./ratings";
+
+describe("blindMovieScore", () => {
+  const r = (author_id: string, nota: number) => ({ author_id, criteria: { nota } });
+  it("esconde enquanto alguém que avaliou não está visível", () => {
+    expect(blindMovieScore([r("a", 4)], ["a", "b"])).toBeNull();
+  });
+  it("todos visíveis → média", () => {
+    expect(blindMovieScore([r("a", 4), r("b", 5)], ["a", "b"])).toBe(4.5);
+  });
+});

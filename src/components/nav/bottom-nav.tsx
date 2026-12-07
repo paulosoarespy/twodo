@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { House, UtensilsCrossed } from "lucide-react";
+import { Film, House, UtensilsCrossed } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
   { href: "/", label: "Início", icon: House },
+  { href: "/filmes", label: "Filmes", icon: Film },
   { href: "/restaurantes", label: "Restaurantes", icon: UtensilsCrossed },
 ];
 

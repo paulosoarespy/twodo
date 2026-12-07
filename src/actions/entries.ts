@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateKind } from "@/lib/revalidate";
 import { createClient } from "@/lib/supabase/server";
 import { todayISO } from "@/lib/format";
 import { PHOTO_BUCKET } from "@/lib/items";
@@ -32,10 +32,10 @@ export async function addEntry(
   const supabase = await createClient();
   const { data: item } = await supabase
     .from("items")
-    .select("id, space_id")
+    .select("id, space_id, kind")
     .eq("id", itemId)
     .maybeSingle();
-  if (!item) return { error: "Restaurante não encontrado." };
+  if (!item) return { error: "Item não encontrado." };
 
   let path: string | null = null;
   if (file) {
@@ -57,7 +57,7 @@ export async function addEntry(
     return { error: "Não foi possível salvar a visita. Tente de novo." };
   }
 
-  revalidatePath("/restaurantes", "layout");
+  revalidateKind(item.kind);
   return { ok: true };
 }
 
@@ -67,10 +67,11 @@ export async function deleteEntry(entryId: string): Promise<EntryFormState> {
     .from("entries")
     .delete()
     .eq("id", entryId)
-    .select("photo_path");
+    .select("photo_path, item_id");
   if (error || !data?.length) return { error: "Não foi possível apagar a visita." };
   const path = data[0].photo_path;
   if (path) await supabase.storage.from(PHOTO_BUCKET).remove([path]);
-  revalidatePath("/restaurantes", "layout");
+  const { data: item } = await supabase.from("items").select("kind").eq("id", data[0].item_id).maybeSingle();
+  revalidateKind(item?.kind);
   return {};
 }

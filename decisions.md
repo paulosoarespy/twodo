@@ -13,6 +13,18 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-07 — 06-filmes implementada
+**Etapa:** 06-filmes
+**Decisão:** frente de Filmes no núcleo de `items` (`kind = 'movie'`): busca no TMDB só no servidor (`lib/tmdb.ts`, token v4, pt-BR, timeout 5 s), `addMovie` recebe só o id do TMDB, cadastro manual (título + ano) quando a busca falha. Listas Quero assistir / Assistidos / Rever / Favoritos. Assistir = `entries` ("Sessões"); nota de 1 a 5 por membro em `ratings` `{nota}`, às cegas, com `ratings_validate` por `kind` (migration `20261207120000_movie_ratings.sql`, já aplicada). O card da lista só mostra a nota de vocês quando todos que avaliaram estão visíveis. Componentes de visita e nota generalizados por `kind` (`RatingSummary` usa `externalRating`/`externalLabel`). Ações compartilhadas revalidam a frente pelo `kind`. "Filme para hoje" na home: gêneros dos **favoritos do espaço** (não as notas de cada um, para ser o mesmo filme para os dois) ou tendências da semana, sem filmes já na lista. Filmes ganham item "Filmes" na barra de navegação.
+**Por quê:** execução do plano `2026-12-07-06-filmes.md` e revisão final.
+**Pendências conhecidas:** recomendação pode sugerir um filme cadastrado à mão; `toggleRewatch` aceita restaurante (inofensivo).
+
+## 2026-12-07 — Plano da 06-filmes
+**Etapa:** 00-princípios
+**Decisão:** plano em `docs/superpowers/plans/2026-12-07-06-filmes.md`, branch `06-filmes` (o número 05 já foi usado). Filmes usam o núcleo: `items` `kind = 'movie'`, assistir = `entries`, nota = `ratings` `{nota}` 1–5 com nota às cegas; `ratings_validate` passa a validar por `kind`. Listas: Quero assistir (`want`), Assistidos (`done`), Rever (`rewatch`), Favoritos (`favorite`). TMDB só no servidor (`lib/tmdb.ts`, token v4 em `TMDB_API_KEY`, pt-BR); `addMovie` recebe só o id do TMDB e busca os dados no servidor. Recomendação na home: gêneros dos favoritos/bem avaliados ou tendências da semana, sem filmes já na lista, um por dia por espaço. Cadastro manual (título + ano) quando o TMDB falha.
+**Por quê:** briefing (frente 2); reaproveitar o modelo único de itens e as telas de visita e nota.
+**Alternativas consideradas:** nota 0–10 como o TMDB; tabela própria de filmes.
+
 ## 2026-12-07 — 04-branding implementada
 **Etapa:** 04-branding
 **Decisão:** marca aplicada em todo o app. `profiles.shape` (6 formas, padrão `hexagono`; quem entrou no espaço de outra pessoa virou `flor`) e cores migradas para `PROFILE_COLORS`. `invite_preview` devolve `shape`. Escala `--user-*` gerada com mistura em 0–1 (é o que bate com `tokens.css`; a de `docs/brand/theme.ts` erra o azul-700 por 1). `userThemeStyle` também injeta `--primary`, `--primary-soft`, `--primary-strong` e `--ring`; `authorColor(null)` cai em `var(--primary)`. Tokens em `src/styles/tokens.css`; raios só no `@theme` (`rounded-lg` 16 botão/input, `rounded-xl` 20 card, `rounded-full` chip). Botão `lg` segue a spec (16/600, h-14); `default` fica h-10. A variante `outline` é o botão secundário da marca. Avatar do autor nas visitas (28 px) e nas notas (20 px), sem mostrar a nota escondida. `/perfil` em `(app)`, aberto pelo símbolo da dupla na home. Login com símbolo oficial e wordmark. Favicon `icon.svg`; ícones PWA da marca; maskable gerado com o símbolo a 75%; `theme_color`/`background_color` `#111114`. A barra do iPhone continua `default`, porque `black-translucent` jogaria o conteúdo para baixo dela.

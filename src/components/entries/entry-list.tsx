@@ -19,11 +19,17 @@ type Props = {
   entries: EntryView[];
   /** Ação extra por visita (ex.: apagar), mostrada só quando devolve algo. */
   action?: (entry: EntryView) => ReactNode;
+  kind?: "restaurant" | "movie";
 };
 
-export function EntryList({ entries, action }: Props) {
+export function EntryList({ entries, action, kind = "restaurant" }: Props) {
+  const movie = kind === "movie";
   if (entries.length === 0) {
-    return <p className="py-6 text-center text-sm text-muted-foreground">Nenhuma visita ainda</p>;
+    return (
+      <p className="py-6 text-center text-sm text-muted-foreground">
+        {movie ? "Ainda não assistiram" : "Nenhuma visita ainda"}
+      </p>
+    );
   }
   return (
     <ul className="flex flex-col gap-3">
@@ -34,7 +40,10 @@ export function EntryList({ entries, action }: Props) {
               <Avatar shape={e.author.shape} color={authorColor(e.author.color)} />
             </span>
             <span className="font-medium">{e.author.display_name}</span>
-            <span className="text-muted-foreground">{formatDate(e.date)}</span>
+            <span className="text-muted-foreground">
+              {movie ? "Assistido em " : ""}
+              {formatDate(e.date)}
+            </span>
             {e.negative && (
               <Badge variant="destructive" className="ml-auto">
                 Ponto negativo
@@ -42,11 +51,11 @@ export function EntryList({ entries, action }: Props) {
             )}
             {action?.(e)}
           </div>
-          {e.dish && <p className="text-sm font-medium">{e.dish}</p>}
+          {!movie && e.dish && <p className="text-sm font-medium">{e.dish}</p>}
           {e.note && <p className="whitespace-pre-line text-sm text-muted-foreground">{e.note}</p>}
           {e.photo_url && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={e.photo_url} alt="Foto da visita" className="max-h-72 w-full rounded-md object-cover" />
+            <img src={e.photo_url} alt={movie ? "Foto da sessão" : "Foto da visita"} className="max-h-72 w-full rounded-md object-cover" />
           )}
         </li>
       ))}

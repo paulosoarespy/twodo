@@ -1,0 +1,159 @@
+import "server-only";
+import { createClient } from "@/lib/supabase/server";
+import { fetchMembers, type Member } from "@/lib/members";
+import { blindMovieScore, type MovieCriteria } from "@/lib/ratings";
+import { PHOTO_BUCKET, type Item } from "@/lib/items";
+import type { EntryView } from "@/components/entries/entry-list";
+import type { MovieMeta } from "@/lib/movie-types";
+
+export type MovieList = "want" | "done" | "rewatch" | "favorite";
+export const MOVIE_LISTS: MovieList[] = ["want", "done", "rewatch", "favorite"];
+export type MovieListItem = Item & { score: number | null; watch_count: number; last_watch: string | null };
+
+export function movieMeta(item: Item): MovieMeta {
+  return {
+    year: null,
+    overview: null,
+    genres: [],
+    genre_ids: [],
+    tmdb_rating: null,
+    runtime: null,
+    original_title: null,
+    ...((item.metadata ?? {}) as Partial<MovieMeta>),
+  };
+}
+
+export function parseMovieList(v: string | string[] | undefined): MovieList {
+  return MOVIE_LISTS.includes(v as MovieList) ? (v as MovieList) : "want";
+}
+
+/** Filmes de uma lista, com nota do espaço (só as notas que o RLS deixa ver). */
+export async function listMovies(list: MovieList): Promise<MovieListItem[]> {
+  const supabase = await createClient();
+  let query = supabase.from("items").select("*").eq("kind", "movie");
+  if (list === "want" || list === "done") query = query.eq("status", list);
+  else query = query.eq(list, true);
+  const { data: items } = await query;
+  if (!items?.length) return [];
+  const ids = items.map((i) => i.id);
+
+  const [{ data: ratings }, { data: stats }, authors] = await Promise.all([
+    supabase.from("ratings").select("item_id, author_id, criteria").in("item_id", ids),
+    supabase.from("item_stats").select("item_id, visit_count, last_visit").in("item_id", ids),
+    // Quem avaliou cada filme (sem a nota), para não mostrar média parcial.
+    Promise.all(ids.map(async (id) => (await supabase.rpc("rating_authors", { p_item_id: id })).data ?? [])),
+  ]);
+  const byId = new Map((stats ?? []).map((s) => [s.item_id, s]));
+  const rows = items.map((i, idx) => ({
+    ...i,
+    score: blindMovieScore(
+      (ratings ?? [])
+        .filter((r) => r.item_id === i.id)
+        .map((r) => ({ author_id: r.author_id, criteria: r.criteria as MovieCriteria })),
+      authors[idx],
+    ),
+    watch_count: byId.get(i.id)?.visit_count ?? 0,
+    last_watch: byId.get(i.id)?.last_visit ?? null,
+  }));
+  const key = (r: MovieListItem) => (list === "want" ? null : r.last_watch) ?? r.created_at;
+  return rows.sort((a, b) => Number(b.favorite) - Number(a.favorite) || key(b).localeCompare(key(a)));
+}
+
+export async function countMovies(): Promise<Record<MovieList, number>> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("items").select("status, rewatch, favorite").eq("kind", "movie");
+  const counts: Record<MovieList, number> = { want: 0, done: 0, rewatch: 0, favorite: 0 };
+  for (const r of data ?? []) {
+    if (r.status === "want" || r.status === "done") counts[r.status]++;
+    if (r.rewatch) counts.rewatch++;
+    if (r.favorite) counts.favorite++;
+  }
+  return counts;
+}
+
+export type MovieRatingView = { author: Member; criteria: MovieCriteria; updated_at: string };
+export type MovieDetail = Item & {
+  watch_count: number;
+  entries: EntryView[];
+  ratings: MovieRatingView[];
+  pendingAuthors: Member[];
+};
+
+/** Filme do espaço com sessões e notas. `null` se não existe ou é de outro espaço. */
+export async function getMovieDetail(id: string): Promise<MovieDetail | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const supabase = await createClient();
+  const { data: item } = await supabase.from("items").select("*").eq("id", id).eq("kind", "movie").maybeSingle();
+  if (!item) return null;
+
+  const [{ data: entries }, members, { data: ratingRows }, { data: authorIds }] = await Promise.all([
+    supabase
+      .from("entries")
+      .select("*")
+      .eq("item_id", id)
+      .order("date", { ascending: false })
+      .order("created_at", { ascending: false }),
+    fetchMembers(supabase, item.space_id),
+    supabase.from("ratings").select("author_id, criteria, updated_at").eq("item_id", id),
+    supabase.rpc("rating_authors", { p_item_id: id }),
+  ]);
+  const rows = entries ?? [];
+  const paths = rows.map((e) => e.photo_path).filter((p): p is string => Boolean(p));
+  const signed = new Map<string, string>();
+  if (paths.length) {
+    const { data } = await supabase.storage.from(PHOTO_BUCKET).createSignedUrls(paths, 3600);
+    for (const s of data ?? []) if (s.path && s.signedUrl) signed.set(s.path, s.signedUrl);
+  }
+  const byId = new Map(members.map((m) => [m.id, m]));
+  const authorOf = (a: string): Member =>
+    byId.get(a) ?? { id: a, display_name: "Ex-membro", shape: "hexagono", color: null };
+
+  return {
+    ...item,
+    watch_count: rows.length,
+    ratings: (ratingRows ?? []).map((r) => ({
+      author: authorOf(r.author_id),
+      criteria: r.criteria as MovieCriteria,
+      updated_at: r.updated_at,
+    })),
+    pendingAuthors: (authorIds ?? [])
+      .filter((a) => !(ratingRows ?? []).some((r) => r.author_id === a))
+      .map(authorOf),
+    entries: rows.map((e) => ({
+      id: e.id,
+      date: e.date,
+      dish: e.dish,
+      note: e.note,
+      negative: e.negative,
+      photo_url: e.photo_path ? (signed.get(e.photo_path) ?? null) : null,
+      author: authorOf(e.author_id),
+    })),
+  };
+}
+
+/** external_ids do TMDB já no espaço (qualquer lista). */
+export async function spaceMovieIds(): Promise<Set<string>> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("items").select("external_id").eq("kind", "movie").eq("source", "tmdb");
+  return new Set((data ?? []).flatMap((r) => (r.external_id ? [r.external_id] : [])));
+}
+
+/**
+ * Até 3 gêneros mais frequentes nos favoritos do espaço.
+ * Só favoritos (compartilhados), para o filme do dia ser o mesmo para os dois.
+ */
+export async function favoriteGenreIds(): Promise<number[]> {
+  const supabase = await createClient();
+  const { data: favorites } = await supabase
+    .from("items")
+    .select("id, metadata")
+    .eq("kind", "movie")
+    .eq("favorite", true);
+
+  const count = new Map<number, number>();
+  for (const it of favorites ?? []) {
+    for (const g of ((it.metadata ?? {}) as Partial<MovieMeta>).genre_ids ?? [])
+      count.set(g, (count.get(g) ?? 0) + 1);
+  }
+  return [...count.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 3).map(([g]) => g);
+}

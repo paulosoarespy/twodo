@@ -126,6 +126,16 @@ Funções do banco (`security definer`): `create_space(p_name)`, `join_space(p_c
 `UI → /api/movies/search?q=` → TMDB → resposta normalizada `{external_id, title, image_url, metadata}` → usuário escolhe → Server Action cria `item`.
 Mesmo padrão para `/api/places/search` e `/api/places/nearby` (sugestões da viagem).
 
+### Filmes (06)
+- `src/lib/tmdb.ts` (`server-only`): cliente do TMDB com o token v4 em `TMDB_API_KEY`, `language=pt-BR`, `region=BR`, timeout de 5 s. Pôster `https://image.tmdb.org/t/p/w342…` (liberado em `images.remotePatterns`). Tipos para o cliente em `src/lib/movie-types.ts`.
+- `src/lib/tmdb-cache.ts`: busca 1 h; detalhes, tendências e descoberta por gênero 1 dia; falha vira `{ ok: false }`.
+- `/api/movies/search?q=` → 401 sem login, 400 com menos de 2 letras, 503 sem chave/TMDB fora (a UI abre o cadastro manual).
+- `addMovie(tmdbId, status)` recebe só o id; título, pôster e metadata vêm do TMDB no servidor. `metadata`: `year`, `overview`, `genres`, `genre_ids`, `tmdb_rating` (0–10), `runtime`, `original_title`.
+- Listas: Quero assistir (`status = want`), Assistidos (`done`), Rever (`rewatch`), Favoritos (`favorite`). Assistir = `entries`; nota = `ratings` com `{nota}` 1–5, às cegas. `ratings_validate` valida por `kind` (restaurante: critérios; filme: só `nota`).
+- A nota de vocês no card só aparece quando todos que avaliaram estão visíveis (`blindMovieScore` + `rating_authors`).
+- Recomendação na home ("Filme para hoje"): gêneros dos favoritos do espaço → `/discover/movie`, senão `/trending/movie/week`; exclui filmes do TMDB já no espaço e sem pôster; escolha estável por `space_id + dia` (a mesma para os dois). Sem sugestão, o card não aparece.
+- Ações compartilhadas (`items`, `entries`, `ratings`, `tags`) revalidam a frente pelo `kind` (`src/lib/revalidate.ts`).
+
 ### Busca de lugares por provedor
 - `src/lib/places/`: `types.ts` (contrato `PlacesProvider` e `PlaceResult`, sem `server-only`, só tipos para o cliente), `geoapify.ts`, `google.ts`, `index.ts` (`getPlacesProvider()`, `searchPlaces()`, `placesAttribution()`).
 - `PLACES_PROVIDER` escolhe o provedor: `geoapify` (padrão) ou `google`. Valor inválido ou chave ausente → `/api/places/search` responde 503 e a UI oferece o cadastro manual.

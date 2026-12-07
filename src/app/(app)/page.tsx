@@ -8,6 +8,7 @@ import { authorColor } from "@/lib/theme";
 import { toShape } from "@/lib/avatar-shapes";
 import { Button } from "@/components/ui/button";
 import { guard } from "@/lib/redirect-if-needed";
+import { MovieRecommendation } from "@/components/movies/movie-recommendation";
 
 async function Home() {
   const { profile, members, userId, space } = await guard("/");
@@ -28,6 +29,9 @@ async function Home() {
       {space && !partner && (
         <InviteCard url={`${origin}/convite/${space.invite_code}`} code={space.invite_code} />
       )}
+      <Suspense fallback={null}>
+        <MovieRecommendation />
+      </Suspense>
       <form action={signOut}>
         <Button type="submit" variant="outline">
           Sair

@@ -152,7 +152,7 @@ Layout do pódio: três colunas, na ordem visual **2º · 1º · 3º**. O 1º fi
   
   Tirar um screenshot de cada tela.
 - [ ] **Step 2:** registrar no `decisions.md` a entrada "05-experiencia-restaurantes", com a revelação derivada por item, o ranking só com o que eu avaliei e o pódio 2-1-3.
-- [ ] **Step 3:** commit `docs: decisões da 05-experiencia-restaurantes`, merge da branch na `main` e voltar ao 00-princípios.
+- [ ] **Step 3:** commit `docs: decisões da 05-experiencia-restaurantes`, push da branch (o merge é feito pelo usuário no GitHub) e voltar ao 00-princípios.
 
 ---
 

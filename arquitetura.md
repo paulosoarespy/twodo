@@ -211,3 +211,9 @@ Textos que mudam entre restaurante, filme e experiência (botão de registrar, a
 
 ## Registro automático ao marcar como feito
 O trigger `items_done_entry` cria um registro de hoje (São Paulo) quando um item fica `done` sem nenhum registro, para qualquer ação que crie ou mova item. `rating_authors_many(ids)` traz quem avaliou vários itens numa chamada (listas de filmes e experiências).
+
+## Funções transversais (09)
+- **Linha do tempo** (`/linha-do-tempo`, card na home): `getTimeline(cursor, limit)` em `src/lib/timeline.ts` junta `entries` (com o item) e `trips` com ida até hoje numa rodada; ordem `date`, `created_at`, `id` decrescente; paginação por cursor base64url (`?antes=`), regras puras em `timeline-rules.ts`.
+- **Decide por nós**: `DecideButton` nas listas "quero"; sorteio só no cliente (`pickRandom` em `src/lib/decide.ts`), sem consulta nem histórico.
+- **Match** (`/match?tipo=`): tabela `swipes` (`item_id`, `author_id`, `choice` like/pass), RLS só para o próprio autor; RPCs `swipe` (grava e diz se deu match), `swipe_queue` (itens "quero" sem minha escolha) e `space_matches` (curtidos pelos dois). A escolha do outro nunca sai do banco.
+- `kindPath`/`ItemKind` ficam em `src/lib/kind-path.ts` (sem dependência de servidor) para uso em componentes de cliente; `revalidate.ts` reexporta.

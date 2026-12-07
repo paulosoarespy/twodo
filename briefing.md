@@ -64,7 +64,7 @@ Qualquer pessoa pode usar: entra com Google, cria um **espaço** e convida a out
 6. Filmes
 7. Performance
 8. Experiências e viagens: 08a experiências avulsas e 08b viagens (feitas)
-9. Linha do tempo, decide por nós, match
+9. Linha do tempo, decide por nós, match (feita)
 
 ## Identidade visual
 - Nome: **TwoDo**.

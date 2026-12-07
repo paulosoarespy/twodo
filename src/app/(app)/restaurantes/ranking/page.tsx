@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { RankingPodium } from "@/components/restaurants/ranking-podium";
 import { RankingList } from "@/components/restaurants/ranking-list";
 import { listRanked, spaceTags } from "@/lib/items";
 import { TagFilter } from "@/components/restaurants/tag-filter";
@@ -17,7 +18,8 @@ async function Ranking({ searchParams }: PageProps<"/restaurantes/ranking">) {
       </Link>
       <h1 className="text-2xl font-semibold tracking-tight">Ranking</h1>
       <TagFilter tags={tags} active={active} basePath="/restaurantes/ranking" />
-      <RankingList items={items} />
+      <RankingPodium items={items.slice(0, 3)} />
+      <RankingList items={items.slice(3)} start={items.length > 0 ? 3 : 0} />
     </main>
   );
 }

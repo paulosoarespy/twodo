@@ -13,6 +13,14 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-07 — 08b-viagens implementada
+**Etapa:** 08b-viagens
+**Decisão:**
+- **Correção da 08a:** item criado ou movido para feito sem registro ganha um registro de hoje (trigger `items_done_entry`, migration `20261207200000_done_entry.sql`, aplicada). O backfill usou a data de criação do item como aproximação. As listas usam `rating_authors_many` (sem N+1). `RatingForm`, `RateButton` e `DeleteEntryButton` passam a exigir `kind`.
+- **Viagens** em tabelas próprias `trips` / `trip_items` (migration `20261207210000_trips.sql`, aplicada), fora de `items`. Vínculo só com restaurante e experiência do mesmo espaço, checado no banco. Fase calculada pelas datas no fuso de São Paulo. Custo de hospedagem em centavos BRL, aceitando "1.234,56", "1234,5", "1234" e "R$ 80". Rotas `/viagens`, `/viagens/nova`, `/viagens/[id]`, `/viagens/[id]/editar`. "Na viagem" nas páginas de restaurante e experiência. Navegação com 5 itens (texto 11 px). Componente `dialog` do shadcn adicionado.
+**Por quê:** plano 08b; viagem não tem registro nem nota, o estado vem das datas.
+**Pendências (revisão final, menores):** o trigger de vínculo devolve erros diferentes que deixam alguém de fora, com os dois ids, saber se a viagem existe; `deleteTrip`/`unlinkItem` não avisam quando o RLS filtra a linha; apagar um item não revalida `/viagens`; o diálogo de adicionar não tem descrição para leitor de tela; listas dependem só do RLS (igual às outras frentes).
+
 ## 2026-12-07 — 08a validada; correções entram na 08b
 **Etapa:** 00-princípios
 **Decisão:** 08a (PR #6) testada em produção: criar, marcar como feito, nota, favorito, lista "Feito" e rótulos ok. Achado: criar já como feito grava `done` sem registro. Correção vai como Task 0 da 08b, no banco: trigger `items_done_entry` cria um registro de hoje (São Paulo) quando o item vira `done` sem nenhum registro, com backfill dos itens atuais; vale para todas as ações de criar e para `setStatus`. Junto: `rating_authors_many` para tirar o N+1 das listas de filmes e experiências, e `kind` obrigatório em `RatingForm`, `RateButton` e `DeleteEntryButton`. Pendente: teste manual da nota às cegas com a segunda conta e da foto no registro (item "Teste experiência" no espaço).

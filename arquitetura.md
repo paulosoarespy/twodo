@@ -171,7 +171,7 @@ twodo/
     │   │   ├── restaurantes/
     │   │   ├── filmes/
     │   │   ├── experiencias/   # lista, nova, [id] (08a)
-    │   │   ├── viagens/
+    │   │   ├── viagens/        # lista, nova, [id], [id]/editar (08b)
     │   │   └── linha-do-tempo/
     │   └── api/
     │       ├── movies/
@@ -202,3 +202,12 @@ twodo/
 
 ## Rótulos por tipo de item
 Textos que mudam entre restaurante, filme e experiência (botão de registrar, apagar, estado vazio, data, alt da foto, duplicado) vêm de `kindLabels(kind)` em `src/lib/kind-labels.ts`. Componentes de `entries` recebem `kind`. Experiência usa a mesma nota única `{nota}` 1–5 do filme (`ratings_validate`, ramo `movie`/`experience`).
+
+## Viagens (08b)
+- `trips` (destino, ida, volta, `lodging_cost_cents`, notas) e `trip_items` (viagem ↔ item), ambas com RLS por `space_id`. Viagem não é `item`: não tem registro, nota nem quero/feito.
+- O trigger `trip_items_validate` copia o `space_id` da viagem e recusa item de outro espaço (`item_not_in_space`) ou que não seja restaurante/experiência (`invalid_trip_item`). Apagar viagem mantém os itens; apagar item some com o vínculo.
+- Fase pelas datas no fuso de São Paulo (`tripPhase` em `src/lib/trip-rules.ts`): Sem data, Planejada, Acontecendo, Já fomos. Só a ida = viagem de um dia.
+- Restaurante e experiência mostram "Na viagem: <destino>" (`tripsForItem`).
+
+## Registro automático ao marcar como feito
+O trigger `items_done_entry` cria um registro de hoje (São Paulo) quando um item fica `done` sem nenhum registro, para qualquer ação que crie ou mova item. `rating_authors_many(ids)` traz quem avaliou vários itens numa chamada (listas de filmes e experiências).

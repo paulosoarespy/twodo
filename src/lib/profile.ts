@@ -41,7 +41,9 @@ export const getSessionState = cache(async (): Promise<SessionState> => {
   }
 
   // Perfil, espaço e membros numa consulta só (função session_state, RLS continua valendo).
-  const { data } = await timed("session state", async () => supabase.rpc("session_state"));
+  const { data, error } = await timed("session state", async () => supabase.rpc("session_state"));
+  // Falha de rede não pode parecer "sem perfil" (mandaria para o onboarding): vira erro da página.
+  if (error) throw new Error(`session_state: ${error.message}`);
   const state = (data ?? {}) as { profile?: Profile | null; space?: Space | null; members?: Member[] };
   const profile = state.profile ?? null;
   const space = state.space ?? null;

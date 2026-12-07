@@ -38,3 +38,8 @@ export function ratingErrorMessage(err: { message: string }): string {
   if (err.message.includes("consistency_locked")) return "Consistência libera depois de 3 visitas";
   return "Algo deu errado. Tente de novo.";
 }
+
+/** A avaliação que estou salvando destrava a do outro? (nota às cegas) */
+export function wasRevealed(before: { mine: boolean; others: number }): boolean {
+  return !before.mine && before.others > 0;
+}

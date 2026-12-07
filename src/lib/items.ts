@@ -74,6 +74,8 @@ export type RestaurantDetail = Item & {
   visit_count: number;
   entries: EntryView[];
   ratings: RatingView[];
+  /** Avaliaram, mas a nota está escondida para mim (nota às cegas). */
+  pendingAuthors: Member[];
 };
 
 /** Restaurante do espaço com visitas (autor + foto assinada). `null` se não existe ou é de outro espaço. */
@@ -88,7 +90,7 @@ export async function getRestaurant(id: string): Promise<RestaurantDetail | null
     .maybeSingle();
   if (!item) return null;
 
-  const [{ data: entries }, members, { data: ratingRows }] = await Promise.all([
+  const [{ data: entries }, members, { data: ratingRows }, { data: authorIds }] = await Promise.all([
     supabase
       .from("entries")
       .select("*")
@@ -97,6 +99,7 @@ export async function getRestaurant(id: string): Promise<RestaurantDetail | null
       .order("created_at", { ascending: false }),
     fetchMembers(supabase, item.space_id),
     supabase.from("ratings").select("author_id, criteria, updated_at").eq("item_id", id),
+    supabase.rpc("rating_authors", { p_item_id: id }),
   ]);
   const rows = entries ?? [];
 
@@ -118,6 +121,9 @@ export async function getRestaurant(id: string): Promise<RestaurantDetail | null
       criteria: r.criteria as Criteria,
       updated_at: r.updated_at,
     })),
+    pendingAuthors: (authorIds ?? [])
+      .filter((a) => !(ratingRows ?? []).some((r) => r.author_id === a))
+      .map(authorOf),
     entries: rows.map((e) => ({
       id: e.id,
       date: e.date,
@@ -141,6 +147,7 @@ export async function listRanked(tag?: string): Promise<RankedItem[]> {
   if (!items?.length) return [];
   const ids = items.map((i) => i.id);
 
+  // Nota às cegas: o RLS só devolve a avaliação do outro se eu também avaliei.
   const [{ data: ratings }, { data: stats }] = await Promise.all([
     supabase.from("ratings").select("item_id, criteria").in("item_id", ids),
     supabase.from("item_stats").select("item_id, visit_count").in("item_id", ids),

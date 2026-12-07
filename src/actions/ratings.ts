@@ -3,9 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { CONSISTENCY_MIN_VISITS, ratingErrorMessage } from "@/lib/ratings";
+import { CONSISTENCY_MIN_VISITS, ratingErrorMessage, wasRevealed } from "@/lib/ratings";
 
-export type RatingFormState = { error?: string; ok?: boolean };
+export type RatingFormState = { error?: string; ok?: boolean; revealed?: boolean };
 
 const score = z.coerce.number().int().min(1).max(5);
 const schema = z.object({
@@ -39,6 +39,17 @@ export async function saveRating(
     return { error: ratingErrorMessage({ message: "consistency_locked" }) };
   }
 
+  const [{ data: authors }, { data: auth }] = await Promise.all([
+    supabase.rpc("rating_authors", { p_item_id: item.id }),
+    supabase.auth.getUser(),
+  ]);
+  const me = auth.user?.id;
+  const ids = authors ?? [];
+  const revealed = wasRevealed({
+    mine: ids.includes(me ?? ""),
+    others: ids.filter((id) => id !== me).length,
+  });
+
   const { error } = await supabase
     .from("ratings")
     .upsert(
@@ -47,5 +58,5 @@ export async function saveRating(
     );
   if (error) return { error: ratingErrorMessage(error) };
   revalidatePath("/restaurantes", "layout");
-  return { ok: true };
+  return { ok: true, revealed };
 }

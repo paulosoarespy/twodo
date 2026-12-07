@@ -441,6 +441,8 @@ export type Database = {
           end_date: string | null
           id: string
           lodging_cost_cents: number | null
+          lodging_name: string | null
+          lodging_url: string | null
           notes: string | null
           space_id: string
           start_date: string | null
@@ -454,6 +456,8 @@ export type Database = {
           end_date?: string | null
           id?: string
           lodging_cost_cents?: number | null
+          lodging_name?: string | null
+          lodging_url?: string | null
           notes?: string | null
           space_id: string
           start_date?: string | null
@@ -466,6 +470,8 @@ export type Database = {
           end_date?: string | null
           id?: string
           lodging_cost_cents?: number | null
+          lodging_name?: string | null
+          lodging_url?: string | null
           notes?: string | null
           space_id?: string
           start_date?: string | null

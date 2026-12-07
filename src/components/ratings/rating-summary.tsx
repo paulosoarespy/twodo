@@ -15,7 +15,7 @@ type Props = {
   externalRating: number | null | undefined;
   externalLabel?: string;
   memberCount: number;
-  kind?: "restaurant" | "movie";
+  kind?: "restaurant" | "movie" | "experience";
 };
 
 const colorOf = (m: Member) => authorColor(m.color);

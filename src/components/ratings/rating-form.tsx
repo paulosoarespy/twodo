@@ -16,7 +16,7 @@ type Props = {
   visitCount: number;
   initial?: Partial<Criteria> | Partial<MovieCriteria>;
   onDone?: (state: { revealed: boolean }) => void;
-  kind?: "restaurant" | "movie";
+  kind?: "restaurant" | "movie" | "experience";
 };
 
 function ScoreRow({
@@ -64,7 +64,8 @@ function ScoreRow({
 }
 
 export function RatingForm({ itemId, visitCount, initial, onDone, kind = "restaurant" }: Props) {
-  const movie = kind === "movie";
+  // Filme e experiência usam a nota única {nota}.
+  const movie = kind !== "restaurant";
   const [state, action, pending] = useActionState<RatingFormState, FormData>(
     saveRating.bind(null, itemId),
     {},

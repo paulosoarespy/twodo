@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ICONS, onboardingSchema } from "./validation";
 
-const valid = { display_name: "user_a", icon: "🦊", color: "#2563EC" };
+const valid = { display_name: "user_a", icon: "🦊", color: "#2563EB" };
 
 describe("onboardingSchema", () => {
   it("aceita um perfil válido e tira os espaços do nome", () => {
@@ -22,8 +22,10 @@ describe("onboardingSchema", () => {
     expect(onboardingSchema.safeParse({ ...valid, icon: "💀" }).success).toBe(false);
   });
 
-  it("rejeita cor fora da paleta", () => {
+  it("rejeita cor fora da paleta, inclusive as cores antigas", () => {
     expect(onboardingSchema.safeParse({ ...valid, color: "#123456" }).success).toBe(false);
+    expect(onboardingSchema.safeParse({ ...valid, color: "#2563EC" }).success).toBe(false);
+    expect(onboardingSchema.safeParse({ ...valid, color: "#F5B400" }).success).toBe(true);
   });
 
   it("tem os 12 ícones definidos", () => {

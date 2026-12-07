@@ -8,13 +8,15 @@ it("mostra nome, 12 ícones e 8 cores", () => {
   render(<OnboardingForm next="/" />);
   expect(screen.getByLabelText("Nome")).toBeInTheDocument();
   expect(screen.getAllByRole("radio", { name: /^Ícone / })).toHaveLength(12);
-  expect(screen.getAllByRole("radio", { name: /^Cor / })).toHaveLength(8);
+  for (const name of ["Azul", "Rosa", "Verde", "Laranja", "Roxo", "Amarelo", "Ciano", "Vermelho"]) {
+    expect(screen.getByRole("radio", { name })).toBeInTheDocument();
+  }
 });
 
 it("a prévia muda para a cor escolhida", () => {
   render(<OnboardingForm next="/" />);
-  fireEvent.click(screen.getByRole("radio", { name: "Cor #FF97D2" }));
+  fireEvent.click(screen.getByRole("radio", { name: "Rosa" }));
   const preview = screen.getByTestId("preview");
-  expect(preview.style.getPropertyValue("--primary")).toMatch(/^oklch\(/);
-  expect(preview.style.getPropertyValue("--primary-foreground")).toBe("oklch(0.205 0 0)");
+  expect(preview.style.getPropertyValue("--user-500")).toBe("#FF2FD0");
+  expect(preview.style.getPropertyValue("--primary")).toBe("#FF2FD0");
 });

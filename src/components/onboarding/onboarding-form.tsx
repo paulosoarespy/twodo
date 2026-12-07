@@ -5,7 +5,7 @@ import { saveProfile, type FormState } from "@/actions/profile";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { DEFAULT_COLOR, PALETTE, themeVars } from "@/lib/theme";
+import { DEFAULT_COLOR, PROFILE_COLORS, userThemeStyle } from "@/lib/theme";
 import { ICONS } from "@/lib/validation";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +22,7 @@ export function OnboardingForm({ next }: { next: string }) {
     <form
       action={action}
       data-testid="preview"
-      style={themeVars(color) as CSSProperties}
+      style={userThemeStyle(color) as CSSProperties}
       className="flex w-full max-w-sm flex-col gap-6"
     >
       <input type="hidden" name="next" value={next} />
@@ -70,13 +70,13 @@ export function OnboardingForm({ next }: { next: string }) {
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-medium">Cor</legend>
         <div className="grid grid-cols-8 gap-2">
-          {PALETTE.map((value) => (
+          {PROFILE_COLORS.map(({ name, hex: value }) => (
             <label key={value} className={cn(option, "size-8")} style={{ backgroundColor: value }}>
               <input
                 type="radio"
                 name="color"
                 value={value}
-                aria-label={`Cor ${value}`}
+                aria-label={name}
                 checked={color === value}
                 onChange={() => setColor(value)}
                 className="sr-only"

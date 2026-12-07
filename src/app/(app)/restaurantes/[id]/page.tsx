@@ -48,6 +48,7 @@ async function Restaurant({ params }: PageProps<"/restaurantes/[id]">) {
               memberCount={members.length}
             />
             <RateButton
+              kind="restaurant"
               itemId={item.id}
               visitCount={item.visit_count}
               mine={item.ratings.find((r) => r.author.id === userId)?.criteria}
@@ -68,7 +69,7 @@ async function Restaurant({ params }: PageProps<"/restaurantes/[id]">) {
         <AddEntry itemId={item.id} today={todayISO()} />
         <EntryList
           entries={item.entries}
-          action={(e) => (e.author.id === userId ? <DeleteEntryButton entryId={e.id} /> : null)}
+          action={(e) => (e.author.id === userId ? <DeleteEntryButton entryId={e.id} kind="restaurant" /> : null)}
         />
       </section>
     </main>

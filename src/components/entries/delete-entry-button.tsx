@@ -6,7 +6,7 @@ import { deleteEntry } from "@/actions/entries";
 import { kindLabels } from "@/lib/kind-labels";
 import type { ItemKind } from "@/lib/revalidate";
 
-export function DeleteEntryButton({ entryId, kind = "restaurant" }: { entryId: string; kind?: ItemKind }) {
+export function DeleteEntryButton({ entryId, kind }: { entryId: string; kind: ItemKind }) {
   const labels = kindLabels(kind);
   const [pending, start] = useTransition();
   return (

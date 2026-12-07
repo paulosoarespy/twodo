@@ -44,16 +44,16 @@ async function listMoviesImpl(list: MovieList): Promise<MovieListItem[]> {
     supabase.from("ratings").select("item_id, author_id, criteria").in("item_id", ids),
     supabase.from("item_stats").select("item_id, visit_count, last_visit").in("item_id", ids),
     // Quem avaliou cada filme (sem a nota), para não mostrar média parcial.
-    Promise.all(ids.map(async (id) => (await supabase.rpc("rating_authors", { p_item_id: id })).data ?? [])),
+    supabase.rpc("rating_authors_many", { p_item_ids: ids }).then(({ data }) => data ?? []),
   ]);
   const byId = new Map((stats ?? []).map((s) => [s.item_id, s]));
-  const rows = items.map((i, idx) => ({
+  const rows = items.map((i) => ({
     ...i,
     score: blindMovieScore(
       (ratings ?? [])
         .filter((r) => r.item_id === i.id)
         .map((r) => ({ author_id: r.author_id, criteria: r.criteria as MovieCriteria })),
-      authors[idx],
+      authors.filter((a) => a.item_id === i.id).map((a) => a.author_id),
     ),
     watch_count: byId.get(i.id)?.visit_count ?? 0,
     last_watch: byId.get(i.id)?.last_visit ?? null,

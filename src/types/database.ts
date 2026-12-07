@@ -377,6 +377,13 @@ export type Database = {
       }
       photo_space_id: { Args: { p_name: string }; Returns: string }
       rating_authors: { Args: { p_item_id: string }; Returns: string[] }
+      rating_authors_many: {
+        Args: { p_item_ids: string[] }
+        Returns: {
+          author_id: string
+          item_id: string
+        }[]
+      }
       session_state: { Args: Record<PropertyKey, never>; Returns: Json }
       shares_space_with: { Args: { p_user_id: string }; Returns: boolean }
     }

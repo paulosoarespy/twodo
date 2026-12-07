@@ -93,7 +93,7 @@ describe("RatingSummary", () => {
 
 describe("RateButton", () => {
   it("mostra Notas reveladas! quando revela", () => {
-    render(<RateButton itemId="i" visitCount={1} />);
+    render(<RateButton itemId="i" visitCount={1} kind="restaurant" />);
     fireEvent.click(screen.getByText("Avaliar"));
     fireEvent.click(screen.getByText("salvar"));
     expect(screen.getByRole("status").textContent).toContain("Notas reveladas!");

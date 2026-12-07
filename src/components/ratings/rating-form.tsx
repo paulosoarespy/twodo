@@ -1,5 +1,6 @@
 "use client";
 
+import type { ItemKind } from "@/lib/revalidate";
 import { useActionState, useEffect, useState } from "react";
 import { saveRating, type RatingFormState } from "@/actions/ratings";
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,7 @@ type Props = {
   visitCount: number;
   initial?: Partial<Criteria> | Partial<MovieCriteria>;
   onDone?: (state: { revealed: boolean }) => void;
-  kind?: "restaurant" | "movie" | "experience";
+  kind: ItemKind;
 };
 
 function ScoreRow({
@@ -63,9 +64,9 @@ function ScoreRow({
   );
 }
 
-export function RatingForm({ itemId, visitCount, initial, onDone, kind = "restaurant" }: Props) {
+export function RatingForm({ itemId, visitCount, initial, onDone, kind }: Props) {
   // Filme e experiência usam a nota única {nota}.
-  const movie = kind !== "restaurant";
+  const movie = kind === "movie" || kind === "experience";
   const [state, action, pending] = useActionState<RatingFormState, FormData>(
     saveRating.bind(null, itemId),
     {},

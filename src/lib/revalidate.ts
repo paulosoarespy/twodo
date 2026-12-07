@@ -1,13 +1,8 @@
 import { revalidatePath } from "next/cache";
 
-export type ItemKind = "restaurant" | "movie" | "experience";
+import { kindPath } from "./kind-path";
 
-/** Rota da frente de um item. */
-export function kindPath(kind: string | null | undefined): "/filmes" | "/restaurantes" | "/experiencias" {
-  if (kind === "movie") return "/filmes";
-  if (kind === "experience") return "/experiencias";
-  return "/restaurantes";
-}
+export { kindPath, type ItemKind } from "./kind-path";
 
 /** Revalida a frente do item e a home (recomendação, contagens). */
 export function revalidateKind(kind: string | null | undefined): void {

@@ -4,7 +4,7 @@ import { Avatar } from "@/components/brand/avatar";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/format";
 import { kindLabels } from "@/lib/kind-labels";
-import { kindPath, type ItemKind } from "@/lib/revalidate";
+import { kindPath, type ItemKind } from "@/lib/kind-path";
 import { authorColor } from "@/lib/theme";
 import type { TimelineEvent } from "@/lib/timeline-rules";
 

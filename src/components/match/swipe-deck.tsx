@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { Heart, X } from "lucide-react";
@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState, useTransition } from "react";
 import { swipeItem } from "@/actions/match";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { kindPath, type ItemKind } from "@/lib/revalidate";
+import { kindPath, type ItemKind } from "@/lib/kind-path";
 
 export type DeckItem = { id: string; title: string; image_url: string | null; subtitle: string | null };
 

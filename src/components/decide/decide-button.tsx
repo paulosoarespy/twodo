@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { Dices } from "lucide-react";
@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { pickRandom } from "@/lib/decide";
-import { kindPath, type ItemKind } from "@/lib/revalidate";
+import { kindPath, type ItemKind } from "@/lib/kind-path";
 
 type DecideItem = { id: string; title: string; image_url: string | null; subtitle?: string | null };
 

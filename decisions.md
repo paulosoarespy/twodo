@@ -13,6 +13,11 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-06 — 05-experiencia-restaurantes implementada
+**Etapa:** 05-experiencia-restaurantes
+**Decisão:** nota às cegas pela policy de select de `ratings` (`has_rated`) mais `rating_authors(item_id)`, que diz quem avaliou sem mostrar a nota. A tela mostra "<nome> já avaliou · avalie para ver a nota", e a nota de vocês fica "–" enquanto houver nota escondida. `saveRating` devolve `revealed` e a tela mostra "Notas reveladas!" por 4 s. Cada nota aparece na cor do autor (fallback `--primary`), com barra. Pódio 2-1-3 no ranking, e a lista segue a partir do 4º. A migration `20261207021121_ratings_blind.sql` foi aplicada vazia por engano e ficou no histórico; o conteúdo está em `20261207021500_ratings_blind_rls.sql`.
+**Por quê:** plano 05 (prioridade Alta da ideia de experiência).
+
 ## 2026-12-06 — Plano da 05-experiencia-restaurantes
 **Etapa:** 00-princípios
 **Decisão:** plano em `docs/superpowers/plans/2026-12-06-05-experiencia-restaurantes.md`, cobrindo só a prioridade Alta da ideia (`docs/ideias/2026-12-06-experiencia-restaurantes.md`): nota às cegas, notas na cor de cada pessoa e pódio. A nota às cegas fica no RLS de `ratings`: vejo a do outro só se avaliei o mesmo item (revelação derivada, por item, sem estado gravado). Quem não avaliou não vê a nota do outro nem no ranking. Pódio na ordem 2-1-3, e a lista continua a partir do 4º.

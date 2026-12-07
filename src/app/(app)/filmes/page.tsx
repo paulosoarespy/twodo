@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { ListSkeleton } from "@/components/page-skeletons";
 import { buttonVariants } from "@/components/ui/button";
 import { MovieCard } from "@/components/movies/movie-card";
 import { guard } from "@/lib/redirect-if-needed";
@@ -63,7 +64,7 @@ async function Movies({ searchParams }: PageProps<"/filmes">) {
 
 export default function MoviesPage(props: PageProps<"/filmes">) {
   return (
-    <Suspense>
+    <Suspense fallback={<ListSkeleton />}>
       <Movies {...props} />
     </Suspense>
   );

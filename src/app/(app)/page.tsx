@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
+import { HomeSkeleton } from "@/components/page-skeletons";
 import { InviteCard } from "@/components/space/invite-card";
 import { signOut } from "@/actions/auth";
 import { PairMark } from "@/components/brand/pair-mark";
@@ -43,7 +44,7 @@ async function Home() {
 
 export default function HomePage() {
   return (
-    <Suspense>
+    <Suspense fallback={<HomeSkeleton />}>
       <Home />
     </Suspense>
   );

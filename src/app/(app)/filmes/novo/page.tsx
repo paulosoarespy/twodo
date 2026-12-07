@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { HomeSkeleton } from "@/components/page-skeletons";
 import { MovieSearch } from "@/components/movies/movie-search";
 import { guard } from "@/lib/redirect-if-needed";
 
@@ -18,7 +19,7 @@ async function NewMovie() {
 
 export default function NewMoviePage() {
   return (
-    <Suspense>
+    <Suspense fallback={<HomeSkeleton />}>
       <NewMovie />
     </Suspense>
   );

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { ListSkeleton } from "@/components/page-skeletons";
 import { buttonVariants } from "@/components/ui/button";
 import { RestaurantCard } from "@/components/restaurants/restaurant-card";
 import { guard } from "@/lib/redirect-if-needed";
@@ -75,7 +76,7 @@ async function Restaurants({ searchParams }: PageProps<"/restaurantes">) {
 
 export default function RestaurantsPage(props: PageProps<"/restaurantes">) {
   return (
-    <Suspense>
+    <Suspense fallback={<ListSkeleton />}>
       <Restaurants {...props} />
     </Suspense>
   );

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { DetailSkeleton } from "@/components/page-skeletons";
 import { AddEntry } from "@/components/entries/add-entry";
 import { DeleteEntryButton } from "@/components/entries/delete-entry-button";
 import { EntryList } from "@/components/entries/entry-list";
@@ -73,7 +74,7 @@ async function Restaurant({ params }: PageProps<"/restaurantes/[id]">) {
 
 export default function RestaurantPage(props: PageProps<"/restaurantes/[id]">) {
   return (
-    <Suspense>
+    <Suspense fallback={<DetailSkeleton />}>
       <Restaurant {...props} />
     </Suspense>
   );

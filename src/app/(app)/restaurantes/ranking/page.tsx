@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { ListSkeleton } from "@/components/page-skeletons";
 import { RankingPodium } from "@/components/restaurants/ranking-podium";
 import { RankingList } from "@/components/restaurants/ranking-list";
 import { listRanked, spaceTags } from "@/lib/items";
@@ -26,7 +27,7 @@ async function Ranking({ searchParams }: PageProps<"/restaurantes/ranking">) {
 
 export default function RankingPage(props: PageProps<"/restaurantes/ranking">) {
   return (
-    <Suspense>
+    <Suspense fallback={<ListSkeleton />}>
       <Ranking {...props} />
     </Suspense>
   );

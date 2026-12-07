@@ -315,6 +315,122 @@ export type Database = {
         }
         Relationships: []
       }
+      trip_items: {
+        Row: {
+          added_by: string
+          created_at: string
+          item_id: string
+          space_id: string
+          trip_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_by?: string
+          created_at?: string
+          item_id: string
+          space_id: string
+          trip_id: string
+        }
+        Update: {
+          added_by?: string
+          created_at?: string
+          item_id?: string
+          space_id?: string
+          trip_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_items_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_items_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "item_stats"
+            referencedColumns: ["item_id"]
+          },
+          {
+            foreignKeyName: "trip_items_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_items_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_items_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trips: {
+        Row: {
+          created_at: string
+          created_by: string
+          destination: string
+          end_date: string | null
+          id: string
+          lodging_cost_cents: number | null
+          notes: string | null
+          space_id: string
+          start_date: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          destination: string
+          end_date?: string | null
+          id?: string
+          lodging_cost_cents?: number | null
+          notes?: string | null
+          space_id: string
+          start_date?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          destination?: string
+          end_date?: string | null
+          id?: string
+          lodging_cost_cents?: number | null
+          notes?: string | null
+          space_id?: string
+          start_date?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trips_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trips_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       item_stats: {

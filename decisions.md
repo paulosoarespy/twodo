@@ -13,10 +13,10 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
-## 2026-12-06 — Merge pelo GitHub
+## 2026-12-06 — PR no nome do usuário, merge pelo usuário
 **Etapa:** 05-experiencia-restaurantes
-**Decisão:** toda alteração vai para o GitHub na branch da etapa (push). O usuário abre o pull request e faz o merge na `main`. O Claude não faz merge local na `main`.
-**Por quê:** pedido do usuário; ele revisa e mescla pelo GitHub, inclusive fora do computador.
+**Decisão:** toda alteração vai para o GitHub na branch da etapa. O Claude abre o PR com `gh pr create` (GitHub CLI instalado e logado na conta do usuário), e o usuário revisa e faz o merge na `main`. O Claude nunca faz merge. Commits e PRs ficam no nome do usuário: sem `Co-Authored-By: Claude` e sem "Generated with Claude Code".
+**Por quê:** o usuário revisa e mescla pelo GitHub, inclusive fora do computador, e o histórico do repositório público fica no nome dele.
 
 ## 2026-12-06 — 05-experiencia-restaurantes implementada
 **Etapa:** 05-experiencia-restaurantes

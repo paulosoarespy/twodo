@@ -19,8 +19,14 @@ export const metadata: Metadata = {
   icons: { apple: "/apple-touch-icon.png" },
 };
 
+// Mobile nativo: tela inteira sob o notch, teclado encolhe o layout, barra de status na cor do fundo.
+// Nunca user-scalable=no nem maximum-scale=1 (campos com 16 px evitam o zoom).
 export const viewport: Viewport = {
-  themeColor: "#111114",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+  themeColor: "#F7F5F2", // --bg-page; o app não tem tema escuro
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

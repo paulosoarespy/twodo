@@ -10,6 +10,7 @@ import { kindPath, type ItemKind } from "@/lib/kind-path";
 
 export type DeckItem = { id: string; title: string; image_url: string | null; subtitle: string | null };
 
+// Sem gesto de arrastar hoje (só botões); o gesto chega na 12c com `touch-action: pan-y`.
 export function SwipeDeck({ items, kind }: { items: DeckItem[]; kind: ItemKind }) {
   const [index, setIndex] = useState(0);
   const [error, setError] = useState<string | null>(null);

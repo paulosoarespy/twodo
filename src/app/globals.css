@@ -131,5 +131,17 @@
   html {
     @apply font-sans;
     font-optical-sizing: auto;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
+  }
+  button, a, [role="button"], label, summary {
+    touch-action: manipulation;
+  }
+  /* Só controles; texto de conteúdo continua selecionável. */
+  button, [role="button"], [role="tab"], nav a {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
 }

@@ -39,7 +39,7 @@ export function AddToTrip({
               {restaurant ? "Nenhum restaurante livre na lista." : "Nenhuma experiência livre na lista."}
             </p>
           ) : (
-            <ul className="flex max-h-72 flex-col gap-1 overflow-y-auto">
+            <ul className="flex max-h-72 flex-col gap-1 overflow-y-auto overscroll-contain">
               {options.map((o) => (
                 <li key={o.id}>
                   <button

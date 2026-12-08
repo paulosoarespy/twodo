@@ -245,3 +245,23 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 **Etapa:** 00-princípios
 **Decisão:** TMDB para filmes, Google Places para restaurantes e hotéis, sempre via proxy no servidor. Cadastro manual como fallback.
 **Por quê:** evitar cadastro manual e proteger as chaves.
+
+## 2026-12-08 — Telas v2 (12b)
+**Etapa:** 12b-telas-v2
+**Decisão:** Home, listas, detalhes e Viagens passam para o visual v2 com o kit `src/components/kit/`. "Rever" vira a prateleira "Já vimos"; viagem sem foto usa o fundo da categoria; as configurações abrem pela dupla (PairMark) no hero da Home; meta de economia e sugestões continuam na viagem, no visual v2.
+**Por quê:** seguir o Figma sem perder funções que já existiam.
+
+## 2026-12-08 — Ajustes de execução da 12b
+**Etapa:** 12b-telas-v2
+**Decisão:**
+- `MovieRecommendation` continua na Home (está no briefing, falta no Figma).
+- Match vira linha/link visível só quando há par, fora do menu "...".
+- "Perto de vocês" virou "Quero ir": não há dado de localização.
+- "Já fomos e amamos" usa o ranking, porque a lista não traz nota.
+- Sessões e visitas continuam no `EntryList`; "Marcar como visto" fica na seção Sessões.
+- `AddToTrip` é uma folha única, com o que já está na viagem esmaecido; restaurante sai da viagem por um X de vidro no card.
+- `PlaceCard` usa `PairMark` de 36 px (abaixo de 32 aparece um personagem só).
+- `SearchableList` recebe itens já renderizados (servidor não passa função ao cliente).
+- Nova viagem e edição viram `SheetPage` com "fechar" de vidro.
+- Home chama `connection()` antes de ler a data de hoje (o build pré-renderizava `new Date()`).
+**Por quê:** decisões tomadas ao executar o plano, onde o Figma ou o plano não cobriam o caso.

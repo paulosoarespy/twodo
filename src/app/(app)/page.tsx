@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { connection } from "next/server";
 import { Plane } from "lucide-react";
 import { Suspense } from "react";
 import { MovieRecommendation } from "@/components/movies/movie-recommendation";
@@ -45,6 +46,8 @@ const TRIP_FALLBACK = (
 );
 
 async function Home() {
+  // "Hoje" muda a cada dia: a Home é sempre dinâmica.
+  await connection();
   const today = todayISO();
   const [{ profile, members, userId, space }, trips, movieCounts, restaurantCounts, experienceCounts, want, done, { events }] =
     await Promise.all([

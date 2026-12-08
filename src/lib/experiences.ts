@@ -2,7 +2,7 @@ import "server-only";
 import { timed } from "@/lib/timing";
 import { getSessionState } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
-import type { Member } from "@/lib/members";
+import { authorOf as authorOfMember, type Member } from "@/lib/members";
 import { blindMovieScore, type MovieCriteria } from "@/lib/ratings";
 import { PHOTO_BUCKET, type Item, type ItemStatus } from "@/lib/items";
 import type { EntryView } from "@/components/entries/entry-list";
@@ -81,9 +81,7 @@ async function getExperienceDetailImpl(id: string): Promise<ExperienceDetail | n
     const { data } = await supabase.storage.from(PHOTO_BUCKET).createSignedUrls(paths, 3600);
     for (const s of data ?? []) if (s.path && s.signedUrl) signed.set(s.path, s.signedUrl);
   }
-  const byId = new Map(members.map((m) => [m.id, m]));
-  const authorOf = (a: string): Member =>
-    byId.get(a) ?? { id: a, display_name: "Ex-membro", shape: "hexagono", color: null };
+  const authorOf = (id: string | null): Member => authorOfMember(id, members);
 
   return {
     ...item,

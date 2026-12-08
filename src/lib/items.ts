@@ -3,7 +3,7 @@ import { timed } from "@/lib/timing";
 import { kindLabels } from "@/lib/kind-labels";
 import { getSessionState } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
-import type { Member } from "@/lib/members";
+import { authorOf as authorOfMember, type Member } from "@/lib/members";
 import { spaceScore, type Criteria } from "@/lib/ratings";
 import type { EntryView } from "@/components/entries/entry-list";
 import type { Database } from "@/types/database";
@@ -111,9 +111,7 @@ async function getRestaurantImpl(id: string): Promise<RestaurantDetail | null> {
     for (const s of data ?? []) if (s.path && s.signedUrl) signed.set(s.path, s.signedUrl);
   }
 
-  const byId = new Map(members.map((m) => [m.id, m]));
-  const authorOf = (id: string): Member =>
-    byId.get(id) ?? { id, display_name: "Ex-membro", shape: "hexagono", color: null };
+  const authorOf = (id: string | null): Member => authorOfMember(id, members);
   return {
     ...item,
     visit_count: rows.length,

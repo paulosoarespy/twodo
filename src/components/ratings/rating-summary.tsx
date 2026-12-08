@@ -3,7 +3,7 @@ import { formatRating } from "@/lib/format";
 import type { Criteria, MovieCriteria } from "@/lib/ratings";
 import type { Member } from "@/lib/members";
 import { formatScore, scoreOf } from "@/lib/ratings";
-import { authorColor } from "@/lib/theme";
+import { memberColor } from "@/lib/members";
 
 type RatingLike = { author: Member; criteria: Criteria | MovieCriteria; updated_at: string };
 
@@ -18,7 +18,7 @@ type Props = {
   kind?: "restaurant" | "movie" | "experience";
 };
 
-const colorOf = (m: Member) => authorColor(m.color);
+const colorOf = (m: Member) => memberColor(m);
 
 function AuthorAvatar({ member }: { member: Member }) {
   return (

@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/format";
 import type { Member } from "@/lib/members";
 import { Avatar } from "@/components/brand/avatar";
-import { authorColor } from "@/lib/theme";
+import { memberColor } from "@/lib/members";
 import { kindLabels } from "@/lib/kind-labels";
 import type { ItemKind } from "@/lib/revalidate";
 
@@ -39,7 +39,7 @@ export function EntryList({ entries, action, kind = "restaurant" }: Props) {
         <li key={e.id} className="flex flex-col gap-2 rounded-xl bg-card p-4">
           <div className="flex items-center gap-2 text-sm">
             <span data-testid="author-avatar" className="shrink-0">
-              <Avatar shape={e.author.shape} color={authorColor(e.author.color)} />
+              <Avatar shape={e.author.shape} color={memberColor(e.author)} />
             </span>
             <span className="font-medium">{e.author.display_name}</span>
             <span className="text-muted-foreground">

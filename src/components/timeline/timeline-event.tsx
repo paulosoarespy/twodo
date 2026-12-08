@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/format";
 import { kindLabels } from "@/lib/kind-labels";
 import { kindPath, type ItemKind } from "@/lib/kind-path";
-import { authorColor } from "@/lib/theme";
+import { memberColor } from "@/lib/members";
 import type { TimelineEvent } from "@/lib/timeline-rules";
 
 const KIND: Record<ItemKind, { label: string; icon: typeof Film }> = {
@@ -38,7 +38,7 @@ export function TimelineEventCard({ event }: { event: TimelineEvent }) {
         <span className="ml-auto shrink-0 text-muted-foreground">{formatDate(event.date)}</span>
       </div>
       <div className="flex items-center gap-2 text-muted-foreground">
-        <Avatar shape={event.author.shape} color={authorColor(event.author.color)} />
+        <Avatar shape={event.author.shape} color={memberColor(event.author)} />
         <span className="font-medium text-foreground">{event.author.display_name}</span>
         <span>{label}</span>
         {event.negative && (

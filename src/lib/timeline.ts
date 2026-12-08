@@ -4,7 +4,7 @@ import { getSessionState } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 import { todayISO } from "@/lib/format";
 import { PHOTO_BUCKET } from "@/lib/items";
-import type { Member } from "@/lib/members";
+import { authorOf as authorOfMember, type Member } from "@/lib/members";
 import type { ItemKind } from "@/lib/revalidate";
 import { mergeTimeline, type TimelineCursor, type TimelineEvent } from "@/lib/timeline-rules";
 
@@ -47,9 +47,7 @@ async function getTimelineImpl(
   }
   const [{ data: entries }, { data: trips }, { members }] = await Promise.all([entriesQ, tripsQ, getSessionState()]);
 
-  const byId = new Map(members.map((m) => [m.id, m]));
-  const authorOf = (id: string): Member =>
-    byId.get(id) ?? { id, display_name: "Ex-membro", shape: "hexagono", color: null };
+  const authorOf = (id: string | null): Member => authorOfMember(id, members);
 
   const entryEvents: (TimelineEvent & { type: "entry" })[] = (entries ?? []).flatMap((e) => {
     const item = e.item as { id: string; kind: string; title: string; image_url: string | null } | null;

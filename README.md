@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/brand/assets/wordmark.svg" alt="TwoDo" height="64">
+  <img src="docs/brand/assets/simbolo.svg" alt="TwoDo" height="64">
 </p>
 
 <p align="center">

@@ -37,11 +37,17 @@ async function Home() {
       <Suspense fallback={null}>
         <RecentTimeline />
       </Suspense>
-      {partner && (
-        <Link href="/match" className={buttonVariants({ variant: "outline" })}>
-          Modo match
+      <div className="flex gap-2">
+        {/* Provisório: a 12b troca pelos atalhos de frente. */}
+        <Link href="/viagens" className={buttonVariants({ variant: "secondary" })}>
+          Viagens
         </Link>
-      )}
+        {partner && (
+          <Link href="/match" className={buttonVariants({ variant: "outline" })}>
+            Modo match
+          </Link>
+        )}
+      </div>
       <form action={signOut}>
         <Button type="submit" variant="outline">
           Sair

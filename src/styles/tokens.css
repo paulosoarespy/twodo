@@ -26,24 +26,52 @@
   --estado-sucesso: #12B76A; --estado-alerta: #F79009; --estado-erro: #F04438; --estado-info: #2E90FA;
 
   /* Cor do usuário logado (default = azul). theme.ts injeta os valores reais. */
-  --user-50: var(--azul-50);   --user-100: var(--azul-100); --user-500: var(--azul-500);
-  --user-600: var(--azul-600); --user-700: var(--azul-700);
+  --user-50: var(--azul-50);   --user-100: var(--azul-100); --user-200: var(--azul-200);
+  --user-300: var(--azul-300); --user-400: var(--azul-400); --user-500: var(--azul-500);
+  --user-600: var(--azul-600); --user-700: var(--azul-700); --user-800: var(--azul-800);
+  --user-900: var(--azul-900);
+
+  /* v2 · fundos e textos */
+  --bg-page: #F7F5F2;
+  --bg-sunken: #EFECE8;
+  --bg-card: #FFFFFF;
+  --text-primary: #111114;
+  --text-secondary: #6B6B73;
+  --text-on-dark: #FFFFFF;
+  --line: rgb(17 17 20 / 0.08);
+  --action-neutral: #111114;
+  --status-perigo: #D62933;
+
+  /* v2 · vidro (desfoque 20 px, ver @utility glass) */
+  --glass-bg: rgb(255 255 255 / 0.7);
+  --glass-border: rgb(255 255 255 / 0.4);
+  --glass-bg-dark: rgb(0 0 0 / 0.3);
+
+  /* v2 · categorias (acento / suave) */
+  --cat-filmes-acento: #6D28D9;       --cat-filmes-suave: #EDE9FE;
+  --cat-restaurantes-acento: #C2410C; --cat-restaurantes-suave: #FFEDD5;
+  --cat-experiencias-acento: #047857; --cat-experiencias-suave: #D1FAE5;
+  --cat-viagens-acento: #0369A1;      --cat-viagens-suave: #E0F2FE;
+
+  /* v2 · sombras */
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px rgb(0 0 0 / 0.06);
+  --shadow-lifted: 0 2px 4px rgb(0 0 0 / 0.05), 0 16px 40px rgb(0 0 0 / 0.10);
 
   /* Semânticos (nomes do shadcn/ui) */
-  --background: var(--neutro-0);
-  --foreground: var(--neutro-900);
-  --muted: var(--neutro-50);
-  --muted-foreground: var(--neutro-600);
-  --border: var(--neutro-200);
-  --input: var(--neutro-200);
-  --card: var(--neutro-50);
-  --card-foreground: var(--neutro-900);
+  --background: var(--bg-page);
+  --foreground: var(--text-primary);
+  --muted: var(--bg-sunken);
+  --muted-foreground: var(--text-secondary);
+  --border: var(--line);
+  --input: var(--line);
+  --card: var(--bg-card);
+  --card-foreground: var(--text-primary);
   --primary: var(--user-500);
   --primary-foreground: #FFFFFF;
   --primary-soft: var(--user-100);      /* badges, fundos de destaque */
   --primary-strong: var(--user-700);    /* texto/link colorido sobre fundo claro */
   --ring: var(--user-500);
-  --destructive: var(--estado-erro);
+  --destructive: var(--status-perigo);
 
   /* Tipografia */
   --font-serif: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;

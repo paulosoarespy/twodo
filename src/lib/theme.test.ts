@@ -34,6 +34,9 @@ describe("userThemeStyle", () => {
     expect(vars["--user-100"]).toBe("#FFE6F9");
     expect(vars["--user-700"]).toBe("#B32192");
     expect(vars["--primary"]).toBe("#FF2FD0");
+    expect(vars["--user-200"]).toBe(colorScale("#FF2FD0")[200]);
+    expect(vars["--user-900"]).toBe(colorScale("#FF2FD0")[900]);
+    expect(Object.keys(userThemeStyle(null)).filter((k) => k.startsWith("--user-"))).toHaveLength(10);
   });
 });
 

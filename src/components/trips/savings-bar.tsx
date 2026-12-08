@@ -1,4 +1,4 @@
-import { authorColor } from "@/lib/theme";
+import { memberColor } from "@/lib/members";
 import { formatBRL } from "@/lib/trip-rules";
 import type { SavingsSummary } from "@/lib/savings";
 
@@ -14,7 +14,7 @@ export function SavingsBar({ summary }: { summary: SavingsSummary }) {
             role="img"
             aria-label={`${member.display_name ?? "Membro"}: ${formatBRL(total)} (${percent}%)`}
             className="h-full"
-            style={{ width: `${percent}%`, backgroundColor: authorColor(member.color) }}
+            style={{ width: `${percent}%`, backgroundColor: memberColor(member) }}
           />
         ))}
     </div>

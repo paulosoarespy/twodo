@@ -8,7 +8,7 @@ import { ContributionForm } from "@/components/trips/contribution-form";
 import { SavingsBar } from "@/components/trips/savings-bar";
 import { toShape } from "@/lib/avatar-shapes";
 import { formatDate } from "@/lib/format";
-import { authorColor } from "@/lib/theme";
+import { memberColor } from "@/lib/members";
 import { formatBRL } from "@/lib/trip-rules";
 import type { Contribution, SavingsSummary } from "@/lib/savings";
 
@@ -78,7 +78,7 @@ export function SavingsCard({
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
         {summary.byMember.map(({ member, total }) => (
           <li key={member.id} className="flex items-center gap-1">
-            <Avatar shape={toShape(member.shape)} color={authorColor(member.color)} size={16} />
+            <Avatar shape={toShape(member.shape)} color={memberColor(member)} size={16} />
             {`${member.display_name ?? "Membro"}: ${formatBRL(total)}`}
           </li>
         ))}
@@ -89,7 +89,7 @@ export function SavingsCard({
             <li key={c.id} className="flex items-center gap-2 py-2 text-sm">
               <Avatar
                 shape={toShape(c.author.shape)}
-                color={authorColor(c.author.color)}
+                color={memberColor(c.author)}
                 size={20}
                 title={c.author.display_name ?? undefined}
               />

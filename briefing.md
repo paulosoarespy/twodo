@@ -14,7 +14,7 @@ Qualquer pessoa pode usar: entra com Google, cria um **espaço** e convida a out
 
 ## Usuários e identidade
 - Login com Google.
-- **Onboarding no primeiro login:** nome de exibição, personagem (forma) e cor. Dá para trocar depois em `/perfil`.
+- **Onboarding no primeiro login:** nome de exibição, personagem (forma) e cor. Dá para trocar depois em `/configuracoes` (Ajustes), aberta pela dupla na Home, onde também se escolhe forma ou foto, sai da conta, apaga a conta, sai do espaço ou (quem criou) remove o par.
 - **Tema por usuário:** a cor escolhida vira a cor primária do app para quem está logado (botões primários, destaques, estados ativos). Cada pessoa vê o app na sua cor.
 - No conteúdo compartilhado, cada autor aparece com seu personagem na cor dele (ex.: visita e nota com o avatar do autor).
 - Na documentação e no código, os usuários são sempre genéricos: `user_a`, `user_b`, `member`, `author`.
@@ -66,13 +66,16 @@ Qualquer pessoa pode usar: entra com Google, cria um **espaço** e convida a out
 8. Experiências e viagens: 08a experiências avulsas e 08b viagens (feitas)
 9. Linha do tempo, decide por nós, match (feita)
 10. Viagens: sugestões no destino e meta de economia (feita)
+11. Ajustes das revisões (feita)
+12. Design v2: fundação, telas e fluxos (12a, 12b, 12c, feitas)
+13. Perfil e configurações: foto, sair do espaço, apagar conta (feita)
 
 ## Identidade visual
 - Nome: **TwoDo**.
 - Personagens: seis formas (hexágono, flor, círculo, quadrado, triângulo, gota) com dois olhinhos brancos; cada pessoa escolhe a sua.
 - Símbolo da dupla: os dois personagens lado a lado, cada um na cor de um membro. Logo oficial: hexágono azul + flor rosa.
 - Visual moderno e minimalista, baseado em componentes de biblioteca (shadcn/ui).
-- Paleta de perfil (8 cores): Azul `#2563EB`, Rosa `#FF2FD0`, Verde, Laranja, Roxo, Amarelo, Ciano e Vermelho. Fontes Instrument Serif (títulos) e Instrument Sans (interface). Kit completo em `docs/brand/`.
+- Paleta de perfil (8 cores): Azul `#2563EB`, Rosa `#FF2FD0`, Verde, Laranja, Roxo, Amarelo, Ciano e Vermelho. Fonte Inter (v2, desde a 12a). Kit completo em `docs/brand/`.
 
 ## Projeto aberto
 O repositório será público. Além do app, ele documenta **como foi construído**: decisões em `decisions.md`, arquitetura em `arquitetura.md` e o método de desenvolvimento em `CLAUDE.md`.

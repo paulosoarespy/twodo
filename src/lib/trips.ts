@@ -3,7 +3,7 @@ import { savingsSummary, type Contribution, type SavingsSummary } from "@/lib/sa
 import { timed } from "@/lib/timing";
 import { getSessionState } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
-import type { Member } from "@/lib/members";
+import { authorOf, type Member } from "@/lib/members";
 import type { Item } from "@/lib/items";
 import { sortTrips, tripPhase, type TripPhase } from "@/lib/trip-rules";
 import type { Database } from "@/types/database";
@@ -51,9 +51,7 @@ async function getTripDetailImpl(id: string, today: string): Promise<TripDetail 
   ]);
   if (!trip) return null;
   const items = (links ?? []).flatMap((l) => (l.item ? [l.item as Item] : []));
-  const memberOf = (memberId: string): Member =>
-    members.find((m) => m.id === memberId) ??
-    ({ id: memberId, display_name: "Ex-membro", shape: "hexagono", color: null } as Member);
+  const memberOf = (memberId: string | null): Member => authorOf(memberId, members);
   const author = memberOf(trip.created_by);
   const rows = contributionRows ?? [];
   return {

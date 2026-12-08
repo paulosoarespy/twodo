@@ -25,7 +25,7 @@ export function HomeHero({ trip, pair, today }: { trip: TripListItem | null; pai
       <Plane aria-hidden="true" className="absolute top-24 right-[-24px] size-64 -rotate-12 text-cat-viagens opacity-15" />
       <div className="absolute inset-x-5 top-[calc(env(safe-area-inset-top)+16px)] flex items-center justify-between">
         <p className="text-title-3">Para vocês</p>
-        <Link href="/perfil" aria-label="Perfil e configurações" className="glass rounded-full px-2 py-1.5">
+        <Link href="/configuracoes" aria-label="Perfil e configurações" className="glass rounded-full px-2 py-1.5">
           <PairMark a={pair.a} b={pair.b} size={40} />
         </Link>
       </div>

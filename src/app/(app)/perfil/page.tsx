@@ -1,30 +1,6 @@
-import { Suspense } from "react";
-import { OnboardingForm } from "@/components/onboarding/onboarding-form";
-import { toShape } from "@/lib/avatar-shapes";
-import { guard } from "@/lib/redirect-if-needed";
+import { redirect } from "next/navigation";
 
-async function Profile() {
-  const { profile } = await guard("/perfil");
-  return (
-    <OnboardingForm
-      next="/"
-      mode="profile"
-      initial={{
-        display_name: profile?.display_name ?? null,
-        shape: toShape(profile?.shape),
-        color: profile?.color ?? null,
-      }}
-    />
-  );
-}
-
+/** A antiga /perfil virou a aba de ajustes. */
 export default function ProfilePage() {
-  return (
-    <main className="flex min-h-full flex-1 flex-col items-center justify-center gap-6 p-8">
-      <h1 className="text-title-1">Seu perfil</h1>
-      <Suspense>
-        <Profile />
-      </Suspense>
-    </main>
-  );
+  redirect("/configuracoes");
 }

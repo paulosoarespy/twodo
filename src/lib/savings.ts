@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Member } from "@/lib/members";
+import { EX_MEMBER, type Member } from "@/lib/members";
 import { parseBRL } from "@/lib/trip-rules";
 
 export type Contribution = {
@@ -20,14 +20,13 @@ export type SavingsSummary = {
   byMember: { member: Member; total: number; percent: number }[];
 };
 
-/** Mesmo "Ex-membro" neutro do `authorOf` das outras frentes. */
-export const EX_MEMBER: Member = { id: "ex", display_name: "Ex-membro", shape: "hexagono", color: null };
+export { EX_MEMBER };
 
 const pct = (part: number, whole: number) => (whole > 0 ? Math.min(100, Math.round((part / whole) * 100)) : 0);
 
 export function savingsSummary(
   goal: number | null,
-  contributions: { author_id: string; amount_cents: number }[],
+  contributions: { author_id: string | null; amount_cents: number }[],
   members: Member[],
 ): SavingsSummary {
   const total = contributions.reduce((sum, c) => sum + c.amount_cents, 0);
@@ -35,7 +34,7 @@ export function savingsSummary(
   const base = goal != null && total <= goal ? goal : total;
   // Aportes de quem saiu do espaço continuam no total e ganham um segmento próprio.
   const ids = new Set(members.map((m) => m.id));
-  const exTotal = contributions.filter((c) => !ids.has(c.author_id)).reduce((s, c) => s + c.amount_cents, 0);
+  const exTotal = contributions.filter((c) => !c.author_id || !ids.has(c.author_id)).reduce((s, c) => s + c.amount_cents, 0);
   return {
     total,
     goal,

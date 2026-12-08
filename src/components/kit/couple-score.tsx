@@ -1,7 +1,7 @@
 import { Avatar } from "@/components/brand/avatar";
 import type { Member } from "@/lib/members";
 import { scoreOf, type Criteria, type MovieCriteria } from "@/lib/ratings";
-import { authorColor } from "@/lib/theme";
+import { memberColor } from "@/lib/members";
 
 const fmt = (n: number) => n.toFixed(1).replace(".", ",");
 
@@ -33,7 +33,7 @@ export function CoupleScore({
       </div>
       <ul className="flex flex-col gap-3">
         {ratings.map((r) => {
-          const color = authorColor(r.author.color);
+          const color = memberColor(r.author);
           return (
             <li key={r.author.id} className="flex items-start gap-3">
               <Avatar shape={r.author.shape} color={color} size={28} />

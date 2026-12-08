@@ -1,86 +1,151 @@
 import Link from "next/link";
+import { Heart, Trophy, UtensilsCrossed } from "lucide-react";
 import { Suspense } from "react";
-import { ListSkeleton } from "@/components/page-skeletons";
-import { buttonVariants } from "@/components/ui/button";
-import { RestaurantCard } from "@/components/restaurants/restaurant-card";
-import { guard } from "@/lib/redirect-if-needed";
-import { countRestaurants, listRestaurants, spaceTags, type ItemStatus } from "@/lib/items";
-import { TagFilter } from "@/components/restaurants/tag-filter";
-import { cn } from "@/lib/utils";
 import { DecideButton } from "@/components/decide/decide-button";
+import { EmptyState } from "@/components/kit/empty-state";
+import { ListGroup, ListRow } from "@/components/kit/list-group";
+import { CardGrid, ListScreen, TabBody } from "@/components/kit/list-screen";
+import { PlaceCard } from "@/components/kit/place-card";
+import { SearchableList } from "@/components/kit/searchable-list";
+import { SegmentedNav } from "@/components/kit/segmented-nav";
+import { Shelf } from "@/components/kit/shelf";
+import { WideCard } from "@/components/kit/wide-card";
+import { ListSkeleton } from "@/components/page-skeletons";
+import { TagFilter } from "@/components/restaurants/tag-filter";
+import { buttonVariants } from "@/components/ui/button";
+import { toShape } from "@/lib/avatar-shapes";
+import { formatDate } from "@/lib/format";
+import { listRanked, listRestaurants, meta, spaceTags, type Item } from "@/lib/items";
+import { guard } from "@/lib/redirect-if-needed";
 
-const TABS: { key: string; status: ItemStatus; label: string }[] = [
-  { key: "quero", status: "want", label: "Quero ir" },
-  { key: "fomos", status: "done", label: "Já fomos" },
+type Tab = "want" | "done" | "favorite";
+const TABS: { key: Tab; label: string }[] = [
+  { key: "want", label: "Quero ir" },
+  { key: "done", label: "Já fomos" },
+  { key: "favorite", label: "Favoritos" },
 ];
+/** `?lista=` novo; `?aba=quero|fomos` antigo continua valendo. */
+function parseTab(lista: unknown, aba: unknown): Tab {
+  if (lista === "done" || lista === "favorite") return lista;
+  if (aba === "fomos") return "done";
+  return "want";
+}
+
+const place = (i: Item, className?: string) => (
+  <PlaceCard
+    key={i.id}
+    href={`/restaurantes/${i.id}`}
+    title={i.title}
+    meta={meta(i).category ?? meta(i).address ?? null}
+    imageUrl={i.image_url}
+    kind="restaurant"
+    className={className}
+  />
+);
 
 async function Restaurants({ searchParams }: PageProps<"/restaurantes">) {
-  const { aba, tag: rawTag } = await searchParams;
-  const tab = TABS.find((t) => t.key === aba) ?? TABS[0];
-  const tag = typeof rawTag === "string" ? rawTag : undefined;
-  const [, items, counts, tags] = await Promise.all([
+  const sp = await searchParams;
+  const tab = parseTab(sp.lista, sp.aba);
+  const tag = typeof sp.tag === "string" ? sp.tag : undefined;
+  const [{ members, userId, profile }, want, done, ranked, tags] = await Promise.all([
     guard("/restaurantes"),
-    listRestaurants(tab.status, tag),
-    countRestaurants(),
+    listRestaurants("want", tag),
+    listRestaurants("done", tag),
+    listRanked(tag),
     spaceTags(),
   ]);
+  const hasPartner = members.some((m) => m.id !== userId);
+  const all = [...want, ...done];
+  const shape = toShape(profile?.shape);
+  const tagQuery = tag ? `&tag=${encodeURIComponent(tag)}` : "";
+  const add = (
+    <Link href="/restaurantes/novo" className={buttonVariants()}>
+      Adicionar restaurante
+    </Link>
+  );
+
+  let body;
+  if (all.length === 0) {
+    body = <EmptyState shape={shape} title="Nenhum restaurante ainda" text="Guardem aqui o próximo lugar que querem conhecer." action={add} />;
+  } else if (tab === "want") {
+    const last = [...done].sort((a, b) => (b.last_visit ?? "").localeCompare(a.last_visit ?? ""))[0];
+    body = (
+      <TabBody>
+        {want.length > 0 && (
+          <div className="flex flex-wrap gap-2 px-5">
+            <DecideButton kind="restaurant" items={want.map((i) => ({ id: i.id, title: i.title, image_url: i.image_url }))} />
+            {hasPartner && (
+              <Link href="/match?tipo=restaurant" className={buttonVariants({ size: "sm", variant: "secondary" })}>
+                <Heart aria-hidden="true" />
+                Match
+              </Link>
+            )}
+          </div>
+        )}
+        {want.length === 0 && <EmptyState shape={shape} title="Nada na fila" text="Adicionem um lugar que querem ir." action={add} />}
+        <Shelf title="Quero ir">{want.map((i) => place(i))}</Shelf>
+        {last && (
+          <section className="flex flex-col gap-3">
+            <h2 className="text-title-3 px-5">Última visita</h2>
+            <WideCard
+              href={`/restaurantes/${last.id}`}
+              title={last.title}
+              meta={last.last_visit ? formatDate(last.last_visit) : null}
+              imageUrl={last.image_url}
+              fallback={
+                <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center bg-cat-restaurantes-suave text-cat-restaurantes">
+                  <UtensilsCrossed className="size-16" />
+                </div>
+              }
+            />
+          </section>
+        )}
+        <Shelf title="Já fomos e amamos" href="/restaurantes/ranking">{ranked.filter((r) => r.score >= 4.5).map((r) => place(r))}</Shelf>
+      </TabBody>
+    );
+  } else {
+    const items = tab === "done" ? done : all.filter((i) => i.favorite);
+    body = (
+      <TabBody>
+        {items.length === 0 ? (
+          <EmptyState
+            shape={shape}
+            title={tab === "done" ? "Nenhuma visita ainda" : "Nenhum favorito ainda"}
+            text={tab === "done" ? "Depois de ir, registrem a visita." : "Toquem no coração de um lugar que amaram."}
+          />
+        ) : (
+          <CardGrid>{items.map((i) => <li key={i.id}>{place(i, "w-full")}</li>)}</CardGrid>
+        )}
+      </TabBody>
+    );
+  }
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
-      <header className="flex items-center justify-between">
-        <h1 className="text-title-1">Restaurantes</h1>
-        <div className="flex gap-2">
-          <Link href={`/restaurantes/ranking${tag ? `?tag=${encodeURIComponent(tag)}` : ""}`} className={buttonVariants({ size: "sm", variant: "outline" })}>
-            Ranking
-          </Link>
-          <Link href="/restaurantes/novo" className={buttonVariants({ size: "sm" })}>
-            Adicionar
-          </Link>
+    <ListScreen title="Restaurantes" addHref="/restaurantes/novo" addLabel="Adicionar restaurante">
+      <SearchableList
+        items={all.map((i) => ({ id: i.id, title: i.title, node: place(i, "w-full") }))}
+        placeholder="Buscar restaurante"
+        layout="grid"
+      >
+        <div className="flex flex-col gap-5">
+          <div className="px-5">
+            <SegmentedNav
+              label="Listas"
+              items={TABS.map((t) => ({ href: `/restaurantes?lista=${t.key}${tagQuery}`, label: t.label, current: t.key === tab }))}
+            />
+          </div>
+          {tags.length > 0 && (
+            <div className="px-5">
+              <TagFilter tags={tags} active={tag} basePath="/restaurantes" params={{ lista: tab }} />
+            </div>
+          )}
+          {body}
+          <ListGroup>
+            <ListRow href={`/restaurantes/ranking${tag ? `?tag=${encodeURIComponent(tag)}` : ""}`} title="Ranking" icon={Trophy} />
+          </ListGroup>
         </div>
-      </header>
-
-      {tab.status === "want" && (
-        <div className="flex gap-2">
-          <DecideButton kind="restaurant" items={items.map((i) => ({ id: i.id, title: i.title, image_url: i.image_url }))} />
-          <Link href="/match?tipo=restaurant" className={buttonVariants({ size: "sm", variant: "outline" })}>
-            Match
-          </Link>
-        </div>
-      )}
-
-      <nav aria-label="Listas" className="grid grid-cols-2 gap-1 text-sm">
-        {TABS.map((t) => (
-          <Link
-            key={t.key}
-            href={`/restaurantes?aba=${t.key}${tag ? `&tag=${encodeURIComponent(tag)}` : ""}`}
-            aria-current={t === tab ? "page" : undefined}
-            className={cn(
-              "rounded-full py-2 text-center font-semibold",
-              t === tab ? "bg-primary text-primary-foreground" : "bg-neutro-100 text-neutro-900",
-            )}
-          >
-            {t.label} ({counts[t.status]})
-          </Link>
-        ))}
-      </nav>
-
-      <TagFilter tags={tags} active={tag} basePath="/restaurantes" params={{ aba: tab.key }} />
-
-      {items.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 py-12 text-center text-sm text-muted-foreground">
-          <p>Nenhum restaurante aqui ainda.</p>
-          <Link href="/restaurantes/novo" className={buttonVariants()}>
-            Adicionar restaurante
-          </Link>
-        </div>
-      ) : (
-        <ul className="flex flex-col gap-2">
-          {items.map((item) => (
-            <RestaurantCard key={item.id} item={item} />
-          ))}
-        </ul>
-      )}
-    </main>
+      </SearchableList>
+    </ListScreen>
   );
 }
 

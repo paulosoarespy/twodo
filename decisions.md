@@ -13,6 +13,40 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-08 — 12c fluxos v2 implementada
+**Etapa:** 12c-fluxos-v2
+**Decisão:** fluxos v2 do Figma no código:
+- **Momento a dois** ("Deu match!" e "Agora é a dois") mistura as cores dos dois perfis, nunca azul e rosa fixos.
+  - `coupleStyle(a, b)` gera `--a-100/500` e `--b-100/500`.
+  - `CoupleBackdrop`: a cor 100 de A vem de cima (até 78%) e a de B de baixo, sobre `--bg-page`.
+  - Confete com 34 peças em posições fixas: metade na cor de A, metade na de B e o brilho em amarelo `#F5B400`.
+  - Par com a mesma cor fica monocromático e os dois se distinguem pela forma.
+- **Expressões do personagem:** neutro, feliz, calmo e surpreso (`EXPRESSIONS`, tiradas do Figma 55:110). `Avatar`, `ShapePaths` e `PairMark` recebem `expression`, com `neutro` como padrão.
+- **Gesto do match** com Pointer Events, sem biblioteca nova:
+  - o card inclina até 12°;
+  - o selo "QUERO" ou "PASSO" aparece a partir de 40 px;
+  - decide com mais de 100 px ou mais de 0,11 px/ms;
+  - arraste mais vertical que horizontal é rolagem e não decide (`touch-action: pan-y`);
+  - saída de 300 ms com `cubic-bezier(0.32, 0.72, 0, 1)`;
+  - uma decisão por card: um segundo soltar ou um toque no meio da saída é ignorado;
+  - com movimento reduzido, sem inclinação e com fade de 200 ms.
+  - "Deu match!" virou tela cheia com as cores da dupla, no lugar do diálogo.
+- **`/convidar`:** cena da porta (Figma 79:778, personagem em `currentColor`).
+  - Primeiro "Chame seu par", com "Enviar link" (compartilhar nativo; sem ele, copia) e "Copiar código".
+  - Depois "Agora é com seu par", com o código agrupado "K7P · M2Q".
+  - Criar o espaço leva para `/convidar`.
+  - Na Home, o card "Chamar seu par" substitui o card antigo de convite.
+- **Comemoração "Agora é a dois"** aparece uma vez por aparelho e por espaço, com a chave `twodo:par-celebrado:<spaceId>` no `localStorage`.
+- **Copy sem o nome do par antes de ele entrar:** "Agora é com seu par" e "Esperando seu par entrar…".
+- **Onboarding v2:**
+  - entrada com os 6 personagens em 6 cores e botão do Google escuro (`--action-neutral`);
+  - perfil com indicador de passos e seletor de cor sem borda preta (anel branco interno e halo na cor);
+  - espaço com a cena da porta e duas opções;
+  - passo do código numa pílula grande; o cliente normaliza o código (`normalizeInviteCode`: só letras e números, em maiúsculas);
+  - convite recebido na cor de quem convidou.
+**Por quê:** fechar a etapa 12 com os fluxos aprovados no Figma.
+**Alternativas consideradas:** biblioteca de gestos (descartada: o gesto cabe em um hook); guardar a comemoração no banco (adiada, porque `localStorage` basta e não exige migration).
+
 ## 2026-12-08 — 12a fundação v2 implementada
 **Etapa:** 12a-fundacao-v2
 **Decisão:** fundação v2 do Figma aplicada ao código, sem redesenhar as telas (as telas ficam para a 12b e os fluxos para a 12c). Decisões da sessão de design de 2026-12-08:

@@ -46,3 +46,10 @@ it("no perfil começa com os valores atuais", () => {
   expect(screen.getByRole("radio", { name: "Rosa" })).toBeChecked();
   expect(screen.getByRole("button", { name: "Salvar" })).toBeInTheDocument();
 });
+
+it("a cor escolhida fica marcada sem borda preta", () => {
+  render(<OnboardingForm next="/" />);
+  const azul = screen.getByRole("radio", { name: "Azul" });
+  expect(azul).toBeChecked();
+  expect(azul.closest("label")!.className).not.toContain("ring-foreground");
+});

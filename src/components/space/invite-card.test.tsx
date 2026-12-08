@@ -1,8 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { InviteCard } from "./invite-card";
 
-it("mostra o link do convite e o botão de copiar", () => {
-  render(<InviteCard url="https://example.com/convite/ABC234" code="ABC234" />);
-  expect(screen.getByText("https://example.com/convite/ABC234")).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Copiar convite" })).toBeInTheDocument();
+it("leva para a tela de convidar", () => {
+  render(<InviteCard me={{ shape: "hexagono", color: "#12B76A" }} />);
+  expect(screen.getByRole("link", { name: /Chamar seu par/ })).toHaveAttribute("href", "/convidar");
 });

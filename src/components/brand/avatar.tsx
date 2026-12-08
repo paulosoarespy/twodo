@@ -1,4 +1,4 @@
-import { EYES, SHAPES, type AvatarShape } from "@/lib/avatar-shapes";
+import { EXPRESSIONS, SHAPES, type AvatarShape, type Expression } from "@/lib/avatar-shapes";
 
 type Props = {
   shape: AvatarShape;
@@ -8,21 +8,31 @@ type Props = {
   size?: number;
   /** Nome para o leitor de tela; sem título, o avatar é decorativo. */
   title?: string;
+  /** Olhos do personagem. Padrão "neutro". */
+  expression?: Expression;
   className?: string;
 };
 
 /** Personagem do TwoDo: forma + cor + olhinhos. */
-export function Avatar({ shape, color, size = 28, title, className }: Props) {
+export function Avatar({ shape, color, size = 28, title, expression = "neutro", className }: Props) {
   const label = title ? { role: "img", "aria-label": title } : { "aria-hidden": true as const };
   return (
     <svg viewBox="0 0 500 500" width={size} height={size} className={className} {...label}>
-      <ShapePaths shape={shape} color={color} />
+      <ShapePaths shape={shape} color={color} expression={expression} />
     </svg>
   );
 }
 
 /** Forma + olhos, sem o <svg> em volta (reusado pelo símbolo da dupla). */
-export function ShapePaths({ shape, color }: { shape: AvatarShape; color: string }) {
+export function ShapePaths({
+  shape,
+  color,
+  expression = "neutro",
+}: {
+  shape: AvatarShape;
+  color: string;
+  expression?: Expression;
+}) {
   return (
     <>
       {shape === "triangulo" ? (
@@ -30,7 +40,7 @@ export function ShapePaths({ shape, color }: { shape: AvatarShape; color: string
       ) : (
         <path d={SHAPES[shape]} fill={color} />
       )}
-      <path d={EYES} fill="#fff" />
+      <path d={EXPRESSIONS[expression]} fill="#fff" />
     </>
   );
 }

@@ -1,10 +1,10 @@
-import { headers } from "next/headers";
 import { connection } from "next/server";
 import { Plane } from "lucide-react";
 import { Suspense } from "react";
 import { MovieRecommendation } from "@/components/movies/movie-recommendation";
 import { HomeSkeleton } from "@/components/page-skeletons";
 import { InviteCard } from "@/components/space/invite-card";
+import { PairCelebration } from "@/components/space/pair-celebration";
 import { HomeHero } from "@/components/home/home-hero";
 import { MatchDecide } from "@/components/home/match-decide";
 import { Shortcuts } from "@/components/home/shortcuts";
@@ -61,8 +61,6 @@ async function Home() {
       getTimeline(null, 3),
     ]);
   const partner = members.find((m) => m.id !== userId);
-  const h = await headers();
-  const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
 
   const pair = {
     a: { shape: toShape(profile?.shape), color: authorColor(profile?.color) },
@@ -74,10 +72,17 @@ async function Home() {
 
   return (
     <main className="flex flex-1 flex-col gap-9 pb-4">
+      {space && profile && (
+        <PairCelebration
+          spaceId={space.id}
+          me={{ shape: toShape(profile.shape), color: profile.color, display_name: profile.display_name ?? "" }}
+          partner={partner ? { shape: partner.shape, color: partner.color, display_name: partner.display_name ?? "Seu par" } : null}
+        />
+      )}
       <HomeHero trip={nextTrip} pair={pair} today={today} />
       {space && !partner && (
         <div className="px-5">
-          <InviteCard url={`${origin}/convite/${space.invite_code}`} code={space.invite_code} />
+          <InviteCard me={pair.a} />
         </div>
       )}
       <Shortcuts

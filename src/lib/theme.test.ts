@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   authorColor,
+  coupleStyle,
   colorScale,
   DEFAULT_COLOR,
   PALETTE,
@@ -52,5 +53,18 @@ describe("paleta", () => {
   it("authorColor devolve o 500 do autor e o primário quando não há cor", () => {
     expect(authorColor("#12B76A")).toBe("#12B76A");
     expect(authorColor(null)).toBe("var(--primary)");
+  });
+});
+
+describe("coupleStyle", () => {
+  it("usa a escala de cada lado", () => {
+    const s = coupleStyle("#12B76A", "#FF7A1A");
+    expect(s["--a-100"]).toBe(colorScale("#12B76A")[100]);
+    expect(s["--b-500"]).toBe("#FF7A1A");
+  });
+
+  it("par com a mesma cor não quebra", () => {
+    const s = coupleStyle("#2563EB", "#2563EB");
+    expect(s["--a-100"]).toBe(s["--b-100"]);
   });
 });

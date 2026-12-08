@@ -14,7 +14,7 @@ export async function createSpace(
   const supabase = await createClient();
   const { error } = await supabase.rpc("create_space", { p_name: name });
   if (error) return { error: spaceErrorMessage(error) };
-  redirect("/");
+  redirect("/convidar");
 }
 
 export async function joinSpace(

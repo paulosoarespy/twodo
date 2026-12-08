@@ -7,7 +7,9 @@ vi.mock("@/actions/auth", () => ({ signInWithGoogle: vi.fn() }));
 it("mostra a marca e o botão de entrar com Google", () => {
   render(<LoginCard next="/" />);
   expect(screen.getByRole("heading", { name: "TwoDo" })).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Entrar com Google" })).toBeInTheDocument();
+  const btn = screen.getByRole("button", { name: "Continuar com Google" });
+  expect(btn).toBeInTheDocument();
+  expect(btn.className).not.toContain("bg-primary");
 });
 
 it("mostra a mensagem de erro quando o login falha", () => {

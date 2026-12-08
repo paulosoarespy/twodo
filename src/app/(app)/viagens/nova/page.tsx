@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SheetPage } from "@/components/kit/sheet-page";
 import { Suspense } from "react";
 import { HomeSkeleton } from "@/components/page-skeletons";
 import { TripForm } from "@/components/trips/trip-form";
@@ -7,13 +7,9 @@ import { guard } from "@/lib/redirect-if-needed";
 async function NewTrip() {
   await guard("/viagens/nova");
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
-      <Link href="/viagens" className="text-sm text-muted-foreground">
-        ← Viagens
-      </Link>
-      <h1 className="text-title-1">Nova viagem</h1>
+    <SheetPage title="Nova viagem" closeHref={"/viagens"}>
       <TripForm />
-    </main>
+    </SheetPage>
   );
 }
 

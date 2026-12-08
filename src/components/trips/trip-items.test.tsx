@@ -1,28 +1,35 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 vi.mock("@/actions/trips", () => ({ linkItem: vi.fn(), unlinkItem: vi.fn() }));
 
+import { AddToTrip } from "./add-to-trip";
 import { TripItems } from "./trip-items";
 
 describe("TripItems", () => {
-  it("sem itens mostra o vazio e os botões de adicionar", () => {
-    render(<TripItems tripId="t1" restaurants={[]} experiences={[]} linkable={{ restaurants: [], experiences: [] }} />);
+  it("sem itens mostra o vazio", () => {
+    render(<TripItems tripId="t1" restaurants={[]} experiences={[]} />);
     expect(screen.getByText("Nada planejado ainda")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Adicionar restaurante" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Adicionar experiência" })).toBeInTheDocument();
   });
 });
 
 describe("AddToTrip", () => {
-  it("o diálogo tem descrição para leitor de tela", async () => {
-    const { AddToTrip } = await import("./add-to-trip");
-    const { default: userEvent } = await import("@testing-library/user-event");
-    const { render: r, screen: s } = await import("@testing-library/react");
-    r(<AddToTrip tripId="t" kind="restaurant" options={[{ id: "i", title: "Lugar" }]} />);
-    await userEvent.click(s.getByRole("button", { name: "Adicionar restaurante" }));
-    expect(
-      await s.findByRole("dialog", { description: "Escolha um item da lista para ligar a esta viagem." }),
-    ).toBeInTheDocument();
+  it("o diálogo tem descrição e o item já vinculado fica desabilitado", async () => {
+    render(
+      <AddToTrip
+        tripId="t"
+        destination="Lisboa"
+        restaurants={[
+          { id: "a", title: "Livre", linked: false },
+          { id: "b", title: "Taberna", linked: true },
+        ]}
+        experiences={[]}
+      />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Adicionar à viagem" }));
+    expect(await screen.findByRole("dialog", { description: "Escolham o que querem fazer em Lisboa." })).toBeInTheDocument();
+    expect(screen.getByText("já está na viagem")).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: /Taberna/ })).toBeDisabled();
   });
 });

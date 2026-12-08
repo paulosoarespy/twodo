@@ -11,7 +11,7 @@ async function Onboarding({ searchParams }: PageProps<"/onboarding">) {
 
 export default function OnboardingPage(props: PageProps<"/onboarding">) {
   return (
-    <main className="flex min-h-full flex-1 flex-col items-center justify-center gap-6 p-8">
+    <main className="mx-auto flex min-h-full w-full max-w-md flex-1 flex-col gap-6 px-5 pt-[calc(env(safe-area-inset-top)+24px)] pb-[calc(env(safe-area-inset-bottom)+24px)]">
       <h1 className="text-title-1">Quem é você?</h1>
       <Suspense>
         <Onboarding {...props} />

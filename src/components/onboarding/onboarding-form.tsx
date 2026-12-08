@@ -9,9 +9,10 @@ import { Label } from "@/components/ui/label";
 import { SHAPE_LABELS, SHAPES_LIST, type AvatarShape } from "@/lib/avatar-shapes";
 import { DEFAULT_COLOR, PROFILE_COLORS, userThemeStyle } from "@/lib/theme";
 import { cn } from "@/lib/utils";
+import { Steps } from "./steps";
 
 const option =
-  "flex cursor-pointer items-center justify-center rounded-full ring-offset-2 ring-offset-background has-[:checked]:ring-2 has-[:checked]:ring-foreground has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring";
+  "flex cursor-pointer items-center justify-center rounded-full transition-shadow duration-100 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring";
 
 type Props = {
   next: string;
@@ -31,16 +32,17 @@ export function OnboardingForm({ next, mode = "onboarding", initial }: Props) {
       action={action}
       data-testid="preview"
       style={userThemeStyle(color) as CSSProperties}
-      className="flex w-full max-w-sm flex-col gap-6"
+      className="flex w-full flex-col gap-6"
     >
       <input type="hidden" name="next" value={next} />
       <input type="hidden" name="mode" value={mode} />
 
+      {mode === "onboarding" && <Steps current={1} total={2} />}
       <div className="flex flex-col items-center gap-2">
         <span data-testid="preview-avatar" data-shape={shape}>
-          <Avatar shape={shape} color="var(--primary)" size={72} />
+          <Avatar shape={shape} color="var(--primary)" size={96} expression="feliz" />
         </span>
-        <span className="text-lg font-medium">{name.trim() || "Seu nome"}</span>
+        <span className="text-title-3">{name.trim() || "Seu nome"}</span>
       </div>
 
       <div className="flex flex-col gap-2">
@@ -57,10 +59,14 @@ export function OnboardingForm({ next, mode = "onboarding", initial }: Props) {
       </div>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-medium">Personagem</legend>
-        <div className="grid grid-cols-6 gap-2">
+        <legend className="mb-2 text-body-strong">Personagem</legend>
+        <div className="flex justify-between">
           {SHAPES_LIST.map((value) => (
-            <label key={value} className={cn(option, "size-12 bg-muted")}>
+            <label
+              key={value}
+              className={cn(option, "size-[53px] bg-card shadow-soft")}
+              style={shape === value ? { boxShadow: "0 0 0 2.5px var(--primary)" } : undefined}
+            >
               <input
                 type="radio"
                 name="shape"
@@ -70,17 +76,25 @@ export function OnboardingForm({ next, mode = "onboarding", initial }: Props) {
                 onChange={() => setShape(value)}
                 className="sr-only"
               />
-              <Avatar shape={value} color="var(--primary)" size={32} />
+              <Avatar shape={value} color="var(--primary)" size={34} expression={shape === value ? "feliz" : "neutro"} />
             </label>
           ))}
         </div>
       </fieldset>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-medium">Cor</legend>
-        <div className="grid grid-cols-8 gap-2">
+        <legend className="mb-2 text-body-strong">Cor</legend>
+        <div className="flex justify-between">
           {PROFILE_COLORS.map(({ name: label, hex }) => (
-            <label key={hex} className={cn(option, "size-8")} style={{ backgroundColor: hex }}>
+            <label
+              key={hex}
+              className={cn(option, "size-9")}
+              style={{
+                backgroundColor: hex,
+                // escolhida: anel branco por dentro e halo suave na própria cor, sem borda preta
+                boxShadow: color.toUpperCase() === hex ? `inset 0 0 0 3px #fff, 0 0 0 4px ${hex}40` : undefined,
+              }}
+            >
               <input
                 type="radio"
                 name="color"
@@ -96,12 +110,12 @@ export function OnboardingForm({ next, mode = "onboarding", initial }: Props) {
       </fieldset>
 
       {state.error && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-body text-destructive">
           {state.error}
         </p>
       )}
 
-      <Button type="submit" size="lg" disabled={pending}>
+      <Button type="submit" disabled={pending}>
         {pending ? "Salvando…" : mode === "profile" ? "Salvar" : "Continuar"}
       </Button>
     </form>

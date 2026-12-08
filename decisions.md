@@ -13,6 +13,26 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-08 — 12a fundação v2 implementada
+**Etapa:** 12a-fundacao-v2
+**Decisão:** fundação v2 do Figma aplicada ao código, sem redesenhar as telas (as telas ficam para a 12b e os fluxos para a 12c). Decisões da sessão de design de 2026-12-08:
+- **Fonte:** Inter variável, com eixo `opsz`, no lugar de Instrument Sans e Serif. Títulos sem itálico, com a escala `text-*` do `tokens.css`.
+- **Tokens v2:** fundo creme `#F7F5F2`, afundado, card branco, texto secundário, perigo `#D62933`, vidro e cores por categoria (filmes, restaurantes, experiências, viagens). Os semânticos do shadcn apontam para eles. `userThemeStyle` injeta a escala `--user-50…900` inteira.
+- **Botão principal:** usa a cor 500 do usuário com texto **sempre branco**, nas 8 cores, mesmo abaixo de 4.5:1. Decisão do usuário, não reabrir.
+- **Sem botão que afunda:** nada de `translate-y` nem `scale` no `:active`; o toque responde com opacidade 0.8 em 100 ms.
+- **Barra de baixo:** flutuante, de vidro, com 4 itens só com ícone e `aria-label` (Início, Filmes, Restaurantes, Experiências). Viagens entra pela Home e `/viagens*` acende Início. Por enquanto há um link provisório na Home; a 12b troca pelos atalhos.
+- **16 px mínimo:** a exceção é só para título (15 px) e sublegenda (12 px) de card.
+- **Momentos a dois** (match e similares) misturam as cores dos dois perfis. Vale a partir da 12c.
+- **Mobile nativo incorporado à 12a:**
+  - viewport com `viewport-fit=cover` e `interactive-widget=resizes-content`;
+  - `theme-color #F7F5F2`;
+  - sem destaque de toque nem atraso (`touch-action: manipulation`);
+  - `overscroll-behavior: none` na raiz;
+  - `user-select: none` só em controles;
+  - zoom nunca é bloqueado.
+**Por quê:** a direção v2 do Figma pede uma base mais limpa e legível, que se pareça com um app instalado no celular.
+**Alternativas consideradas:** manter Instrument Serif nos títulos; escurecer o botão nas cores claras para passar no AA (recusado pelo usuário).
+
 ## 2026-12-07 — 11-ajustes implementada
 **Etapa:** 11-ajustes
 **Decisão:** pendências menores das revisões da 08b, 09 e 10 resolvidas:

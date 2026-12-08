@@ -41,7 +41,7 @@ export type Database = {
     Tables: {
       entries: {
         Row: {
-          author_id: string
+          author_id: string | null
           created_at: string
           date: string
           dish: string | null
@@ -54,7 +54,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          author_id?: string
+          author_id?: string | null
           created_at?: string
           date?: string
           dish?: string | null
@@ -66,7 +66,7 @@ export type Database = {
           space_id: string
         }
         Update: {
-          author_id?: string
+          author_id?: string | null
           created_at?: string
           date?: string
           dish?: string | null
@@ -111,7 +111,7 @@ export type Database = {
       items: {
         Row: {
           created_at: string
-          created_by: string
+          created_by: string | null
           external_id: string | null
           favorite: boolean
           id: string
@@ -129,7 +129,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
-          created_by?: string
+          created_by?: string | null
           external_id?: string | null
           favorite?: boolean
           id?: string
@@ -146,7 +146,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          created_by?: string
+          created_by?: string | null
           external_id?: string | null
           favorite?: boolean
           id?: string
@@ -180,6 +180,8 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar_kind: string
+          avatar_url: string | null
           color: string | null
           created_at: string
           display_name: string | null
@@ -189,6 +191,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          avatar_kind?: string
+          avatar_url?: string | null
           color?: string | null
           created_at?: string
           display_name?: string | null
@@ -197,6 +201,8 @@ export type Database = {
           shape?: string
         }
         Update: {
+          avatar_kind?: string
+          avatar_url?: string | null
           color?: string | null
           created_at?: string
           display_name?: string | null
@@ -208,7 +214,7 @@ export type Database = {
       }
       ratings: {
         Row: {
-          author_id: string
+          author_id: string | null
           criteria: NonNullable<Json>
           id: string
           item_id: string
@@ -217,7 +223,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          author_id?: string
+          author_id?: string | null
           criteria: NonNullable<Json>
           id?: string
           item_id: string
@@ -225,7 +231,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          author_id?: string
+          author_id?: string | null
           criteria?: NonNullable<Json>
           id?: string
           item_id?: string
@@ -375,7 +381,7 @@ export type Database = {
       trip_contributions: {
         Row: {
           amount_cents: number
-          author_id: string
+          author_id: string | null
           created_at: string
           date: string
           id: string
@@ -386,7 +392,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           amount_cents: number
-          author_id?: string
+          author_id?: string | null
           created_at?: string
           date?: string
           id?: string
@@ -396,7 +402,7 @@ export type Database = {
         }
         Update: {
           amount_cents?: number
-          author_id?: string
+          author_id?: string | null
           created_at?: string
           date?: string
           id?: string
@@ -430,7 +436,7 @@ export type Database = {
       }
       trip_items: {
         Row: {
-          added_by: string
+          added_by: string | null
           created_at: string
           item_id: string
           space_id: string
@@ -438,14 +444,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          added_by?: string
+          added_by?: string | null
           created_at?: string
           item_id: string
           space_id: string
           trip_id: string
         }
         Update: {
-          added_by?: string
+          added_by?: string | null
           created_at?: string
           item_id?: string
           space_id?: string
@@ -492,7 +498,7 @@ export type Database = {
       trips: {
         Row: {
           created_at: string
-          created_by: string
+          created_by: string | null
           destination: string
           end_date: string | null
           id: string
@@ -508,7 +514,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
-          created_by?: string
+          created_by?: string | null
           destination: string
           end_date?: string | null
           id?: string
@@ -523,7 +529,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          created_by?: string
+          created_by?: string | null
           destination?: string
           end_date?: string | null
           id?: string
@@ -613,6 +619,14 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      leave_space: {
+        Args: { p_copy?: boolean; p_user: string }
+        Returns: {
+          new_path: string
+          new_space_id: string
+          old_path: string
+        }[]
+      }
       photo_space_id: { Args: { p_name: string }; Returns: string }
       rating_authors: { Args: { p_item_id: string }; Returns: string[] }
       rating_authors_many: {
@@ -628,7 +642,7 @@ export type Database = {
         Args: { p_kind: string }
         Returns: {
           created_at: string
-          created_by: string
+          created_by: string | null
           external_id: string | null
           favorite: boolean
           id: string
@@ -655,7 +669,7 @@ export type Database = {
         Args: { p_kind: string }
         Returns: {
           created_at: string
-          created_by: string
+          created_by: string | null
           external_id: string | null
           favorite: boolean
           id: string

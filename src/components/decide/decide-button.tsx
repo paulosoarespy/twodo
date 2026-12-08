@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Dices } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { pickRandom } from "@/lib/decide";
@@ -19,7 +19,18 @@ const TITLE: Record<ItemKind, string> = {
 const reducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-export function DecideButton({ items, kind }: { items: DecideItem[]; kind: ItemKind }) {
+/** Sem `children`, é o botão pequeno "Decide por nós"; com `children`, o gatilho é um card. */
+export function DecideButton({
+  items,
+  kind,
+  children,
+  className,
+}: {
+  items: DecideItem[];
+  kind: ItemKind;
+  children?: ReactNode;
+  className?: string;
+}) {
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState<DecideItem | null>(null);
   const [shuffling, setShuffling] = useState<string | null>(null);
@@ -61,17 +72,30 @@ export function DecideButton({ items, kind }: { items: DecideItem[]; kind: ItemK
 
   return (
     <>
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => {
-          setOpen(true);
-          draw(null);
-        }}
-      >
-        <Dices className="size-4" aria-hidden="true" />
-        Decide por nós
-      </Button>
+      {children ? (
+        <button
+          type="button"
+          className={className}
+          onClick={() => {
+            setOpen(true);
+            draw(null);
+          }}
+        >
+          {children}
+        </button>
+      ) : (
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            setOpen(true);
+            draw(null);
+          }}
+        >
+          <Dices className="size-4" aria-hidden="true" />
+          Decide por nós
+        </Button>
+      )}
       <Dialog
         open={open}
         onOpenChange={(next) => {

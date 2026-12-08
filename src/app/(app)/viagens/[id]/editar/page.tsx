@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SheetPage } from "@/components/kit/sheet-page";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { HomeSkeleton } from "@/components/page-skeletons";
@@ -12,13 +12,9 @@ async function EditTrip({ params }: PageProps<"/viagens/[id]/editar">) {
   const [, trip] = await Promise.all([guard(`/viagens/${id}/editar`), getTripDetail(id, todayISO())]);
   if (!trip) notFound();
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
-      <Link href={`/viagens/${id}`} className="text-sm text-muted-foreground">
-        ← {trip.destination}
-      </Link>
-      <h1 className="text-title-1">Editar viagem</h1>
+    <SheetPage title="Editar viagem" closeHref={`/viagens/${id}`}>
       <TripForm trip={trip} />
-    </main>
+    </SheetPage>
   );
 }
 

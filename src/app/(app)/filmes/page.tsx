@@ -1,74 +1,120 @@
 import Link from "next/link";
+import { Heart, Shuffle } from "lucide-react";
 import { Suspense } from "react";
+import { DecideButton } from "@/components/decide/decide-button";
+import { EmptyState } from "@/components/kit/empty-state";
+import { ListGroup, ListRow } from "@/components/kit/list-group";
+import { CardGrid, ListScreen, TabBody } from "@/components/kit/list-screen";
+import { PosterCard } from "@/components/kit/poster-card";
+import { SearchableList } from "@/components/kit/searchable-list";
+import { SegmentedNav } from "@/components/kit/segmented-nav";
+import { Shelf } from "@/components/kit/shelf";
 import { ListSkeleton } from "@/components/page-skeletons";
 import { buttonVariants } from "@/components/ui/button";
-import { MovieCard } from "@/components/movies/movie-card";
+import { toShape } from "@/lib/avatar-shapes";
+import { formatRating } from "@/lib/format";
+import { listMovies, movieMeta, parseMovieList, type MovieListItem } from "@/lib/movies";
 import { guard } from "@/lib/redirect-if-needed";
-import { countMovies, listMovies, parseMovieList, type MovieList } from "@/lib/movies";
-import { cn } from "@/lib/utils";
-import { DecideButton } from "@/components/decide/decide-button";
 
-const LISTS: { key: MovieList; label: string }[] = [
-  { key: "want", label: "Quero assistir" },
-  { key: "done", label: "Assistidos" },
-  { key: "rewatch", label: "Rever" },
+const TABS = [
+  { key: "want", label: "Quero ver" },
+  { key: "done", label: "Já vimos" },
   { key: "favorite", label: "Favoritos" },
-];
+] as const;
+
+const sub = (m: MovieListItem) => [movieMeta(m).genres[0], movieMeta(m).year].filter(Boolean).join(" · ") || null;
+const byScore = (list: MovieListItem[]) =>
+  list.filter((m) => m.score != null).sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+const poster = (m: MovieListItem, extra: Partial<Parameters<typeof PosterCard>[0]> = {}) => (
+  <PosterCard key={m.id} href={`/filmes/${m.id}`} title={m.title} meta={sub(m)} imageUrl={m.image_url} favorite={m.favorite} {...extra} />
+);
+const gridPoster = (m: MovieListItem) => <li key={m.id}>{poster(m, { className: "aspect-[2/3] h-auto w-full" })}</li>;
 
 async function Movies({ searchParams }: PageProps<"/filmes">) {
   const list = parseMovieList((await searchParams).lista);
-  // Sessão e dados em paralelo: o RLS já limita os dados; o guard só decide o redirecionamento.
-  const [, items, counts] = await Promise.all([guard("/filmes"), listMovies(list), countMovies()]);
+  const [{ members, userId, profile }, want, done] = await Promise.all([guard("/filmes"), listMovies("want"), listMovies("done")]);
+  const hasPartner = members.some((m) => m.id !== userId);
+  const all = [...want, ...done];
+  const favorites = all.filter((m) => m.favorite);
+  const shape = toShape(profile?.shape);
+  const add = (
+    <Link href="/filmes/novo" className={buttonVariants()}>
+      Adicionar filme
+    </Link>
+  );
+
+  let body;
+  if (all.length === 0) {
+    body = <EmptyState shape={shape} title="Ainda nenhum filme por aqui" text="Bora escolher um para assistirem juntos?" action={add} />;
+  } else if (list === "want") {
+    const watched = [...done].sort((a, b) => (b.last_watch ?? "").localeCompare(a.last_watch ?? ""));
+    body = (
+      <TabBody>
+        {want.length > 0 ? (
+          <div className="flex flex-col gap-3 px-5">
+            <DecideButton
+              kind="movie"
+              items={want.map((m) => ({ id: m.id, title: m.title, image_url: m.image_url, subtitle: sub(m) }))}
+              className="flex min-h-40 flex-col justify-end gap-1 rounded-hero bg-primary p-5 text-left text-white shadow-lifted"
+            >
+              <Shuffle className="mb-auto size-7" aria-hidden="true" />
+              <span className="text-meta text-white/80">Sorteado pra hoje</span>
+              <span className="text-title-2">Deixa que a gente escolhe</span>
+              <span className="text-small text-white/80">Um dos {want.length} da fila de vocês</span>
+            </DecideButton>
+            {hasPartner && (
+              <ListGroup>
+                <ListRow href="/match?tipo=movie" title="Match · escolham juntos" icon={Heart} />
+              </ListGroup>
+            )}
+          </div>
+        ) : (
+          <EmptyState shape={shape} title="Fila vazia" text="Adicionem um filme que querem ver." action={add} />
+        )}
+        <Shelf title="Quero ver">{want.map((m) => poster(m))}</Shelf>
+        <Shelf title="Top do casal" href="/filmes?lista=done">
+          {byScore(done).map((m, i) => poster(m, { rank: i + 1, meta: `nota ${formatRating(m.score ?? 0)}` }))}
+        </Shelf>
+        <Shelf title="Vimos juntos" href="/filmes?lista=done">{watched.map((m) => poster(m))}</Shelf>
+      </TabBody>
+    );
+  } else {
+    const items = list === "done" ? done : favorites;
+    body =
+      items.length === 0 ? (
+        <TabBody>
+          <EmptyState
+            shape={shape}
+            title={list === "done" ? "Nenhum filme visto ainda" : "Nenhum favorito ainda"}
+            text={list === "done" ? "Quando assistirem, marquem aqui." : "Toquem no coração de um filme que amaram."}
+          />
+        </TabBody>
+      ) : (
+        <TabBody>
+          {list === "done" && <Shelf title="Querem rever">{done.filter((m) => m.rewatch).map((m) => poster(m))}</Shelf>}
+          <CardGrid>{items.map(gridPoster)}</CardGrid>
+        </TabBody>
+      );
+  }
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
-      <header className="flex items-center justify-between">
-        <h1 className="text-title-1">Filmes</h1>
-        <Link href="/filmes/novo" className={buttonVariants({ size: "sm" })}>
-          Adicionar
-        </Link>
-      </header>
-
-      {list === "want" && (
-        <div className="flex gap-2">
-          <DecideButton kind="movie" items={items.map((i) => ({ id: i.id, title: i.title, image_url: i.image_url }))} />
-          <Link href="/match?tipo=movie" className={buttonVariants({ size: "sm", variant: "outline" })}>
-            Match
-          </Link>
+    <ListScreen title="Filmes" addHref="/filmes/novo" addLabel="Adicionar filme">
+      <SearchableList
+        items={all.map((m) => ({ id: m.id, title: m.title, node: poster(m, { className: "aspect-[2/3] h-auto w-full" }) }))}
+        placeholder="Buscar filme"
+        layout="grid"
+      >
+        <div className="flex flex-col gap-5">
+          <div className="px-5">
+            <SegmentedNav
+              label="Listas"
+              items={TABS.map((t) => ({ href: `/filmes?lista=${t.key}`, label: t.label, current: t.key === list }))}
+            />
+          </div>
+          {body}
         </div>
-      )}
-
-      <nav aria-label="Listas" className="flex gap-1 overflow-x-auto text-sm">
-        {LISTS.map((l) => (
-          <Link
-            key={l.key}
-            href={`/filmes?lista=${l.key}`}
-            aria-current={l.key === list ? "page" : undefined}
-            className={cn(
-              "shrink-0 rounded-full px-3 py-2 font-semibold",
-              l.key === list ? "bg-primary text-primary-foreground" : "bg-neutro-100 text-neutro-900",
-            )}
-          >
-            {l.label} ({counts[l.key]})
-          </Link>
-        ))}
-      </nav>
-
-      {items.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 py-12 text-center text-sm text-muted-foreground">
-          <p>Nenhum filme aqui ainda.</p>
-          <Link href="/filmes/novo" className={buttonVariants()}>
-            Adicionar filme
-          </Link>
-        </div>
-      ) : (
-        <ul className="grid grid-cols-2 gap-4">
-          {items.map((m) => (
-            <MovieCard key={m.id} movie={m} />
-          ))}
-        </ul>
-      )}
-    </main>
+      </SearchableList>
+    </ListScreen>
   );
 }
 

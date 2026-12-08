@@ -14,7 +14,7 @@ describe("experiência sem registros", () => {
       <>
         <AddEntry kind="experience" itemId="e1" today="2026-12-07" />
         <EntryList kind="experience" entries={[]} />
-        <ExperienceRating status="want" itemId="e1" doneCount={0} ratings={[]} pendingAuthors={[]} memberCount={2} />
+        <ExperienceRating status="want" itemId="e1" doneCount={0} ratings={[]} pendingAuthors={[]} members={[]} />
       </>,
     );
     expect(screen.getByText("Ainda não fizeram")).toBeInTheDocument();

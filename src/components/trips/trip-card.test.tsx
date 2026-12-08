@@ -11,18 +11,21 @@ const base = {
   item_count: 3,
 };
 
-describe("TripCard", () => {
-  it("destino, datas, dias, fase e itens", () => {
-    render(<TripCard trip={base} />);
-    expect(screen.getByText("Noronha")).toBeInTheDocument();
+describe("TripCard v2", () => {
+  it("grande, acontecendo: diz o dia da viagem", () => {
+    render(<TripCard size="large" today="2026-12-22" trip={{ ...base, phase: "ongoing" }} />);
+    expect(screen.getByText("Acontecendo · dia 3 de 8")).toBeInTheDocument();
     expect(screen.getByText("20–27 dez · 8 dias")).toBeInTheDocument();
-    expect(screen.getByText("Planejada")).toBeInTheDocument();
-    expect(screen.getByText("3 itens")).toBeInTheDocument();
     expect(screen.getByRole("link")).toHaveAttribute("href", "/viagens/t1");
   });
-  it("sem datas mostra Sem data", () => {
-    render(<TripCard trip={{ ...base, start_date: null, end_date: null, phase: "undated", item_count: 1 }} />);
-    expect(screen.getAllByText("Sem data").length).toBeGreaterThan(0);
-    expect(screen.getByText("1 item")).toBeInTheDocument();
+
+  it("grande, planejada: conta os dias que faltam", () => {
+    render(<TripCard size="large" today="2026-12-08" trip={{ ...base, start_date: "2027-03-03", end_date: "2027-03-14" }} />);
+    expect(screen.getByText("Planejada · faltam 85 dias")).toBeInTheDocument();
+  });
+
+  it("compacto, sem data: conta os lugares salvos", () => {
+    render(<TripCard size="compact" today="2026-12-08" trip={{ ...base, start_date: null, end_date: null, phase: "undated", item_count: 4 }} />);
+    expect(screen.getByText("4 lugares salvos")).toBeInTheDocument();
   });
 });

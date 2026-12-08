@@ -26,7 +26,9 @@ export function movieMeta(item: Item): MovieMeta {
   };
 }
 
+/** Aba da URL. "Rever" deixou de ser aba (12b): a URL antiga cai em "Já vimos". */
 export function parseMovieList(v: string | string[] | undefined): MovieList {
+  if (v === "rewatch") return "done";
   return MOVIE_LISTS.includes(v as MovieList) ? (v as MovieList) : "want";
 }
 

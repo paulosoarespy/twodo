@@ -1,5 +1,5 @@
 import { RateButton } from "@/components/ratings/rate-button";
-import { RatingSummary } from "@/components/ratings/rating-summary";
+import { CoupleScore, coupleScoreProps } from "@/components/kit/couple-score";
 import type { Member } from "@/lib/members";
 import type { ExperienceRatingView } from "@/lib/experience-types";
 
@@ -9,30 +9,39 @@ type Props = {
   doneCount: number;
   ratings: ExperienceRatingView[];
   pendingAuthors: Member[];
-  memberCount: number;
+  members: Member[];
   userId?: string | null;
 };
 
 /** Nota da experiência: só depois de feita. */
-export function ExperienceRating({ status, itemId, doneCount, ratings, pendingAuthors, memberCount, userId }: Props) {
+export function ExperienceRating({
+  status,
+  itemId,
+  doneCount,
+  ratings,
+  pendingAuthors,
+  members,
+  userId,
+}: Props) {
   if (status !== "done")
-    return <p className="text-sm text-muted-foreground">Marque como feito para dar nota</p>;
+    return (
+      <p className="text-body px-5 text-muted-foreground">
+        Marque como feito para dar nota
+      </p>
+    );
   return (
     <>
-      <RatingSummary
-        kind="experience"
-        ratings={ratings}
-        pendingAuthors={pendingAuthors}
-        visitCount={doneCount}
-        externalRating={null}
-        memberCount={memberCount}
+      <CoupleScore
+        {...coupleScoreProps(ratings, pendingAuthors, members, doneCount)}
       />
-      <RateButton
-        kind="experience"
-        itemId={itemId}
-        visitCount={doneCount}
-        mine={ratings.find((r) => r.author.id === userId)?.criteria}
-      />
+      <div className="px-5">
+        <RateButton
+          kind="experience"
+          itemId={itemId}
+          visitCount={doneCount}
+          mine={ratings.find((r) => r.author.id === userId)?.criteria}
+        />
+      </div>
     </>
   );
 }

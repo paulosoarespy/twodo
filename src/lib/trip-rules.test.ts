@@ -104,3 +104,14 @@ describe("sortTrips", () => {
     ]);
   });
 });
+
+import { daysUntil, tripDayOf } from "./trip-rules";
+
+describe("contagem de dias", () => {
+  it("daysUntil conta os dias até a ida", () => {
+    expect(daysUntil("2026-12-20", "2026-12-08")).toBe(12);
+  });
+  it("tripDayOf diz o dia da viagem", () => {
+    expect(tripDayOf("2026-12-20", "2026-12-22")).toBe(3);
+  });
+});

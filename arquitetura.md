@@ -67,7 +67,7 @@ erDiagram
 ```
 
 ### Tabelas
-- **profiles** — `id` (= auth.users.id), `display_name`, `shape` (forma do personagem: `hexagono`, `flor`, `circulo`, `quadrado`, `triangulo`, `gota`), `color` (hex da paleta da marca), `onboarded_at`
+- **profiles** — `id` (= auth.users.id), `display_name`, `shape` (forma do personagem: `hexagono`, `flor`, `circulo`, `quadrado`, `triangulo`, `gota`), `color` (hex da paleta da marca), `onboarded_at`, `avatar_kind` (`shape` | `photo`), `avatar_url` (foto do Google ou do bucket `avatars`)
 - **spaces** — `id`, `name`, `invite_code`, `created_at`
 - **space_members** — `space_id`, `user_id`, `joined_at` (máx. 2 por space, garantido por trigger; `unique(user_id)`: um espaço por pessoa no MVP). Criar e entrar só pelas funções `create_space()` / `join_space(code)`
 - **items** — tabela única para tudo que pode ser guardado:
@@ -198,6 +198,9 @@ twodo/
 - Leitura em Server Components; escrita em Server Actions; nada de chamar o Supabase com service role no cliente.
 - Tipos do banco gerados com `supabase gen types`.
 - Fotos no bucket `photos/{space_id}/{item_id}/...`, com policy de Storage por membro do space.
+- Foto de perfil no bucket público `avatars/{user_id}/avatar.webp` (256 px); cada um só escreve na própria pasta.
+- Autor nulo ou fora de `space_members` = **ex-membro** (`authorOf`, `memberColor` em `lib/members.ts`): cinza, sem nome. Apagar a conta zera `created_by`/`author_id` (`on delete set null`); swipes vão junto.
+- `leave_space(p_user, p_copy)`: sair, remover o par (só a dona, `spaces.created_by`) e apagar a conta (sem cópia, só service role) numa transação. Quem sai leva cópia do que criou para um espaço novo; fotos copiadas pela Server Action com o client admin.
 - Variáveis de ambiente em `.env.local` (nunca commitadas); `.env.example` no repo.
 - Nada de nomes reais no código, seeds ou docs: usar `user_a` / `user_b`.
 

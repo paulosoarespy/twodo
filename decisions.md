@@ -13,6 +13,19 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-08 — 13 perfil e configurações implementada
+**Etapa:** 13-perfil-configuracoes
+**Decisão:**
+- **Ajustes em `/configuracoes`** (a `/perfil` redireciona), aberta pela dupla na Home. Seções Perfil, Conta e Espaço com `LargeTitle`, `ListGroup` e `ListRow` da 12b.
+- **Avatar:** forma (padrão) ou foto. `profiles.avatar_kind` e `avatar_url`; foto do Google sugerida ou enviada (256 px, webp) para o bucket público `avatars/<user_id>/avatar.webp`, em que cada um só escreve na própria pasta. `saveAvatar` só aceita a própria pasta do bucket ou `lhN.googleusercontent.com`, em https. A foto aparece nos Ajustes; as listas seguem com a forma.
+- **Conta apagada não apaga conteúdo:** `created_by`/`author_id` de itens, registros, notas, viagens, itens de viagem e aportes passam a `on delete set null`. Swipes seguem em cascata (a chave primária inclui o autor). A nota não é revalidada no update que só zera o autor.
+- **Ex-membro:** autor nulo ou fora do espaço vira "Ex-membro" cinza (`authorOf`, `memberColor`, `EX_MEMBER` em `lib/members.ts`), nunca com a cor de quem está olhando.
+- **`leave_space(p_user, p_copy)`** numa transação: só a própria pessoa sai; só a dona (`spaces.created_by`) remove o par; sem cópia, só pelo service role (apagar conta). Quem sai leva cópia do que criou (itens, os próprios registros e notas, viagens com os itens copiados e os próprios aportes) para um espaço novo; o espaço original fica com tudo, troca o código de convite e, se a dona sai, passa para o outro. Sozinho não sai; ao apagar a conta sozinho, o espaço é apagado. Swipes de quem sai são apagados. Durante a cópia, os gatilhos `items_done_entry`, `entries_mark_done` e `ratings_validate` pulam (flag `twodo.copying` da transação). Fotos de visita são copiadas pela Server Action com o client admin; falha numa foto não desfaz a saída.
+- **Apagar conta:** digitar "apagar"; `leave_space` sem cópia antes do `deleteUser` (senão `spaces.created_by` apagaria o espaço do casal em cascata), remove a foto e encerra a sessão. Precisa de `SUPABASE_SERVICE_ROLE_KEY` no ambiente do servidor (Vercel).
+- Migrations `20261208100000_author_set_null.sql`, `20261208101000_profile_avatar.sql` e `20261208102000_leave_space.sql`, já aplicadas em produção.
+**Por quê:** cada pessoa precisa controlar perfil, conta e espaço sem que a saída de um apague a história do outro.
+**Pendências menores:** foto ainda não aparece nas visitas, linha do tempo e notas; a nota de ex-membro segue a regra às cegas (aparece depois de você avaliar).
+
 ## 2026-12-08 — 12c fluxos v2 implementada
 **Etapa:** 12c-fluxos-v2
 **Decisão:** fluxos v2 do Figma no código:

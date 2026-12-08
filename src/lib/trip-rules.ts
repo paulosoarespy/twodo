@@ -64,6 +64,18 @@ export function tripDays(start: string | null, end: string | null): number | nul
   return Math.round(ms / 86_400_000) + 1;
 }
 
+const dayMs = (iso: string) => Date.parse(`${iso}T00:00:00Z`);
+
+/** Dias que faltam até `start` (`YYYY-MM-DD`). */
+export function daysUntil(start: string, today: string): number {
+  return Math.round((dayMs(start) - dayMs(today)) / 86_400_000);
+}
+
+/** Dia da viagem em que `today` cai (a ida é o dia 1). */
+export function tripDayOf(start: string, today: string): number {
+  return daysUntil(today, start) + 1;
+}
+
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const opt = z.string().optional();
 

@@ -32,7 +32,7 @@ async function Experience({ params }: PageProps<"/experiencias/[id]">) {
       </Link>
       <header className="flex flex-col gap-2">
         <div className="flex items-start gap-1">
-          <h1 className="flex-1 font-serif text-3xl italic">{item.title}</h1>
+          <h1 className="flex-1 text-title-1">{item.title}</h1>
           <FavoriteButton itemId={item.id} favorite={item.favorite} />
           <ExperienceActions itemId={item.id} status={item.status} />
         </div>

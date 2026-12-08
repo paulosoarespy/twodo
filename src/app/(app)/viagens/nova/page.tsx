@@ -11,7 +11,7 @@ async function NewTrip() {
       <Link href="/viagens" className="text-sm text-muted-foreground">
         ← Viagens
       </Link>
-      <h1 className="font-serif text-4xl italic">Nova viagem</h1>
+      <h1 className="text-title-1">Nova viagem</h1>
       <TripForm />
     </main>
   );

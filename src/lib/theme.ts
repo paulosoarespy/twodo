@@ -56,12 +56,11 @@ export function colorScale(base: string): Record<ScaleStep, string> {
  */
 export function userThemeStyle(color: string | null | undefined): Record<string, string> {
   const s = colorScale(valid(color));
+  const scale = Object.fromEntries(
+    (Object.keys(STEPS) as unknown as ScaleStep[]).map((k) => [`--user-${k}`, s[k]]),
+  );
   return {
-    "--user-50": s[50],
-    "--user-100": s[100],
-    "--user-500": s[500],
-    "--user-600": s[600],
-    "--user-700": s[700],
+    ...scale,
     "--primary": s[500],
     "--primary-soft": s[100],
     "--primary-strong": s[700],

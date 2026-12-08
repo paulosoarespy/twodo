@@ -13,7 +13,7 @@ export async function MovieRecommendation() {
   const info = [movie.metadata.year, movie.metadata.genres.slice(0, 2).join(", ")].filter(Boolean).join(" · ");
   return (
     <section className="flex w-full max-w-md flex-col gap-2">
-      <h2 className="font-serif text-2xl italic">Filme para hoje</h2>
+      <h2 className="text-title-2">Filme para hoje</h2>
       <div className="flex gap-4 rounded-xl bg-neutro-50 p-4">
         <MoviePoster src={movie.image_url} className="w-24" sizes="96px" />
         <div className="flex min-w-0 flex-1 flex-col gap-1">

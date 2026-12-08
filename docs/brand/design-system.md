@@ -30,24 +30,41 @@ No app isso vira sistema: cada usuário escolhe **forma + cor + nome** no onboar
 
 ## Cores
 - `azul/500 #2563EB` (personagem hexágono) e `rosa/500 #FF2FD0` (personagem flor). Escalas 50–900 em `tokens.css`.
-- Neutros: `neutro/900 #111114` é texto e fundo escuro; `neutro/50 #F7F7F9` é fundo de cards.
-- Estados: sucesso `#12B76A`, alerta `#F79009`, erro `#F04438`, info `#2E90FA`.
+- **Tokens v2 (12a, Figma "12 · v2 · 01 Fundação"):**
+  - fundo creme `--bg-page #F7F5F2`, afundado `--bg-sunken #EFECE8`, card `--bg-card #FFFFFF`;
+  - texto `--text-primary #111114` e `--text-secondary #6B6B73`;
+  - linha `--line`, perigo `--status-perigo #D62933`;
+  - vidro `--glass-*`, com o utilitário `glass`;
+  - categorias `--cat-*-acento/suave` (filmes, restaurantes, experiências, viagens);
+  - sombras `--shadow-soft` e `--shadow-lifted`;
+  - raios: chip e botão 999, campo 16 (`rounded-campo`), card 24 (`rounded-card`), hero e sheet 32 (`rounded-hero`).
+  - Os semânticos do shadcn apontam para esses tokens; ver `src/styles/tokens.css`.
+- Estados antigos: sucesso `#12B76A`, alerta `#F79009`, info `#2E90FA`. O vermelho de perigo agora é `--status-perigo`.
 
 ### Cor por usuário (regra principal)
 1. Cor fica em `profiles.color` (hex de `PROFILE_COLORS`).
 2. O layout raiz chama `userThemeStyle(profile.color)` e injeta as variables `--user-*` no `<html>`.
 3. `--primary` = `--user-500`. Botão primário, tab ativa, ring de foco, ícones ativos usam `--primary`.
-4. Texto sobre `--primary` é **branco**, semibold, ≥ 14 px.
+4. Texto sobre `--primary` é **sempre branco**, em todas as 8 cores, mesmo abaixo de 4.5:1 (decisão da 12a).
 5. Texto ou link colorido sobre fundo claro usa `--primary-strong` (`--user-700`), não o 500 (rosa 500 não tem contraste suficiente para texto).
 6. Badges e fundos suaves usam `--primary-soft` (`--user-100`) com texto `--primary-strong`.
 7. Conteúdo de outro autor (comentário, visita, nota) usa a cor **do autor** via `authorColor()`, nunca a do usuário logado.
 8. Nunca hardcodar azul/rosa em componente de interface; só no logo oficial.
 
 ## Tipografia
-- **Instrument Serif** (itálico): títulos de tela, nomes de listas, momentos afetivos.
-- **Instrument Sans** 400/500/600: toda a interface.
-- Escala: display 56/60 serif itálico · título 1 40/44 serif itálico · título 2 28/34 sans 600 · título 3 20/28 sans 600 · corpo 16/24 · pequeno 14/20 · legenda 12/16 medium, caixa alta, +4%.
-- Carregar com `next/font/google`.
+- **Inter** variável, com eixo `opsz`, carregada por `next/font/google`. É a única fonte; títulos não são itálicos.
+- Escala (tamanho/linha, peso, tracking), em classes do `tokens.css`:
+  - `text-display` 40/44 Bold −2%
+  - `text-title-1` 32/36 Bold −2%
+  - `text-title-2` 24/28 SemiBold −1%
+  - `text-title-3` 18/24 SemiBold −0.5%
+  - `text-body` 16/24
+  - `text-body-strong` 16/24 SemiBold
+  - `text-small` 14/20
+  - `text-meta` 13/18 Medium
+  - `text-card-title` 15/20 SemiBold −1%
+  - `text-legenda` 12/16 Medium
+- Mínimo de 16 px. A exceção são `text-card-title` e `text-legenda`, que valem só para título e sublegenda de card. Campos ficam sempre com 16 px.
 
 ## Personagens / avatares
 - Formas: `hexagono`, `flor` (do logo), `circulo`, `quadrado`, `triangulo`, `gota`.

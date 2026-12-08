@@ -28,7 +28,7 @@ async function Restaurants({ searchParams }: PageProps<"/restaurantes">) {
   return (
     <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
       <header className="flex items-center justify-between">
-        <h1 className="font-serif text-4xl italic">Restaurantes</h1>
+        <h1 className="text-title-1">Restaurantes</h1>
         <div className="flex gap-2">
           <Link href={`/restaurantes/ranking${tag ? `?tag=${encodeURIComponent(tag)}` : ""}`} className={buttonVariants({ size: "sm", variant: "outline" })}>
             Ranking

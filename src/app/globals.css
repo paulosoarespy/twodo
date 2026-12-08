@@ -8,11 +8,29 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-instrument-sans), "Instrument Sans", system-ui, sans-serif;
-  --font-serif: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
-  --font-heading: var(--font-serif);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-heading: var(--font-inter), system-ui, sans-serif;
   --color-primary-soft: var(--primary-soft);
   --color-primary-strong: var(--primary-strong);
+  --color-page: var(--bg-page);
+  --color-sunken: var(--bg-sunken);
+  --color-on-dark: var(--text-on-dark);
+  --color-line: var(--line);
+  --color-action-neutral: var(--action-neutral);
+  --color-perigo: var(--status-perigo);
+  --color-cat-filmes: var(--cat-filmes-acento);
+  --color-cat-filmes-suave: var(--cat-filmes-suave);
+  --color-cat-restaurantes: var(--cat-restaurantes-acento);
+  --color-cat-restaurantes-suave: var(--cat-restaurantes-suave);
+  --color-cat-experiencias: var(--cat-experiencias-acento);
+  --color-cat-experiencias-suave: var(--cat-experiencias-suave);
+  --color-cat-viagens: var(--cat-viagens-acento);
+  --color-cat-viagens-suave: var(--cat-viagens-suave);
+  --shadow-soft: var(--shadow-soft);
+  --shadow-lifted: var(--shadow-lifted);
+  --radius-campo: 16px;
+  --radius-card: 24px;
+  --radius-hero: 32px;
   --color-neutro-0: var(--neutro-0);
   --color-neutro-50: var(--neutro-50);
   --color-neutro-100: var(--neutro-100);
@@ -88,6 +106,19 @@
   --sidebar-ring: var(--ring);
 }
 
+/* Vidro v2: sólido quando o sistema pede menos transparência. */
+@utility glass {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--bg-card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 /* Tema claro fixo até existirem tokens escuros na marca (decisions.md 2026-12-05). */
 
 @layer base {
@@ -99,5 +130,18 @@
   }
   html {
     @apply font-sans;
+    font-optical-sizing: auto;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
+  }
+  button, a, [role="button"], label, summary {
+    touch-action: manipulation;
+  }
+  /* Só controles; texto de conteúdo continua selecionável. */
+  button, [role="button"], [role="tab"], nav a {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
 }

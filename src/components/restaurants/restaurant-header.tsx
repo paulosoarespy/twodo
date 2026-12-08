@@ -16,7 +16,7 @@ export function RestaurantHeader({ item }: { item: RestaurantDetail }) {
       )}
       <div className="flex items-start gap-2">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h1 className="font-serif text-4xl italic">{item.title}</h1>
+          <h1 className="text-title-1">{item.title}</h1>
           {m.category && <p className="text-sm text-muted-foreground">{m.category}</p>}
           {m.address &&
             (m.maps_url ? (

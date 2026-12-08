@@ -16,7 +16,7 @@ async function EditTrip({ params }: PageProps<"/viagens/[id]/editar">) {
       <Link href={`/viagens/${id}`} className="text-sm text-muted-foreground">
         ← {trip.destination}
       </Link>
-      <h1 className="font-serif text-4xl italic">Editar viagem</h1>
+      <h1 className="text-title-1">Editar viagem</h1>
       <TripForm trip={trip} />
     </main>
   );

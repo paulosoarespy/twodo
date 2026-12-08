@@ -14,7 +14,7 @@ async function NewRestaurant({ searchParams }: PageProps<"/restaurantes/novo">) 
       <Link href="/restaurantes" className="text-sm text-muted-foreground">
         ← Restaurantes
       </Link>
-      <h1 className="font-serif text-4xl italic">
+      <h1 className="text-title-1">
         {manual ? "Cadastrar manualmente" : "Adicionar restaurante"}
       </h1>
       {manual ? <ManualForm /> : <PlaceSearch attribution={placesAttribution()} />}

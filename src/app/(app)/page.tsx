@@ -27,7 +27,7 @@ async function Home() {
           b={partner ? { shape: partner.shape, color: authorColor(partner.color) } : undefined}
         />
       </Link>
-      <h1 className="font-serif text-4xl italic">Olá, {profile?.display_name}</h1>
+      <h1 className="text-title-1">Olá, {profile?.display_name}</h1>
       {space && !partner && (
         <InviteCard url={`${origin}/convite/${space.invite_code}`} code={space.invite_code} />
       )}
@@ -37,11 +37,17 @@ async function Home() {
       <Suspense fallback={null}>
         <RecentTimeline />
       </Suspense>
-      {partner && (
-        <Link href="/match" className={buttonVariants({ variant: "outline" })}>
-          Modo match
+      <div className="flex gap-2">
+        {/* Provisório: a 12b troca pelos atalhos de frente. */}
+        <Link href="/viagens" className={buttonVariants({ variant: "secondary" })}>
+          Viagens
         </Link>
-      )}
+        {partner && (
+          <Link href="/match" className={buttonVariants({ variant: "outline" })}>
+            Modo match
+          </Link>
+        )}
+      </div>
       <form action={signOut}>
         <Button type="submit" variant="outline">
           Sair

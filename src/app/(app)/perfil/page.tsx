@@ -21,7 +21,7 @@ async function Profile() {
 export default function ProfilePage() {
   return (
     <main className="flex min-h-full flex-1 flex-col items-center justify-center gap-6 p-8">
-      <h1 className="font-serif text-4xl italic">Seu perfil</h1>
+      <h1 className="text-title-1">Seu perfil</h1>
       <Suspense>
         <Profile />
       </Suspense>

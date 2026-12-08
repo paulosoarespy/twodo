@@ -72,3 +72,13 @@ export function userThemeStyle(color: string | null | undefined): Record<string,
 export function authorColor(color: string | null | undefined): string {
   return color && HEX.test(color) ? colorScale(color)[500] : "var(--primary)";
 }
+
+/** Cores de um momento a dois (Deu match, Agora é a dois): o 100 e o 500 de cada pessoa. */
+export function coupleStyle(
+  a: string | null | undefined,
+  b: string | null | undefined,
+): Record<"--a-100" | "--a-500" | "--b-100" | "--b-500", string> {
+  const sa = colorScale(valid(a));
+  const sb = colorScale(valid(b));
+  return { "--a-100": sa[100], "--a-500": sa[500], "--b-100": sb[100], "--b-500": sb[500] };
+}

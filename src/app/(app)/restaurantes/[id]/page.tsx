@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DetailSkeleton } from "@/components/page-skeletons";
@@ -7,7 +6,7 @@ import { DeleteEntryButton } from "@/components/entries/delete-entry-button";
 import { EntryList } from "@/components/entries/entry-list";
 import { todayISO } from "@/lib/format";
 import { RateButton } from "@/components/ratings/rate-button";
-import { RatingSummary } from "@/components/ratings/rating-summary";
+import { CoupleScore, coupleScoreProps } from "@/components/kit/couple-score";
 import { meta, spaceTags } from "@/lib/items";
 import { TagEditor } from "@/components/restaurants/tag-editor";
 import { suggestTags } from "@/lib/tags";
@@ -29,51 +28,68 @@ async function Restaurant({ params }: PageProps<"/restaurantes/[id]">) {
   const negatives = item.entries.filter((e) => e.negative);
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-5 p-4">
-      <Link href={`/restaurantes?aba=${item.status === "want" ? "quero" : "fomos"}`} className="text-sm text-muted-foreground">
-        ← Restaurantes
-      </Link>
+    <main className="mx-auto flex w-full max-w-md flex-col gap-9 pb-4">
       <RestaurantHeader item={item} />
-      <InTrips trips={trips} />
-      <TagEditor
-        itemId={item.id}
-        tags={item.tags}
-        suggestions={suggestTags(tags, meta(item).category ?? null, item.tags)}
-      />
+      <div className="flex flex-col gap-3 px-5">
+        <InTrips trips={trips} />
+        <TagEditor
+          itemId={item.id}
+          tags={item.tags}
+          suggestions={suggestTags(
+            tags,
+            meta(item).category ?? null,
+            item.tags,
+          )}
+        />
+      </div>
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Avaliação</h2>
         {item.status === "done" ? (
           <>
-            <RatingSummary
-              ratings={item.ratings}
-              pendingAuthors={item.pendingAuthors}
-              visitCount={item.visit_count}
-              externalRating={meta(item).google_rating}
-              memberCount={members.length}
+            <CoupleScore
+              {...coupleScoreProps(
+                item.ratings,
+                item.pendingAuthors,
+                members,
+                item.visit_count,
+              )}
             />
-            <RateButton
-              kind="restaurant"
-              itemId={item.id}
-              visitCount={item.visit_count}
-              mine={item.ratings.find((r) => r.author.id === userId)?.criteria}
-            />
+            <div className="px-5">
+              <RateButton
+                kind="restaurant"
+                itemId={item.id}
+                visitCount={item.visit_count}
+                mine={
+                  item.ratings.find((r) => r.author.id === userId)?.criteria
+                }
+              />
+            </div>
           </>
         ) : (
-          <p className="text-sm text-muted-foreground">Registre uma visita para avaliar</p>
+          <p className="text-body px-5 text-muted-foreground">
+            Registre uma visita para avaliar
+          </p>
         )}
       </section>
       {negatives.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-semibold">Pontos negativos</h2>
+        <section className="flex flex-col gap-3 px-5">
+          <h2 className="text-legenda px-4 text-muted-foreground uppercase">
+            Pontos negativos
+          </h2>
           <EntryList entries={negatives} />
         </section>
       )}
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Visitas</h2>
+      <section className="flex flex-col gap-3 px-5">
+        <h2 className="text-legenda px-4 text-muted-foreground uppercase">
+          Visitas
+        </h2>
         <AddEntry itemId={item.id} today={todayISO()} />
         <EntryList
           entries={item.entries}
-          action={(e) => (e.author.id === userId ? <DeleteEntryButton entryId={e.id} kind="restaurant" /> : null)}
+          action={(e) =>
+            e.author.id === userId ? (
+              <DeleteEntryButton entryId={e.id} kind="restaurant" />
+            ) : null
+          }
         />
       </section>
     </main>

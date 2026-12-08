@@ -1,6 +1,9 @@
+import { Film } from "lucide-react";
+import { CategoryChip } from "@/components/kit/category-chip";
+import { DetailHero, GlassSlot } from "@/components/kit/detail-hero";
 import { FavoriteButton } from "@/components/restaurants/favorite-button";
 import { MovieActions, RewatchButton } from "@/components/movies/movie-actions";
-import { MoviePoster } from "@/components/movies/movie-poster";
+import { formatRating } from "@/lib/format";
 import { movieMeta, type MovieDetail } from "@/lib/movies";
 
 function duration(min: number): string {
@@ -11,23 +14,44 @@ function duration(min: number): string {
 
 export function MovieHeader({ item }: { item: MovieDetail }) {
   const meta = movieMeta(item);
-  const info = [meta.year, meta.genres.join(", "), meta.runtime ? duration(meta.runtime) : null]
+  const info = [
+    meta.genres.join(", ") || null,
+    meta.year,
+    meta.runtime ? duration(meta.runtime) : null,
+    meta.tmdb_rating != null ? `TMDB ${formatRating(meta.tmdb_rating)}` : null,
+  ]
     .filter(Boolean)
     .join(" · ");
   return (
-    <header className="flex gap-4">
-      <MoviePoster src={item.image_url} className="w-28" sizes="112px" />
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <div className="flex items-start gap-1">
-          <h1 className="flex-1 text-title-1">{item.title}</h1>
-          <MovieActions itemId={item.id} status={item.status} />
+    <DetailHero
+      imageUrl={item.image_url}
+      fallback={
+        <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center bg-cat-filmes-suave text-cat-filmes">
+          <Film className="size-24" />
         </div>
-        {info && <p className="text-sm text-muted-foreground">{info}</p>}
-        <div className="flex">
-          <FavoriteButton itemId={item.id} favorite={item.favorite} />
-          <RewatchButton itemId={item.id} rewatch={item.rewatch} />
-        </div>
-      </div>
-    </header>
+      }
+      backHref={`/filmes?lista=${item.status}`}
+      title={item.title}
+      meta={info || null}
+      chips={
+        <>
+          <CategoryChip kind="movie" />
+          <span className="inline-flex h-6 items-center rounded-full bg-primary-soft px-2 text-legenda text-primary-strong">
+            {item.status === "want" ? "Quero ver" : "Já vimos"}
+          </span>
+        </>
+      }
+      actions={<RewatchButton itemId={item.id} rewatch={item.rewatch} />}
+      menu={
+        <>
+          <GlassSlot>
+            <FavoriteButton itemId={item.id} favorite={item.favorite} />
+          </GlassSlot>
+          <GlassSlot>
+            <MovieActions itemId={item.id} status={item.status} />
+          </GlassSlot>
+        </>
+      }
+    />
   );
 }

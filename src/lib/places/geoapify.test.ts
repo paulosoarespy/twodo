@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { geoapifyProvider, normalizeGeoapify } from "./geoapify";
+import { clearGeocodeCache, geoapifyProvider, normalizeGeoapify } from "./geoapify";
 import { PlacesUnavailableError } from "./types";
 
 const fixture = {
@@ -24,6 +24,7 @@ function mockFetch(body: unknown, status = 200) {
 }
 
 afterEach(() => {
+  clearGeocodeCache();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
@@ -122,5 +123,22 @@ describe("geoapifyProvider.search", () => {
     vi.stubEnv("GEOAPIFY_API_KEY", "k");
     vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("offline"); }));
     await expect(geoapifyProvider.search("pizza")).rejects.toBeInstanceOf(PlacesUnavailableError);
+  });
+});
+
+describe("nearby com geocode em cache", () => {
+  it("restaurante e hotel no mesmo destino geocodificam uma vez", async () => {
+    vi.stubEnv("GEOAPIFY_API_KEY", "k");
+    const fn = vi.fn(async (url: string) => {
+      const body = url.includes("/v1/geocode/")
+        ? { results: [{ lat: -10, lon: -40 }] }
+        : { features: [] };
+      return new Response(JSON.stringify(body), { status: 200 });
+    });
+    vi.stubGlobal("fetch", fn);
+    await geoapifyProvider.nearby("Destino Cache Teste", "restaurant");
+    await geoapifyProvider.nearby("  destino cache teste ", "hotel");
+    const geocodes = fn.mock.calls.filter(([u]) => String(u).includes("/v1/geocode/"));
+    expect(geocodes).toHaveLength(1);
   });
 });

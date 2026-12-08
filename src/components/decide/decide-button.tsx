@@ -25,7 +25,12 @@ export function DecideButton({ items, kind }: { items: DecideItem[]; kind: ItemK
   const [shuffling, setShuffling] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  useEffect(() => () => void (timer.current && clearInterval(timer.current)), []);
+  function stop() {
+    if (timer.current) clearInterval(timer.current);
+    timer.current = null;
+  }
+
+  useEffect(() => stop, []);
 
   if (items.length === 0) return null;
 
@@ -67,7 +72,16 @@ export function DecideButton({ items, kind }: { items: DecideItem[]; kind: ItemK
         <Dices className="size-4" aria-hidden="true" />
         Decide por nós
       </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next);
+          if (!next) {
+            stop();
+            setShuffling(null);
+          }
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{TITLE[kind]}</DialogTitle>

@@ -1,12 +1,13 @@
 "use server";
 
+import { fieldErrorsOf } from "@/lib/trip-rules";
 import { createClient } from "@/lib/supabase/server";
 import { todayISO } from "@/lib/format";
 import { getSessionState } from "@/lib/profile";
 import { revalidateTrips } from "@/lib/revalidate";
 import { contributionSchema } from "@/lib/savings";
 
-export type ContributionFormState = { ok?: boolean; error?: string };
+export type ContributionFormState = { ok?: boolean; error?: string; fieldErrors?: Record<string, string> };
 
 const GENERIC = "Algo deu errado. Tente de novo.";
 
@@ -21,7 +22,7 @@ export async function addContribution(
     date: String(formData.get("date") ?? ""),
     note: String(formData.get("note") ?? ""),
   });
-  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  if (!parsed.success) return { fieldErrors: fieldErrorsOf(parsed.error) };
   const [supabase, { space }] = await Promise.all([createClient(), getSessionState()]);
   if (!space) return { error: GENERIC };
   // O trigger troca o space_id pelo da viagem.

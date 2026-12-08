@@ -30,3 +30,28 @@ describe("DecideButton", () => {
     expect(second).not.toBe(first);
   });
 });
+
+describe("DecideButton ao fechar", () => {
+  it("fechar no meio da animação limpa o intervalo do sorteio", async () => {
+    const { vi } = await import("vitest");
+    const { fireEvent } = await import("@testing-library/react");
+    vi.useFakeTimers();
+    const set = vi.spyOn(globalThis, "setInterval");
+    const clear = vi.spyOn(globalThis, "clearInterval");
+    try {
+      render(<DecideButton items={[item("1"), item("2"), item("3")]} kind="movie" />);
+      fireEvent.click(screen.getByRole("button", { name: "Decide por nós" }));
+      vi.advanceTimersByTime(150);
+      const id = set.mock.results.at(-1)?.value;
+      expect(id).toBeDefined();
+      expect(clear).not.toHaveBeenCalledWith(id);
+      fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+      // Sem avançar o relógio: o intervalo já tem que ter sido limpo.
+      expect(clear).toHaveBeenCalledWith(id);
+    } finally {
+      set.mockRestore();
+      clear.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+});

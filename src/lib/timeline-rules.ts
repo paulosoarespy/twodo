@@ -19,9 +19,14 @@ export type TimelineEvent =
 
 export type TimelineCursor = { date: string; created_at: string; id: string };
 
+/** Comparação crua de string (ordem de bytes), a mesma do Postgres para ISO e uuid; `localeCompare` ignora hífens e caixa. */
+function cmp(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 /** Ordem da linha do tempo: data, depois created_at, depois id, tudo decrescente. */
 function compare(a: TimelineCursor, b: TimelineCursor): number {
-  return b.date.localeCompare(a.date) || b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id);
+  return cmp(b.date, a.date) || cmp(b.created_at, a.created_at) || cmp(b.id, a.id);
 }
 
 /** O evento vem depois do cursor (é mais antigo na ordem da linha do tempo). */

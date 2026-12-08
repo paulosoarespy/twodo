@@ -22,11 +22,17 @@ export async function saveProfile(_prev: FormState, formData: FormData): Promise
 
   // No /perfil a pessoa já passou pelo onboarding: não mexe em onboarded_at.
   const isProfile = formData.get("mode") === "profile";
-  const { error } = await supabase
+  // Upsert: se a linha de profiles sumiu, o onboarding recria em vez de voltar ao início.
+  // O RLS só deixa gravar o próprio id; sem linha de volta, nada foi salvo.
+  const { data, error } = await supabase
     .from("profiles")
-    .update(isProfile ? parsed.data : { ...parsed.data, onboarded_at: new Date().toISOString() })
-    .eq("id", userId);
-  if (error) return { error: "Não foi possível salvar. Tente de novo." };
+    .upsert(
+      isProfile ? { id: userId, ...parsed.data } : { id: userId, ...parsed.data, onboarded_at: new Date().toISOString() },
+      { onConflict: "id" },
+    )
+    .select("id")
+    .maybeSingle();
+  if (error || !data) return { error: "Não foi possível salvar. Tente de novo." };
 
   redirect(isProfile ? "/" : safeNext(formData.get("next")?.toString()));
 }

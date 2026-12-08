@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 vi.mock("@/actions/savings", () => ({ addContribution: vi.fn(async () => ({})), deleteContribution: vi.fn() }));
 
@@ -48,5 +49,16 @@ describe("SavingsCard", () => {
   it("formulário de guardar dinheiro", () => {
     render(<SavingsCard tripId="t1" today="2026-12-07" viewerId="a" summary={summary(null)} contributions={[]} />);
     expect(screen.getByRole("button", { name: "Guardar dinheiro" })).toBeInTheDocument();
+  });
+});
+
+describe("SavingsCard com erro ao apagar", () => {
+  it("mostra a mensagem do servidor num alerta", async () => {
+    const { deleteContribution } = await import("@/actions/savings");
+    vi.mocked(deleteContribution).mockResolvedValueOnce({ error: "Só quem guardou pode apagar." });
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    render(<SavingsCard tripId="t1" today="2026-12-07" viewerId="a" summary={summary(100000)} contributions={contributions} />);
+    await userEvent.click(screen.getAllByRole("button", { name: "Apagar aporte" })[0]);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Só quem guardou pode apagar.");
   });
 });

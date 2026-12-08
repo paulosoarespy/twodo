@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionState } from "@/lib/profile";
 import { revalidateKind, revalidateTrips } from "@/lib/revalidate";
-import { tripSchema } from "@/lib/trip-rules";
+import { fieldErrorsOf, tripSchema } from "@/lib/trip-rules";
 import { placeInputSchema } from "@/lib/place-input";
 import type { PlaceResult } from "@/lib/places/types";
 
@@ -30,12 +30,7 @@ function parseTrip(formData: FormData) {
     notes: field("notes"),
   });
   if (parsed.success) return { data: parsed.data };
-  const fieldErrors: Record<string, string> = {};
-  for (const issue of parsed.error.issues) {
-    const key = String(issue.path[0] ?? "form");
-    fieldErrors[key === "lodging_cost" ? "lodging_cost" : key] ??= issue.message;
-  }
-  return { state: { error: parsed.error.issues[0].message, fieldErrors } satisfies TripFormState };
+  return { state: { fieldErrors: fieldErrorsOf(parsed.error) } satisfies TripFormState };
 }
 
 /** O autor (`created_by`) vem do `auth.uid()` no banco; o RLS confere. */
@@ -67,8 +62,9 @@ export async function updateTrip(tripId: string, _prev: TripFormState, formData:
 
 export async function deleteTrip(tripId: string): Promise<{ error?: string }> {
   const supabase = await createClient();
-  const { error } = await supabase.from("trips").delete().eq("id", tripId);
-  if (error) return { error: GENERIC };
+  // O RLS filtra sem erro: 0 linhas quer dizer que nada foi apagado.
+  const { data, error } = await supabase.from("trips").delete().eq("id", tripId).select("id");
+  if (error || !data?.length) return { error: "Não foi possível apagar." };
   revalidateTrips();
   redirect("/viagens");
 }
@@ -92,8 +88,13 @@ export async function linkItem(tripId: string, itemId: string): Promise<{ error?
 
 export async function unlinkItem(tripId: string, itemId: string): Promise<{ error?: string }> {
   const supabase = await createClient();
-  const { error } = await supabase.from("trip_items").delete().eq("trip_id", tripId).eq("item_id", itemId);
-  if (error) return { error: GENERIC };
+  const { data, error } = await supabase
+    .from("trip_items")
+    .delete()
+    .eq("trip_id", tripId)
+    .eq("item_id", itemId)
+    .select("item_id");
+  if (error || !data?.length) return { error: "Não foi possível tirar da viagem." };
   revalidateLink();
   return {};
 }

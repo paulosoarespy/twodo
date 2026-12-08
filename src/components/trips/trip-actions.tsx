@@ -24,6 +24,7 @@ import {
 export function TripActions({ tripId }: { tripId: string }) {
   const [confirm, setConfirm] = useState(false);
   const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
 
   return (
     <>
@@ -50,13 +51,18 @@ export function TripActions({ tripId }: { tripId: string }) {
             <AlertDialogAction
               variant="destructive"
               disabled={pending}
-              onClick={() => start(async () => void (await deleteTrip(tripId)))}
+              onClick={() => start(async () => setError((await deleteTrip(tripId))?.error ?? null))}
             >
               Apagar
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
     </>
   );
 }

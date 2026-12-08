@@ -33,7 +33,7 @@ function chain(result: unknown) {
   for (const m of ["select", "eq", "delete"]) c[m] = () => c;
   c.maybeSingle = async () => result;
   c.single = async () => result;
-  c.then = (r: (v: unknown) => unknown) => Promise.resolve({ error: null }).then(r);
+  c.then = (r: (v: unknown) => unknown) => Promise.resolve({ data: [{ id: "x" }], error: null }).then(r);
   return c;
 }
 

@@ -64,57 +64,46 @@ export function tripDays(start: string | null, end: string | null): number | nul
   return Math.round(ms / 86_400_000) + 1;
 }
 
-const optionalDate = z
-  .string()
-  .trim()
-  .optional()
-  .transform((v) => (v ? v : null))
-  .refine((v) => v == null || /^\d{4}-\d{2}-\d{2}$/.test(v), "Data inválida.");
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const opt = z.string().optional();
 
+/** Primeira mensagem de cada campo (para mostrar todos os erros de uma vez). */
+export function fieldErrorsOf(error: z.ZodError): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const issue of error.issues) out[String(issue.path[0] ?? "form")] ??= issue.message;
+  return out;
+}
+
+/**
+ * Todas as checagens ficam num `superRefine` sobre strings soltas: assim um erro
+ * (ex.: custo inválido) não impede que os outros (ex.: datas) apareçam juntos.
+ */
 export const tripSchema = z
-  .object({
-    destination: z.string().trim().min(1, "Para onde vocês vão?").max(120, "Use até 120 caracteres."),
-    start_date: optionalDate,
-    end_date: optionalDate,
-    lodging_cost: z
-      .string()
-      .optional()
-      .transform((v, ctx) => {
-        const cents = parseBRL(v ?? "");
-        if (cents === "invalid") {
-          ctx.addIssue({ code: "custom", message: "Valor inválido." });
-          return z.NEVER;
-        }
-        return cents;
-      }),
-    savings_goal: z
-      .string()
-      .optional()
-      .transform((v, ctx) => {
-        const cents = parseBRL(v ?? "");
-        if (cents === "invalid" || cents === 0) {
-          ctx.addIssue({ code: "custom", message: "Valor inválido." });
-          return z.NEVER;
-        }
-        return cents;
-      }),
-    notes: z
-      .string()
-      .trim()
-      .max(1000, "Use até 1000 caracteres nas notas.")
-      .optional()
-      .transform((v) => (v ? v : null)),
-  })
+  .object({ destination: opt, start_date: opt, end_date: opt, lodging_cost: opt, savings_goal: opt, notes: opt })
   .superRefine((v, ctx) => {
-    if (v.end_date && !v.start_date)
-      ctx.addIssue({ code: "custom", path: ["start_date"], message: "Informe a ida." });
-    else if (v.end_date && v.start_date && v.end_date < v.start_date)
-      ctx.addIssue({ code: "custom", path: ["end_date"], message: "A volta é antes da ida." });
+    const add = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
+    const destination = (v.destination ?? "").trim();
+    if (!destination) add("destination", "Para onde vocês vão?");
+    else if (destination.length > 120) add("destination", "Use até 120 caracteres.");
+    const start = v.start_date?.trim() || null;
+    const end = v.end_date?.trim() || null;
+    if (start && !DATE_RE.test(start)) add("start_date", "Data inválida.");
+    if (end && !DATE_RE.test(end)) add("end_date", "Data inválida.");
+    if (end && !start) add("start_date", "Informe a ida.");
+    else if (start && end && DATE_RE.test(start) && DATE_RE.test(end) && end < start)
+      add("end_date", "A volta é antes da ida.");
+    if (parseBRL(v.lodging_cost ?? "") === "invalid") add("lodging_cost", "Valor inválido.");
+    const goal = parseBRL(v.savings_goal ?? "");
+    if (goal === "invalid" || goal === 0) add("savings_goal", "Valor inválido.");
+    if ((v.notes ?? "").trim().length > 1000) add("notes", "Use até 1000 caracteres nas notas.");
   })
-  .transform(({ lodging_cost, savings_goal, ...rest }) => ({
-    ...rest,
-    lodging_cost_cents: lodging_cost,
-    savings_goal_cents: savings_goal,
+  .transform((v) => ({
+    destination: (v.destination ?? "").trim(),
+    start_date: v.start_date?.trim() || null,
+    end_date: v.end_date?.trim() || null,
+    notes: v.notes?.trim() || null,
+    lodging_cost_cents: parseBRL(v.lodging_cost ?? "") as number | null,
+    savings_goal_cents: parseBRL(v.savings_goal ?? "") as number | null,
   }));
 
 export type TripInput = z.infer<typeof tripSchema>;

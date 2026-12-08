@@ -47,13 +47,13 @@ describe("addContribution", () => {
 
   it("valor inválido não grava", async () => {
     const r = await addContribution("t1", {}, form({ amount: "abc", date: "2026-12-07" }));
-    expect(r.error).toBe("Valor inválido.");
+    expect(r.fieldErrors?.amount).toBe("Valor inválido.");
     expect(inserted).toBeNull();
   });
 
   it("data no futuro não grava", async () => {
     const r = await addContribution("t1", {}, form({ amount: "10", date: "2026-12-08" }));
-    expect(r.error).toBe("A data não pode ser no futuro.");
+    expect(r.fieldErrors?.date).toBe("A data não pode ser no futuro.");
     expect(inserted).toBeNull();
   });
 });
@@ -64,5 +64,13 @@ describe("deleteContribution", () => {
   });
   it("aporte de outro membro (RLS não apaga nada) devolve erro", async () => {
     await expect(deleteContribution("other")).resolves.toEqual({ error: "Só quem guardou pode apagar." });
+  });
+});
+
+describe("addContribution com vários erros", () => {
+  it("devolve valor e data juntos", async () => {
+    const r = await addContribution("t", {}, form({ amount: "0", date: "2026-12-08" }));
+    expect(r.fieldErrors).toMatchObject({ amount: "Valor inválido.", date: "A data não pode ser no futuro." });
+    expect(inserted).toBeNull();
   });
 });

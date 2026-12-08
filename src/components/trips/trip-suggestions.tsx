@@ -18,7 +18,7 @@ export async function TripSuggestions({ trip }: { trip: TripDetail }) {
       restaurants={restaurants.ok ? restaurants.results : []}
       hotels={hotels.ok ? hotels.results : []}
       linkedIds={trip.restaurants.flatMap((r) => (r.external_id ? [r.external_id] : []))}
-      lodgingName={trip.lodging_name}
+      lodgingUrl={trip.lodging_url}
       attribution={placesAttribution()}
     />
   );

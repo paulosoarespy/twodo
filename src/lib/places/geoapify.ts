@@ -111,21 +111,42 @@ async function getJson(url: string): Promise<unknown> {
   return res.json();
 }
 
-async function nearby(destination: string, category: NearbyCategory): Promise<PlaceResult[]> {
-  const key = process.env.GEOAPIFY_API_KEY;
-  if (!key) throw new PlacesUnavailableError("GEOAPIFY_API_KEY ausente");
+type Point = { lat?: number; lon?: number } | undefined;
 
+/** Geocode do destino guardado por 1 hora na instância: restaurantes e hotéis do mesmo destino geocodificam uma vez. */
+const GEOCODE_TTL_MS = 60 * 60 * 1000;
+const geocodeCache = new Map<string, { at: number; point: Promise<Point> }>();
+
+/** Só para testes: cada teste começa sem geocode guardado. */
+export function clearGeocodeCache(): void {
+  geocodeCache.clear();
+}
+
+function geocode(destination: string, key: string): Promise<Point> {
+  const norm = destination.trim().toLowerCase().replace(/\s+/g, " ");
+  const hit = geocodeCache.get(norm);
+  if (hit && Date.now() - hit.at < GEOCODE_TTL_MS) return hit.point;
   // Sem filtro de país: viagem pode ser fora do Brasil.
-  const geo = (await getJson(
+  const point = getJson(
     `https://api.geoapify.com/v1/geocode/search?${new URLSearchParams({
-      text: destination,
+      text: destination.trim(),
       limit: "1",
       lang: "pt",
       format: "json",
       apiKey: key,
     })}`,
-  )) as { results?: { lat?: number; lon?: number }[] };
-  const point = geo.results?.[0];
+  ).then((geo) => (geo as { results?: Point[] }).results?.[0]);
+  // Falha não fica em cache.
+  point.catch(() => geocodeCache.delete(norm));
+  geocodeCache.set(norm, { at: Date.now(), point });
+  return point;
+}
+
+async function nearby(destination: string, category: NearbyCategory): Promise<PlaceResult[]> {
+  const key = process.env.GEOAPIFY_API_KEY;
+  if (!key) throw new PlacesUnavailableError("GEOAPIFY_API_KEY ausente");
+
+  const point = await geocode(destination, key);
   if (typeof point?.lat !== "number" || typeof point?.lon !== "number") return [];
 
   const body = (await getJson(

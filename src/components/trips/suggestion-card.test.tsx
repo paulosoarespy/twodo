@@ -58,7 +58,7 @@ describe("SuggestionCard", () => {
 describe("SuggestionsPanel", () => {
   it("sem resultados mostra a mensagem do destino", () => {
     render(
-      <SuggestionsPanel tripId="t1" restaurants={[]} hotels={[]} linkedIds={[]} lodgingName={null} attribution={null} />,
+      <SuggestionsPanel tripId="t1" restaurants={[]} hotels={[]} linkedIds={[]} lodgingUrl={null} attribution={null} />,
     );
     expect(screen.getByText("Não achamos sugestões para esse destino.")).toBeInTheDocument();
   });
@@ -70,7 +70,7 @@ describe("SuggestionsPanel", () => {
         restaurants={[place("p1", "Cantina user_a")]}
         hotels={[place("h1", "Hotel user_b", "Hotel")]}
         linkedIds={[]}
-        lodgingName="Hotel user_b"
+        lodgingUrl="https://www.google.com/maps/search/?api=1&query=1,2"
         attribution="Dados © OpenStreetMap"
       />,
     );

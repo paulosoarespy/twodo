@@ -96,3 +96,13 @@ describe("groupByMonth", () => {
     expect(g.label).toBe("Março de 2027");
   });
 });
+
+describe("ordem igual à do banco", () => {
+  it("empate de data e created_at desempata pelo id em ordem de bytes (decrescente)", () => {
+    const t = "2026-12-01T10:00:00Z";
+    const ids = ["0a-1", "0a1", "A1", "b1", "a1"];
+    const { events } = mergeTimeline(ids.map((id) => entry(id, "2026-12-01", t)), [], 30);
+    const bytes = [...ids].sort((x, y) => (x < y ? 1 : x > y ? -1 : 0));
+    expect(events.map((e) => e.id)).toEqual(bytes);
+  });
+});

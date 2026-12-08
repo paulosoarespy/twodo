@@ -11,12 +11,12 @@ Se algo neste chat contradiz o `decisions.md`, o arquivo vence. Pergunte antes d
 ## Método de trabalho
 - **00-princípios** é a sessão central. Ali se registram ideias, features e bugs, se valida o que foi construído e se planeja cada etapa. Todos os forks saem dela.
 - Cada etapa (`01-setup`, `02-auth`, `03-restaurantes`...) é um **fork** do princípios e trabalha numa **branch de mesmo nome**.
-- **Planejar** (no princípios): usar a skill `superpowers:writing-plans`. Todo plano termina com uma tarefa final de verificação (lint, typecheck, testes, build), registro no `decisions.md`, commit e push da branch. O fork **não abre PR**: termina informando ao usuário o nome da branch enviada, e o usuário abre o PR e faz o merge.
+- **Planejar** (no princípios): usar a skill `superpowers:writing-plans`. Todo plano termina com uma tarefa final de verificação (lint, typecheck, testes, build), registro no `decisions.md`, commit, push da branch e **abertura do PR com `gh pr create`** (sem atribuição ao Claude). O fork termina mandando ao usuário o link do PR; o merge é do usuário.
 - **Executar** (no fork): usar a skill `superpowers:executing-plans` sobre o plano gerado.
 - **Ao concluir uma etapa:**
   1. Registrar no `decisions.md` o que foi decidido/mudado.
-  2. Commit e **push da branch** para o GitHub, e o Claude **informa o nome da branch** ao usuário. O usuário abre o PR e faz o merge na `main`; o Claude não abre PR nem faz merge.
-  3. PRs e commits ficam no nome do usuário: sem `Co-Authored-By: Claude` nos commits.
+  2. Commit e **push da branch** para o GitHub, e o Claude **abre o PR com `gh pr create`**, na conta do usuário (o `gh` está logado como ele). O usuário revisa e faz o merge na `main`; o Claude nunca faz merge.
+  3. PRs e commits ficam no nome do usuário: sem `Co-Authored-By: Claude` nos commits e sem "Generated with Claude Code" no PR.
   4. Voltar ao princípios para a próxima etapa.
 - Nunca trabalhar direto na `main`.
 

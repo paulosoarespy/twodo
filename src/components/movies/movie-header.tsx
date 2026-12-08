@@ -19,7 +19,7 @@ export function MovieHeader({ item }: { item: MovieDetail }) {
       <MoviePoster src={item.image_url} className="w-28" sizes="112px" />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex items-start gap-1">
-          <h1 className="flex-1 font-serif text-3xl italic">{item.title}</h1>
+          <h1 className="flex-1 text-title-1">{item.title}</h1>
           <MovieActions itemId={item.id} status={item.status} />
         </div>
         {info && <p className="text-sm text-muted-foreground">{info}</p>}

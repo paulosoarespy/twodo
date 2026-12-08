@@ -20,7 +20,7 @@ async function Trips() {
   return (
     <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
       <header className="flex items-center justify-between">
-        <h1 className="font-serif text-4xl italic">Viagens</h1>
+        <h1 className="text-title-1">Viagens</h1>
         <Link href="/viagens/nova" className={buttonVariants({ size: "sm" })}>
           Nova viagem
         </Link>

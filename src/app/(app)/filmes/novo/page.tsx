@@ -11,7 +11,7 @@ async function NewMovie() {
       <Link href="/filmes" className="text-sm text-muted-foreground">
         ← Filmes
       </Link>
-      <h1 className="font-serif text-4xl italic">Adicionar filme</h1>
+      <h1 className="text-title-1">Adicionar filme</h1>
       <MovieSearch />
     </main>
   );

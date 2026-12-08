@@ -30,7 +30,7 @@ async function Trip({ params }: PageProps<"/viagens/[id]">) {
       </Link>
       <header className="flex flex-col gap-2">
         <div className="flex items-start gap-1">
-          <h1 className="flex-1 font-serif text-3xl italic">{trip.destination}</h1>
+          <h1 className="flex-1 text-title-1">{trip.destination}</h1>
           <TripActions tripId={trip.id} />
         </div>
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">

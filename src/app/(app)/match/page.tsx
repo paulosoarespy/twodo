@@ -15,7 +15,7 @@ async function Match({ searchParams }: PageProps<"/match">) {
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
-      <h1 className="font-serif text-4xl italic">Match</h1>
+      <h1 className="text-title-1">Match</h1>
       <nav aria-label="Tipos" className="flex gap-1 overflow-x-auto text-sm">
         {MATCH_KINDS.map((k) => (
           <Link
@@ -39,11 +39,11 @@ async function Match({ searchParams }: PageProps<"/match">) {
       ) : (
         <>
           <section className="flex flex-col gap-2">
-            <h2 className="font-serif text-2xl italic">Para escolher</h2>
+            <h2 className="text-title-2">Para escolher</h2>
             <SwipeDeck key={kind} kind={kind} items={queue.map(toDeckItem)} />
           </section>
           <section className="flex flex-col gap-2">
-            <h2 className="font-serif text-2xl italic">Deu match</h2>
+            <h2 className="text-title-2">Deu match</h2>
             {matches.length === 0 ? (
               <p className="text-sm text-muted-foreground">Nenhum match ainda.</p>
             ) : (

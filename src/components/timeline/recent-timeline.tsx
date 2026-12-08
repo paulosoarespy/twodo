@@ -9,7 +9,7 @@ export async function RecentTimeline() {
   return (
     <section className="flex w-full max-w-md flex-col gap-2">
       <div className="flex items-baseline justify-between">
-        <h2 className="font-serif text-2xl italic">Linha do tempo</h2>
+        <h2 className="text-title-2">Linha do tempo</h2>
         <Link href="/linha-do-tempo" className="text-sm font-semibold text-primary-strong hover:underline">
           Ver tudo
         </Link>

@@ -27,7 +27,7 @@ async function Home() {
           b={partner ? { shape: partner.shape, color: authorColor(partner.color) } : undefined}
         />
       </Link>
-      <h1 className="font-serif text-4xl italic">Olá, {profile?.display_name}</h1>
+      <h1 className="text-title-1">Olá, {profile?.display_name}</h1>
       {space && !partner && (
         <InviteCard url={`${origin}/convite/${space.invite_code}`} code={space.invite_code} />
       )}

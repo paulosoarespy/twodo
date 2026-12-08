@@ -54,7 +54,7 @@ export function SwipeDeck({ items, kind }: { items: DeckItem[]; kind: ItemKind }
             // eslint-disable-next-line @next/next/no-img-element
             <img src={current.image_url} alt="" className="max-h-72 rounded-lg object-cover" />
           )}
-          <h3 className="font-serif text-3xl italic">{current.title}</h3>
+          <h3 className="text-title-1">{current.title}</h3>
           {current.subtitle && <p className="text-sm text-muted-foreground">{current.subtitle}</p>}
           <div className="flex gap-3">
             <Button variant="outline" size="lg" onClick={() => choose("pass")}>
@@ -82,7 +82,7 @@ export function SwipeDeck({ items, kind }: { items: DeckItem[]; kind: ItemKind }
           <DialogHeader>
             <DialogTitle>Deu match!</DialogTitle>
           </DialogHeader>
-          <p className="text-center font-serif text-3xl italic">{match?.title}</p>
+          <p className="text-center text-title-1">{match?.title}</p>
           {match && (
             <Link href={`${kindPath(kind)}/${match.id}`} className={buttonVariants({ className: "self-center" })}>
               Ver

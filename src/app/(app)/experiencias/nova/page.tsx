@@ -11,7 +11,7 @@ async function NewExperience() {
       <Link href="/experiencias" className="text-sm text-muted-foreground">
         ← Experiências
       </Link>
-      <h1 className="font-serif text-4xl italic">Nova experiência</h1>
+      <h1 className="text-title-1">Nova experiência</h1>
       <ExperienceForm />
     </main>
   );

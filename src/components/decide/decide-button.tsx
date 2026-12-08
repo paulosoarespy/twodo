@@ -93,11 +93,11 @@ export function DecideButton({ items, kind }: { items: DecideItem[]; kind: ItemK
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={picked.image_url} alt="" className="max-h-56 rounded-lg object-cover" />
                 )}
-                <h3 className="font-serif text-3xl italic">{picked.title}</h3>
+                <h3 className="text-title-1">{picked.title}</h3>
                 {picked.subtitle && <p className="text-sm text-muted-foreground">{picked.subtitle}</p>}
               </>
             ) : (
-              <p className="font-serif text-3xl italic text-muted-foreground">{shuffling ?? "…"}</p>
+              <p className="text-title-1 text-muted-foreground">{shuffling ?? "…"}</p>
             )}
           </div>
           <div className="flex justify-center gap-2">

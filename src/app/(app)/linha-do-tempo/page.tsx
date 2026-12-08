@@ -15,7 +15,7 @@ async function Timeline({ searchParams }: PageProps<"/linha-do-tempo">) {
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
-      <h1 className="font-serif text-4xl italic">Linha do tempo</h1>
+      <h1 className="text-title-1">Linha do tempo</h1>
       {groups.length === 0 ? (
         <p className="py-12 text-center text-sm text-muted-foreground">
           Nada por aqui ainda. Registrem uma visita, um filme ou uma experiência.

@@ -4,7 +4,7 @@
  * --primary e a escala --user-* são sobrescritas em runtime pela cor do usuário logado (ver theme.ts).
  */
 
-/* Fontes carregadas por next/font/google em src/app/layout.tsx (--font-instrument-*). */
+/* Fonte Inter variável carregada por next/font/google em src/app/layout.tsx (--font-inter). */
 
 :root {
   /* Azul (personagem hexágono) */
@@ -74,17 +74,20 @@
   --destructive: var(--status-perigo);
 
   /* Tipografia */
-  --font-serif: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
-  --font-sans: var(--font-instrument-sans), "Instrument Sans", system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
 
   /* Raios: definidos no @theme do globals.css (rounded-lg 16 botão/input, rounded-xl 20 card, rounded-full chip). */
 }
 
-/* Escala tipográfica */
-.text-display { font: italic 400 56px/60px var(--font-serif); }
-.text-title-1 { font: italic 400 40px/44px var(--font-serif); }
-.text-title-2 { font: 600 28px/34px var(--font-sans); }
-.text-title-3 { font: 600 20px/28px var(--font-sans); }
-.text-body    { font: 400 16px/24px var(--font-sans); }
-.text-small   { font: 400 14px/20px var(--font-sans); }
-.text-caption { font: 500 12px/16px var(--font-sans); text-transform: uppercase; letter-spacing: 0.04em; }
+/* Escala tipográfica v2 (Inter). Mínimo de 16 px, exceto título e sublegenda de card. */
+.text-display     { font: 700 40px/44px var(--font-sans); letter-spacing: -0.02em; }
+.text-title-1     { font: 700 32px/36px var(--font-sans); letter-spacing: -0.02em; }
+.text-title-2     { font: 600 24px/28px var(--font-sans); letter-spacing: -0.01em; }
+.text-title-3     { font: 600 18px/24px var(--font-sans); letter-spacing: -0.005em; }
+.text-body        { font: 400 16px/24px var(--font-sans); }
+.text-body-strong { font: 600 16px/24px var(--font-sans); }
+.text-small       { font: 400 14px/20px var(--font-sans); }
+.text-meta        { font: 500 13px/18px var(--font-sans); }
+/* Só para título e sublegenda de card. */
+.text-card-title  { font: 600 15px/20px var(--font-sans); letter-spacing: -0.01em; }
+.text-legenda     { font: 500 12px/16px var(--font-sans); }

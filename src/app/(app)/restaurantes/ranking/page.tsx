@@ -20,7 +20,7 @@ async function Ranking({ searchParams }: PageProps<"/restaurantes/ranking">) {
       <Link href="/restaurantes?aba=fomos" className="text-sm text-muted-foreground">
         ← Restaurantes
       </Link>
-      <h1 className="font-serif text-4xl italic">Ranking</h1>
+      <h1 className="text-title-1">Ranking</h1>
       <TagFilter tags={tags} active={active} basePath="/restaurantes/ranking" />
       <RankingPodium items={items.slice(0, 3)} />
       <RankingList items={items.slice(3)} start={items.length > 0 ? 3 : 0} />

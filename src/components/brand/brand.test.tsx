@@ -1,3 +1,4 @@
+import { EXPRESSIONS } from "@/lib/avatar-shapes";
 import { render } from "@testing-library/react";
 import { Avatar } from "./avatar";
 import { PairMark } from "./pair-mark";
@@ -45,5 +46,17 @@ describe("Wordmark", () => {
   it("usa a cor do texto", () => {
     const { container } = render(<Wordmark />);
     expect(container.querySelector('[fill="currentColor"]')).not.toBeNull();
+  });
+});
+
+describe("expressões do personagem", () => {
+  it("usa os olhos da expressão pedida", () => {
+    const { container } = render(<Avatar shape="flor" color="#FF2FD0" expression="feliz" />);
+    expect(container.querySelectorAll("path")[1].getAttribute("d")).toBe(EXPRESSIONS.feliz);
+  });
+
+  it("sem expressão, usa o neutro", () => {
+    const { container } = render(<Avatar shape="flor" color="#FF2FD0" />);
+    expect(container.querySelectorAll("path")[1].getAttribute("d")).toBe(EXPRESSIONS.neutro);
   });
 });

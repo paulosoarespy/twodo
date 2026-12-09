@@ -178,6 +178,57 @@ export type Database = {
           },
         ]
       }
+      match_seen: {
+        Row: {
+          item_id: string
+          seen_at: string
+          space_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          item_id: string
+          seen_at?: string
+          space_id: string
+          user_id?: string
+        }
+        Update: {
+          item_id?: string
+          seen_at?: string
+          space_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_seen_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "item_stats"
+            referencedColumns: ["item_id"]
+          },
+          {
+            foreignKeyName: "match_seen_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_seen_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_seen_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_kind: string
@@ -627,6 +678,7 @@ export type Database = {
           old_path: string
         }[]
       }
+      mark_matches_seen: { Args: { p_item_ids: string[] }; Returns: undefined }
       photo_space_id: { Args: { p_name: string }; Returns: string }
       rating_authors: { Args: { p_item_id: string }; Returns: string[] }
       rating_authors_many: {
@@ -667,6 +719,32 @@ export type Database = {
       swipe: { Args: { p_choice: string; p_item_id: string }; Returns: boolean }
       swipe_queue: {
         Args: { p_kind: string }
+        Returns: {
+          created_at: string
+          created_by: string | null
+          external_id: string | null
+          favorite: boolean
+          id: string
+          image_url: string | null
+          kind: string
+          metadata: NonNullable<Json>
+          rewatch: boolean
+          source: string
+          space_id: string
+          status: string
+          tags: string[]
+          title: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "items"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      unseen_matches: {
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           created_by: string | null

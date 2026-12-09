@@ -57,6 +57,7 @@ beforeEach(() => {
           },
         };
       if (table === "item_stats") return chain({ data: { visit_count: 1 } });
+      if (table === "entry_photos") return { select: () => ({ eq: async () => ({ data: [] }) }) };
       return {
         upsert: async (row: unknown) => {
           upserted = row;

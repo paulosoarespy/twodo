@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { photoPath, validatePhoto } from "./photos";
+import { fitWithin, photoPath, validatePhoto } from "./photos";
 
 const MSG = "Foto até 5 MB (JPG, PNG, WEBP ou HEIC)";
 const file = (size: number, type: string) => new File([new Uint8Array(size)], "f", { type });
@@ -19,7 +19,17 @@ describe("validatePhoto", () => {
 });
 
 describe("photoPath", () => {
-  it("monta espaço/item/uuid.ext", () => {
-    expect(photoPath("s", "i", "jpg")).toMatch(/^s\/i\/[0-9a-f-]{36}\.jpg$/);
+  it("monta espaço/item/visita/uuid.ext", () => {
+    expect(photoPath("s", "i", "e", "webp")).toMatch(/^s\/i\/e\/[0-9a-f-]{36}\.webp$/);
+  });
+});
+
+describe("fitWithin", () => {
+  it("reduz o lado maior para o limite, mantendo a proporção", () => {
+    expect(fitWithin(4032, 3024, 1600)).toEqual({ width: 1600, height: 1200 });
+    expect(fitWithin(3024, 4032, 1600)).toEqual({ width: 1200, height: 1600 });
+  });
+  it("não aumenta foto pequena", () => {
+    expect(fitWithin(800, 600, 1600)).toEqual({ width: 800, height: 600 });
   });
 });

@@ -5,73 +5,133 @@ import { createClient } from "@/lib/supabase/server";
 import { todayISO } from "@/lib/format";
 import { PHOTO_BUCKET } from "@/lib/items";
 import { photoExt, photoPath, validatePhoto } from "@/lib/photos";
-import { entrySchema } from "@/lib/validation";
+import { entryNoteSchema, visitSchema } from "@/lib/validation";
 
-export type EntryFormState = { error?: string; ok?: boolean };
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const GONE = "Essa visita não existe mais.";
+const PARTNER_CONTENT =
+  "Essa visita tem comentário ou foto da outra pessoa. Ela precisa apagar o que colocou antes.";
 
-export async function addEntry(
-  itemId: string,
-  _prev: EntryFormState,
-  formData: FormData,
-): Promise<EntryFormState> {
+type Kind = { kind: string } | { kind: string }[] | null;
+const kindOf = (item: Kind) => (Array.isArray(item) ? item[0]?.kind : item?.kind);
+
+/** Registra a visita (data e ponto negativo) e devolve o id. Comentário e fotos vêm depois. */
+export async function addEntry(itemId: string, date: string, negative: boolean): Promise<{ id?: string; error?: string }> {
   // Tolerância de 1 dia para fusos diferentes do de São Paulo.
   const tomorrow = todayISO(new Date(Date.now() + 24 * 3600 * 1000));
-  const parsed = entrySchema(tomorrow).safeParse({
-    date: formData.get("date") ?? "",
-    dish: formData.get("dish") ?? "",
-    note: formData.get("note") ?? "",
-    negative: formData.get("negative") === "on",
-  });
+  const parsed = visitSchema(tomorrow).safeParse({ date, negative });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
-
-  const photo = formData.get("photo");
-  const file = photo instanceof File && photo.size > 0 ? photo : null;
-  const photoError = validatePhoto(file);
-  if (photoError) return { error: photoError };
+  if (!UUID.test(itemId)) return { error: "Item não encontrado." };
 
   const supabase = await createClient();
-  const { data: item } = await supabase
-    .from("items")
-    .select("id, space_id, kind")
-    .eq("id", itemId)
-    .maybeSingle();
+  const { data: item } = await supabase.from("items").select("id, space_id, kind").eq("id", itemId).maybeSingle();
   if (!item) return { error: "Item não encontrado." };
 
-  let path: string | null = null;
-  if (file) {
-    path = photoPath(item.space_id, item.id, photoExt(file.type));
-    const { error } = await supabase.storage
-      .from(PHOTO_BUCKET)
-      .upload(path, file, { contentType: file.type });
-    if (error) return { error: "Não foi possível enviar a foto. Tente de novo." };
-  }
-
-  const { error } = await supabase.from("entries").insert({
-    item_id: item.id,
-    space_id: item.space_id,
-    ...parsed.data,
-    photo_path: path,
-  });
-  if (error) {
-    if (path) await supabase.storage.from(PHOTO_BUCKET).remove([path]);
-    return { error: "Não foi possível salvar a visita. Tente de novo." };
-  }
-
-  revalidateKind(item.kind);
-  return { ok: true };
-}
-
-export async function deleteEntry(entryId: string): Promise<EntryFormState> {
-  const supabase = await createClient();
   const { data, error } = await supabase
     .from("entries")
-    .delete()
+    .insert({ item_id: item.id, space_id: item.space_id, date: parsed.data.date, negative: parsed.data.negative })
+    .select("id")
+    .single();
+  if (error || !data) return { error: "Não foi possível salvar a visita. Tente de novo." };
+  revalidateKind(item.kind);
+  return { id: data.id };
+}
+
+/** Cria, edita ou (vazio) apaga o comentário da pessoa logada na visita. */
+export async function saveEntryNote(entryId: string, input: { note?: string; dish?: string }): Promise<{ error?: string }> {
+  const parsed = entryNoteSchema.safeParse(input ?? {});
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  if (!UUID.test(entryId)) return { error: GONE };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("save_entry_note", {
+    p_entry_id: entryId,
+    p_note: parsed.data.note,
+    p_dish: parsed.data.dish,
+  });
+  if (error) return { error: error.message.includes("entry_not_found") ? GONE : "Não foi possível salvar o comentário. Tente de novo." };
+  const { data: entry } = await supabase.from("entries").select("item:items(kind)").eq("id", entryId).maybeSingle();
+  revalidateKind(kindOf(entry?.item as Kind));
+  return {};
+}
+
+/**
+ * Envia as fotos (campo `photos`) da pessoa logada para a visita, uma a uma.
+ * Uma que falha vai para `failed` pelo nome do arquivo, sem desfazer as outras.
+ */
+export async function addEntryPhotos(
+  entryId: string,
+  formData: FormData,
+): Promise<{ saved: number; failed: string[]; error?: string }> {
+  const files = formData.getAll("photos").filter((f): f is File => f instanceof File && f.size > 0);
+  if (!UUID.test(entryId)) return { saved: 0, failed: files.map((f) => f.name), error: GONE };
+
+  const supabase = await createClient();
+  const { data: entry } = await supabase
+    .from("entries")
+    .select("id, item_id, space_id, item:items(kind)")
     .eq("id", entryId)
-    .select("photo_path, item_id");
-  if (error || !data?.length) return { error: "Não foi possível apagar a visita." };
-  const path = data[0].photo_path;
-  if (path) await supabase.storage.from(PHOTO_BUCKET).remove([path]);
-  const { data: item } = await supabase.from("items").select("kind").eq("id", data[0].item_id).maybeSingle();
-  revalidateKind(item?.kind);
+    .maybeSingle();
+  if (!entry) return { saved: 0, failed: files.map((f) => f.name), error: GONE };
+
+  let saved = 0;
+  const failed: string[] = [];
+  for (const file of files) {
+    if (validatePhoto(file)) {
+      failed.push(file.name);
+      continue;
+    }
+    const path = photoPath(entry.space_id, entry.item_id, entry.id, photoExt(file.type));
+    const { error: upError } = await supabase.storage.from(PHOTO_BUCKET).upload(path, file, { contentType: file.type });
+    if (upError) {
+      failed.push(file.name);
+      continue;
+    }
+    const { error } = await supabase.from("entry_photos").insert({ entry_id: entry.id, space_id: entry.space_id, path });
+    if (error) {
+      await supabase.storage.from(PHOTO_BUCKET).remove([path]);
+      failed.push(file.name);
+      continue;
+    }
+    saved++;
+  }
+  if (saved > 0) revalidateKind(kindOf(entry.item as Kind));
+  return { saved, failed };
+}
+
+/** Apaga uma foto da pessoa logada (a RLS só deixa apagar as próprias). */
+export async function deleteEntryPhoto(photoId: string): Promise<{ error?: string }> {
+  if (!UUID.test(photoId)) return { error: "Foto não encontrada." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("entry_photos").delete().eq("id", photoId).select("path, entry_id");
+  if (error || !data?.length) return { error: "Não foi possível apagar a foto." };
+  await supabase.storage.from(PHOTO_BUCKET).remove(data.map((p) => p.path));
+  const { data: entry } = await supabase.from("entries").select("item:items(kind)").eq("id", data[0].entry_id).maybeSingle();
+  revalidateKind(kindOf(entry?.item as Kind));
+  return {};
+}
+
+/**
+ * Apaga a visita (só quem registrou) e as fotos dela no Storage.
+ * Com comentário ou foto da outra pessoa, o banco recusa.
+ */
+export async function deleteEntry(entryId: string): Promise<{ error?: string }> {
+  if (!UUID.test(entryId)) return { error: GONE };
+  const supabase = await createClient();
+  const [{ data: entry }, { data: photos }] = await Promise.all([
+    supabase.from("entries").select("id, item:items(kind)").eq("id", entryId).maybeSingle(),
+    supabase.from("entry_photos").select("path").eq("entry_id", entryId),
+  ]);
+  if (!entry) return { error: GONE };
+
+  const { data, error } = await supabase.from("entries").delete().eq("id", entryId).select("id");
+  if (error) return { error: "Não foi possível apagar a visita." };
+  if (!data?.length) {
+    const { data: partner } = await supabase.rpc("entry_has_partner_content", { p_entry_id: entryId });
+    return { error: partner ? PARTNER_CONTENT : "Só quem registrou a visita pode apagar." };
+  }
+  const paths = (photos ?? []).map((p) => p.path);
+  if (paths.length) await supabase.storage.from(PHOTO_BUCKET).remove(paths);
+  revalidateKind(kindOf(entry.item as Kind));
   return {};
 }

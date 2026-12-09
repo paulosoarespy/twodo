@@ -14,6 +14,16 @@ export function photoExt(type: string): string {
   return { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic" }[type] ?? "jpg";
 }
 
-export function photoPath(spaceId: string, itemId: string, ext: string): string {
-  return `${spaceId}/${itemId}/${crypto.randomUUID()}.${ext}`;
+/** Caminho da foto no bucket: `<espaço>/<item>/<visita>/<uuid>.<ext>`. */
+export function photoPath(spaceId: string, itemId: string, entryId: string, ext: string): string {
+  return `${spaceId}/${itemId}/${entryId}/${crypto.randomUUID()}.${ext}`;
 }
+
+/** Tamanho que cabe em `max` no lado maior, sem aumentar foto pequena. */
+export function fitWithin(width: number, height: number, max: number): { width: number; height: number } {
+  const scale = Math.min(1, max / Math.max(width, height));
+  return { width: Math.round(width * scale), height: Math.round(height * scale) };
+}
+
+/** Até 10 fotos por pessoa por visita (o banco também confere). */
+export const PHOTOS_PER_PERSON = 10;

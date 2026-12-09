@@ -111,6 +111,31 @@ describe("MovieSearch", () => {
     expect(screen.getByRole("button", { name: "Quero ver Matrix" })).toBeInTheDocument();
   });
 
+  it("falha de rede ao adicionar volta o botão com aviso, sem derrubar a tela", async () => {
+    quickAddMovie.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    render(<MovieSearch trending={[film("603", "Matrix")]} />);
+    await userEvent.click(screen.getByRole("button", { name: "Quero ver Matrix" }));
+    expect(await screen.findByText("Sem conexão. Tente de novo.")).toBeInTheDocument();
+    quickAddMovie.mockResolvedValue({ id: "m3" });
+    await userEvent.click(screen.getByRole("button", { name: "Quero ver Matrix" }));
+    expect(quickAddMovie).toHaveBeenCalledTimes(2);
+  });
+
+  it("Em alta ainda carregando não segura o campo de busca", () => {
+    render(<MovieSearch trending={new Promise<never>(() => {})} />);
+    expect(box()).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Em alta" })).toBeNull();
+  });
+
+  it("Em alta chega depois, por promessa", async () => {
+    const trending = Promise.resolve([film("1", "Depois user_a")]);
+    await act(async () => {
+      render(<MovieSearch trending={trending} />);
+    });
+    expect(await screen.findByText("Depois user_a")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Em alta" })).toBeInTheDocument();
+  });
+
   it("tocar no filme fora da lista adiciona em Quero ver e abre a tela dele", async () => {
     quickAddMovie.mockResolvedValue({ id: "m2" });
     render(<MovieSearch trending={[film("7", "Duna")]} />);

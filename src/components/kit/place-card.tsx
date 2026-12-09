@@ -31,7 +31,7 @@ export function PlaceCard({
     <Link href={href} className={cn("flex w-[236px] flex-col gap-2 rounded-card bg-card p-2 pb-3 shadow-soft", className)}>
       <div className="relative aspect-[4/3] overflow-hidden rounded-[18px]">
         {imageUrl ? (
-          <Image src={imageUrl} {...remoteImageProps(imageUrl)} alt="" fill sizes="236px" className="object-cover" />
+          <Image src={imageUrl} {...remoteImageProps(imageUrl, 236)} alt="" fill sizes="236px" className="object-cover" />
         ) : (
           <PlacePlaceholder className="size-full rounded-none" />
         )}

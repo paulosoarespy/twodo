@@ -24,7 +24,7 @@ export function PosterRow({
       <Link href={href} className="ml-4 flex items-center gap-3 py-3 pr-4">
         <span className="relative h-[108px] w-[72px] shrink-0 overflow-hidden rounded-lg bg-sunken">
           {imageUrl ? (
-            <Image src={imageUrl} {...remoteImageProps(imageUrl)} alt="" fill sizes="72px" className="object-cover" />
+            <Image src={imageUrl} {...remoteImageProps(imageUrl, 72)} alt="" fill sizes="72px" className="object-cover" />
           ) : (
             <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center bg-cat-filmes-suave text-cat-filmes">
               <Film className="size-7" />

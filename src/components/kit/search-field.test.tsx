@@ -24,4 +24,9 @@ describe("SearchField", () => {
     expect(document.activeElement).toBe(input);
     expect(screen.queryByRole("button", { name: "Limpar busca" })).toBeNull();
   });
+
+  it("a pílula inteira é a área de toque do campo (label em volta)", () => {
+    render(<Harness />);
+    expect(screen.getByRole("searchbox", { name: "Buscar filme" }).closest("label")).not.toBeNull();
+  });
 });

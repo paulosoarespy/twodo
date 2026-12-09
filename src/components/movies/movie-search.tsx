@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { Suspense, use, useEffect, useRef, useState, useTransition } from "react";
 import { quickAddMovie } from "@/actions/movies";
 import { Button } from "@/components/ui/button";
 import { SearchField } from "@/components/kit/search-field";
@@ -22,6 +22,7 @@ const ADDED_LABEL: Record<Added["status"], string> = { want: "Na lista", done: "
  * Busca de filmes: sem texto, mostra "Em alta"; ao digitar (2+ letras), busca depois de
  * 300 ms parado. "Quero ver" / "Já vimos" adicionam sem sair da busca e viram um check.
  * `inList`: filmes do TMDB já no espaço (id do TMDB → id do item).
+ * Erro ou falha de rede ao adicionar devolve o botão com o aviso.
  */
 export function MovieSearch({
   manual = false,
@@ -30,7 +31,8 @@ export function MovieSearch({
 }: {
   manual?: boolean;
   inList?: Record<string, string>;
-  trending?: MovieResult[];
+  /** Lista pronta ou promessa (a página não espera o TMDB para mostrar o campo). */
+  trending?: MovieResult[] | Promise<MovieResult[]>;
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -104,7 +106,13 @@ export function MovieSearch({
     setError(null);
     setAdded((a) => ({ ...a, [key]: { id: null, status } }));
     startAdding(async () => {
-      const r = await quickAddMovie(Number(key), status);
+      let r: { id?: string; error?: string };
+      try {
+        r = await quickAddMovie(Number(key), status);
+      } catch {
+        // Sinal fraco: a action rejeita. Sem isto o erro subiria para a tela de erro.
+        r = { error: "Sem conexão. Tente de novo." };
+      }
       pending.current.delete(key);
       if (!r.id) {
         setAdded((a) => {
@@ -121,7 +129,6 @@ export function MovieSearch({
   }
 
   const typing = query.trim().length > 0;
-  const list = typing ? results : trending;
 
   return (
     <div className="flex flex-col gap-4">
@@ -138,13 +145,12 @@ export function MovieSearch({
       {typing && loading && !results && <p className="text-small text-muted-foreground">Buscando…</p>}
       {typing && results?.length === 0 && <p className="text-small text-muted-foreground">Nada encontrado.</p>}
 
-      {!typing && trending.length > 0 && <h2 className="text-title-2">Em alta</h2>}
-      {list && list.length > 0 && (
-        <ul className="flex flex-col gap-3">
-          {list.map((m) => (
-            <ResultRow key={m.external_id} movie={m} added={added[m.external_id]} onAdd={add} />
-          ))}
-        </ul>
+      {typing ? (
+        results && results.length > 0 && <ResultList movies={results} added={added} onAdd={add} />
+      ) : (
+        <Suspense fallback={null}>
+          <Trending trending={trending} added={added} onAdd={add} />
+        </Suspense>
       )}
 
       {showManual ? (
@@ -162,6 +168,38 @@ export function MovieSearch({
   );
 }
 
+type OnAdd = (m: MovieResult, status: "want" | "done", open?: boolean) => void;
+
+function ResultList({ movies, added, onAdd }: { movies: MovieResult[]; added: Record<string, Added>; onAdd: OnAdd }) {
+  return (
+    <ul className="flex flex-col gap-3">
+      {movies.map((m) => (
+        <ResultRow key={m.external_id} movie={m} added={added[m.external_id]} onAdd={onAdd} />
+      ))}
+    </ul>
+  );
+}
+
+/** "Em alta": some quando não há nada (TMDB fora ou sem chave). */
+function Trending({
+  trending,
+  added,
+  onAdd,
+}: {
+  trending: MovieResult[] | Promise<MovieResult[]>;
+  added: Record<string, Added>;
+  onAdd: OnAdd;
+}) {
+  const movies = Array.isArray(trending) ? trending : use(trending);
+  if (movies.length === 0) return null;
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-title-2">Em alta</h2>
+      <ResultList movies={movies} added={added} onAdd={onAdd} />
+    </section>
+  );
+}
+
 function ResultRow({
   movie: m,
   added,
@@ -169,12 +207,12 @@ function ResultRow({
 }: {
   movie: MovieResult;
   added: Added | undefined;
-  onAdd: (m: MovieResult, status: "want" | "done", open?: boolean) => void;
+  onAdd: OnAdd;
 }) {
   const info = [m.metadata.year, m.metadata.genres.join(", ")].filter(Boolean).join(" · ");
   const body = (
     <>
-      <MoviePoster src={m.image_url} className="w-16" sizes="64px" />
+      <MoviePoster src={m.image_url} className="w-16" sizes="64px" width={64} />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="text-body-strong">{m.title}</span>
         {info && <span className="truncate text-small text-muted-foreground">{info}</span>}

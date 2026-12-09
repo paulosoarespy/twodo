@@ -43,6 +43,15 @@ export function PlaceSearch({ attribution = null }: { attribution?: string | nul
     }
   }
 
+  function onChange(value: string) {
+    setQuery(value);
+    // Campo vazio (o "x" ou apagar tudo): some com os resultados e o aviso antigos.
+    if (!value.trim()) {
+      setResults(null);
+      setError(null);
+    }
+  }
+
   function add(place: PlaceResult, status: Status) {
     startAdding(async () => {
       const r = await addPlace(place, status);
@@ -53,7 +62,7 @@ export function PlaceSearch({ attribution = null }: { attribution?: string | nul
   return (
     <div className="flex flex-col gap-4">
       <form onSubmit={onSearch} role="search" className="flex gap-2">
-        <SearchField value={query} onChange={setQuery} onFocus={requestNear} label="Buscar restaurante" placeholder="Nome do restaurante" className="flex-1" />
+        <SearchField value={query} onChange={onChange} onFocus={requestNear} label="Buscar restaurante" placeholder="Nome do restaurante" className="flex-1" />
         <Button type="submit" disabled={loading}>
           Buscar
         </Button>

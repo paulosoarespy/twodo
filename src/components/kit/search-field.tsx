@@ -28,7 +28,8 @@ export function SearchField({
 }) {
   const ref = useRef<HTMLInputElement>(null);
   return (
-    <div className={cn("glass flex h-12 items-center gap-2 rounded-full pl-4 text-muted-foreground", className)}>
+    // <label> em volta: tocar na lupa ou na borda da pílula também abre o teclado.
+    <label className={cn("glass flex h-12 items-center gap-2 rounded-full pl-4 text-muted-foreground", className)}>
       <Search className="size-5 shrink-0" aria-hidden="true" />
       <input
         ref={ref}
@@ -61,6 +62,6 @@ export function SearchField({
       ) : (
         <span className="w-4 shrink-0" aria-hidden="true" />
       )}
-    </div>
+    </label>
   );
 }

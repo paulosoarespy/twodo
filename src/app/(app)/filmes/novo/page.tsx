@@ -7,14 +7,16 @@ import { spaceTmdbMovies } from "@/lib/movies";
 import { cachedTrending } from "@/lib/tmdb-cache";
 
 async function NewMovie() {
-  const [, inList, trending] = await Promise.all([guard("/filmes/novo"), spaceTmdbMovies(), cachedTrending()]);
+  // "Em alta" não segura a tela: vai como promessa e aparece quando o TMDB responder.
+  const trending = cachedTrending().then((r) => (r.ok ? r.value : []));
+  const [, inList] = await Promise.all([guard("/filmes/novo"), spaceTmdbMovies()]);
   return (
     <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
       <Link href="/filmes" className="text-sm text-muted-foreground">
         ← Filmes
       </Link>
       <h1 className="text-title-1">Adicionar filme</h1>
-      <MovieSearch inList={inList} trending={trending.ok ? trending.value : []} />
+      <MovieSearch inList={inList} trending={trending} />
     </main>
   );
 }

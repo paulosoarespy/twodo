@@ -23,7 +23,7 @@ export function WideCard({
 }) {
   return (
     <Link href={href} className={cn("relative mx-5 flex h-[220px] flex-col justify-end overflow-hidden rounded-card bg-sunken shadow-soft", className)}>
-      {imageUrl ? <Image src={imageUrl} {...remoteImageProps(imageUrl)} alt="" fill sizes="(max-width: 448px) 100vw, 448px" className="object-cover" /> : fallback}
+      {imageUrl ? <Image src={imageUrl} {...remoteImageProps(imageUrl, 448)} alt="" fill sizes="(max-width: 448px) 100vw, 448px" className="object-cover" /> : fallback}
       <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
       <div className="relative p-4 text-white">
         <p className="text-title-3 line-clamp-2">{title}</p>

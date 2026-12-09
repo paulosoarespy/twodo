@@ -15,7 +15,7 @@ export async function MovieRecommendation() {
     <section className="flex w-full max-w-md flex-col gap-2">
       <h2 className="text-title-2">Filme para hoje</h2>
       <div className="flex gap-4 rounded-xl bg-neutro-50 p-4">
-        <MoviePoster src={movie.image_url} className="w-24" sizes="96px" />
+        <MoviePoster src={movie.image_url} className="w-24" sizes="96px" width={96} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <p className="font-semibold">{movie.title}</p>
           {info && <p className="text-xs text-muted-foreground">{info}</p>}

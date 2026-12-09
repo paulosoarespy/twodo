@@ -129,3 +129,15 @@ describe("PlaceSearch perto de vocês", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 });
+
+describe("PlaceSearch limpar", () => {
+  it("o x limpa o texto e os resultados", async () => {
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ results: [{ source: "geoapify", external_id: "g1", title: "Cantina", image_url: null, metadata: { address: null, google_rating: null, google_ratings_count: null, category: null, maps_url: null, lat: null, lng: null, photo_name: null } }] })),
+    );
+    await search("pizza");
+    expect(await screen.findByText("Cantina")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Limpar busca" }));
+    expect(screen.queryByText("Cantina")).toBeNull();
+  });
+});

@@ -3,7 +3,6 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const push = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh: vi.fn() }) }));
 const deleteEntry = vi.fn();
 const deleteEntryPhoto = vi.fn();
 vi.mock("@/actions/entries", () => ({
@@ -87,11 +86,12 @@ describe("EntryDetailView", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
-  it("apagar a visita volta para o item; só quem registrou vê o botão", async () => {
+  it("apagar a visita chama a ação (que leva de volta ao item); só quem registrou vê o botão", async () => {
+    deleteEntry.mockResolvedValue(undefined);
     const { unmount } = render(<EntryDetailView entry={detail()} today="2026-12-09" />);
     await userEvent.click(screen.getByRole("button", { name: "Apagar visita" }));
     expect(deleteEntry).toHaveBeenCalledWith("e1");
-    expect(push).toHaveBeenCalledWith("/restaurantes/r1");
+    expect(screen.queryByRole("alert")).toBeNull();
     unmount();
     render(<EntryDetailView entry={detail({ mine: false })} today="2026-12-09" />);
     expect(screen.queryByRole("button", { name: "Apagar visita" })).toBeNull();

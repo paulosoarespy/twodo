@@ -92,6 +92,25 @@ describe("EntryForm", () => {
     expect(onDone).toHaveBeenCalledWith("e1");
   });
 
+  it("foto que continua grande depois de reduzir não sobe e a tela diz o motivo", async () => {
+    render(<EntryForm itemId="i1" today="2026-12-05" />);
+    const big = new File([new Uint8Array(5 * 1024 * 1024 + 1)], "grande.jpg", { type: "image/jpeg" });
+    await userEvent.upload(screen.getByLabelText("Adicionar fotos"), [photo("a.jpg"), big]);
+    await userEvent.click(screen.getByRole("button", { name: "Salvar visita" }));
+    expect(addEntryPhotos).toHaveBeenCalledTimes(1);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Não deu para enviar: grande.jpg (foto acima de 5 MB ou formato não aceito). As outras fotos foram salvas.",
+    );
+  });
+
+  it("motivo vindo do servidor aparece junto do nome", async () => {
+    addEntryPhotos.mockResolvedValue({ saved: 0, failed: ["a.jpg"], reason: "limite de 10 fotos por pessoa" });
+    render(<EntryForm itemId="i1" today="2026-12-05" />);
+    await userEvent.upload(screen.getByLabelText("Adicionar fotos"), [photo("a.jpg")]);
+    await userEvent.click(screen.getByRole("button", { name: "Salvar visita" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Não deu para enviar: a.jpg (limite de 10 fotos por pessoa).");
+  });
+
   it("visita que já existe: só o comentário e as fotos, sem data", async () => {
     render(<EntryForm itemId="i1" today="2026-12-05" entryId="e9" initialNote="Bom" initialDish="" />);
     expect(screen.queryByLabelText("Data")).toBeNull();

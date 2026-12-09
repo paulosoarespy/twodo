@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  redirect: vi.fn((url: string) => {
+    throw new Error(`REDIRECT:${url}`);
+  }),
+}));
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
 
 import { createClient } from "@/lib/supabase/server";
@@ -18,6 +23,7 @@ let rpcCalls: { fn: string; args: unknown }[];
 let rpcResult: { data: unknown; error: { message: string } | null };
 let entryInsert: Record<string, unknown> | null;
 let deletedEntries: { id: string }[];
+let photoInsertError: { message: string } | null;
 
 function chain(result: unknown, list: unknown = result) {
   const c: Record<string, unknown> = {};
@@ -37,6 +43,7 @@ beforeEach(() => {
   rpcResult = { data: null, error: null };
   entryInsert = null;
   deletedEntries = [{ id: ENTRY }];
+  photoInsertError = null;
   vi.mocked(createClient).mockResolvedValue({
     rpc: async (fn: string, args: unknown) => {
       rpcCalls.push({ fn, args });
@@ -75,6 +82,7 @@ beforeEach(() => {
             { data: [{ path: "s/i/e/a.webp", entry_id: ENTRY }], error: null },
           ),
           insert: async (row: Record<string, unknown>) => {
+            if (photoInsertError) return { error: photoInsertError };
             photoRows.push(row);
             return { error: null };
           },
@@ -130,10 +138,16 @@ describe("addEntryPhotos", () => {
     for (const p of uploads) expect(p).toMatch(new RegExp(`^s/${ITEM}/${ENTRY}/[0-9a-f-]{36}\\.webp$`));
   });
 
-  it("arquivo inválido entra em failed sem subir", async () => {
+  it("arquivo inválido entra em failed sem subir, com o motivo", async () => {
     const gif = new File([new Uint8Array(10)], "x.gif", { type: "image/gif" });
-    expect(await addEntryPhotos(ENTRY, form(gif))).toEqual({ saved: 0, failed: ["x.gif"] });
+    expect(await addEntryPhotos(ENTRY, form(gif))).toEqual({ saved: 0, failed: ["x.gif"], reason: "foto acima de 5 MB ou formato não aceito" });
     expect(uploads).toEqual([]);
+  });
+
+  it("11ª foto: o banco recusa, o arquivo sai do Storage e o motivo volta", async () => {
+    photoInsertError = { message: "too_many_photos" };
+    expect(await addEntryPhotos(ENTRY, form(photo("k.jpg")))).toEqual({ saved: 0, failed: ["k.jpg"], reason: "limite de 10 fotos por pessoa" });
+    expect(removed).toEqual(uploads);
   });
 
   it("id inválido não vai ao banco", async () => {
@@ -142,8 +156,8 @@ describe("addEntryPhotos", () => {
 });
 
 describe("deleteEntry", () => {
-  it("apaga a visita e as fotos dela no Storage", async () => {
-    expect(await deleteEntry(ENTRY)).toEqual({});
+  it("apaga a visita e as fotos dela no Storage e volta para o item (sem renderizar a visita apagada)", async () => {
+    await expect(deleteEntry(ENTRY)).rejects.toThrow(`REDIRECT:/restaurantes/${ITEM}`);
     expect(removed).toEqual(["s/i/e/a.webp"]);
   });
 

@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { addDaysISO } from "@/lib/format";
 import { kindLabels } from "@/lib/kind-labels";
-import { PHOTOS_PER_PERSON } from "@/lib/photos";
+import { PHOTOS_PER_PERSON, validatePhoto } from "@/lib/photos";
 import { resizeImage } from "@/lib/resize-image";
 import type { ItemKind } from "@/lib/revalidate";
 import { cn } from "@/lib/utils";
@@ -53,7 +53,7 @@ export function EntryForm({
   const [createdId, setCreatedId] = useState<string | null>(entryId ?? null);
   const [noteSaved, setNoteSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [failed, setFailed] = useState<string[]>([]);
+  const [failed, setFailed] = useState<{ name: string; reason?: string }[]>([]);
   const [pending, setPending] = useState(false);
   const yesterday = addDaysISO(today, -1);
 
@@ -94,20 +94,28 @@ export function EntryForm({
         }
         setNoteSaved(true);
       }
-      const lost: string[] = [];
+      const lost: { name: string; reason?: string }[] = [];
       for (const p of photos.filter((x) => x.status !== "done")) {
         mark(p.id, "sending");
         let ok = false;
+        let reason: string | undefined;
         try {
           const file = await resizeImage(p.file, 1600);
-          const fd = new FormData();
-          fd.append("photos", file, file.name);
-          ok = (await addEntryPhotos(id, fd)).saved === 1;
+          if (validatePhoto(file)) {
+            // Não reduziu (navegador sem suporte) e passou do limite: nem tenta subir.
+            reason = "foto acima de 5 MB ou formato não aceito";
+          } else {
+            const fd = new FormData();
+            fd.append("photos", file, file.name);
+            const r = await addEntryPhotos(id, fd);
+            ok = r.saved === 1;
+            reason = r.reason;
+          }
         } catch {
           ok = false;
         }
         mark(p.id, ok ? "done" : "failed");
-        if (!ok) lost.push(p.file.name);
+        if (!ok) lost.push({ name: p.file.name, reason });
       }
       if (lost.length) {
         setFailed(lost);
@@ -121,7 +129,11 @@ export function EntryForm({
     }
   }
 
-  const message = error ?? (failed.length ? `Não deu para enviar: ${failed.join(", ")}. As outras fotos foram salvas.` : null);
+  const message =
+    error ??
+    (failed.length
+      ? `Não deu para enviar: ${failed.map((f) => (f.reason ? `${f.name} (${f.reason})` : f.name)).join(", ")}. As outras fotos foram salvas.`
+      : null);
   const label = pending
     ? "Salvando..."
     : failed.length || (createdId && !existing)

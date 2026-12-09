@@ -4,7 +4,7 @@ import { getSessionState } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 import { todayISO } from "@/lib/format";
 import { PHOTO_BUCKET } from "@/lib/items";
-import { coverPath, ENTRY_COLUMNS, leadNote, type EntryRow } from "@/lib/entries";
+import { coverPath, ENTRY_COLUMNS, registrantNote, type EntryRow } from "@/lib/entries";
 import { authorOf as authorOfMember, type Member } from "@/lib/members";
 import type { ItemKind } from "@/lib/revalidate";
 import { mergeTimeline, type TimelineCursor, type TimelineEvent } from "@/lib/timeline-rules";
@@ -54,7 +54,8 @@ async function getTimelineImpl(
   const entryEvents: (TimelineEvent & { type: "entry" })[] = ((entries ?? []) as unknown as Row[]).flatMap((e) => {
     const item = e.item;
     if (!item) return [];
-    const lead = leadNote(e);
+    // Só o comentário de quem registrou: o cartão mostra o nome dessa pessoa.
+    const lead = registrantNote(e);
     return [
       {
         type: "entry" as const,

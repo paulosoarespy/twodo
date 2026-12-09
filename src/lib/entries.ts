@@ -43,6 +43,11 @@ export function leadNote(row: EntryRow) {
   return notes.find((n) => n.author_id === row.author_id) ?? notes[0] ?? null;
 }
 
+/** Comentário de quem registrou a visita, ou `null`. A linha do tempo mostra o texto com o nome de quem registrou. */
+export function registrantNote(row: EntryRow) {
+  return row.entry_notes.find((n) => n.author_id !== null && n.author_id === row.author_id) ?? null;
+}
+
 /** Primeira foto da visita (capa nas listas). */
 export function coverPath(row: EntryRow): string | null {
   return [...row.entry_photos].sort(byCreated)[0]?.path ?? null;

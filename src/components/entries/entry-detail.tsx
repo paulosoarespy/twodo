@@ -1,7 +1,6 @@
 "use client";
 
 import { ChevronLeft } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { deleteEntry, deleteEntryPhoto } from "@/actions/entries";
 import { Avatar } from "@/components/brand/avatar";
@@ -19,7 +18,6 @@ import { PHOTOS_PER_PERSON } from "@/lib/photos";
 
 /** Tela da visita: a data, as fotos do dia e um bloco por pessoa com prato e comentário. */
 export function EntryDetailView({ entry, today }: { entry: EntryDetail; today: string }) {
-  const router = useRouter();
   const labels = kindLabels(entry.item.kind);
   const itemHref = `${kindPath(entry.item.kind)}/${entry.item.id}`;
   const myNote = entry.notes.find((n) => n.mine) ?? null;
@@ -34,9 +32,9 @@ export function EntryDetailView({ entry, today }: { entry: EntryDetail; today: s
     setError(null);
     start(async () => {
       try {
+        // Se der certo, a ação já leva de volta ao item.
         const r = await deleteEntry(entry.id);
-        if (r.error) setError(r.error);
-        else router.push(itemHref);
+        if (r?.error) setError(r.error);
       } catch {
         setError("Sem conexão. Tente de novo.");
       }

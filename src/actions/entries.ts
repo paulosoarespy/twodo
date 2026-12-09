@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidateKind } from "@/lib/revalidate";
+import { redirect } from "next/navigation";
+import { kindPath, revalidateKind } from "@/lib/revalidate";
 import { createClient } from "@/lib/supabase/server";
 import { todayISO } from "@/lib/format";
 import { PHOTO_BUCKET } from "@/lib/items";
@@ -9,6 +10,8 @@ import { entryNoteSchema, visitSchema } from "@/lib/validation";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const GONE = "Essa visita não existe mais.";
+const INVALID_PHOTO = "foto acima de 5 MB ou formato não aceito";
+const TOO_MANY_PHOTOS = "limite de 10 fotos por pessoa";
 const PARTNER_CONTENT =
   "Essa visita tem comentário ou foto da outra pessoa. Ela precisa apagar o que colocou antes.";
 
@@ -62,7 +65,7 @@ export async function saveEntryNote(entryId: string, input: { note?: string; dis
 export async function addEntryPhotos(
   entryId: string,
   formData: FormData,
-): Promise<{ saved: number; failed: string[]; error?: string }> {
+): Promise<{ saved: number; failed: string[]; reason?: string; error?: string }> {
   const files = formData.getAll("photos").filter((f): f is File => f instanceof File && f.size > 0);
   if (!UUID.test(entryId)) return { saved: 0, failed: files.map((f) => f.name), error: GONE };
 
@@ -76,9 +79,11 @@ export async function addEntryPhotos(
 
   let saved = 0;
   const failed: string[] = [];
+  let reason: string | undefined;
   for (const file of files) {
     if (validatePhoto(file)) {
       failed.push(file.name);
+      reason ??= INVALID_PHOTO;
       continue;
     }
     const path = photoPath(entry.space_id, entry.item_id, entry.id, photoExt(file.type));
@@ -91,12 +96,13 @@ export async function addEntryPhotos(
     if (error) {
       await supabase.storage.from(PHOTO_BUCKET).remove([path]);
       failed.push(file.name);
+      if (error.message.includes("too_many_photos")) reason ??= TOO_MANY_PHOTOS;
       continue;
     }
     saved++;
   }
   if (saved > 0) revalidateKind(kindOf(entry.item as Kind));
-  return { saved, failed };
+  return reason ? { saved, failed, reason } : { saved, failed };
 }
 
 /** Apaga uma foto da pessoa logada (a RLS só deixa apagar as próprias). */
@@ -112,14 +118,15 @@ export async function deleteEntryPhoto(photoId: string): Promise<{ error?: strin
 }
 
 /**
- * Apaga a visita (só quem registrou) e as fotos dela no Storage.
+ * Apaga a visita (só quem registrou) e as fotos dela no Storage, e volta para o item
+ * (sem renderizar de novo a tela da visita que já não existe).
  * Com comentário ou foto da outra pessoa, o banco recusa.
  */
 export async function deleteEntry(entryId: string): Promise<{ error?: string }> {
   if (!UUID.test(entryId)) return { error: GONE };
   const supabase = await createClient();
   const [{ data: entry }, { data: photos }] = await Promise.all([
-    supabase.from("entries").select("id, item:items(kind)").eq("id", entryId).maybeSingle(),
+    supabase.from("entries").select("id, item_id, item:items(kind)").eq("id", entryId).maybeSingle(),
     supabase.from("entry_photos").select("path").eq("entry_id", entryId),
   ]);
   if (!entry) return { error: GONE };
@@ -132,6 +139,7 @@ export async function deleteEntry(entryId: string): Promise<{ error?: string }> 
   }
   const paths = (photos ?? []).map((p) => p.path);
   if (paths.length) await supabase.storage.from(PHOTO_BUCKET).remove(paths);
-  revalidateKind(kindOf(entry.item as Kind));
-  return {};
+  const kind = kindOf(entry.item as Kind);
+  revalidateKind(kind);
+  redirect(`${kindPath(kind)}/${entry.item_id}`);
 }

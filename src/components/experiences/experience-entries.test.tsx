@@ -13,7 +13,7 @@ describe("experiência sem registros", () => {
     render(
       <>
         <AddEntry kind="experience" itemId="e1" today="2026-12-07" />
-        <EntryList kind="experience" entries={[]} />
+        <EntryList kind="experience" itemId="e1" entries={[]} />
         <ExperienceRating status="want" itemId="e1" doneCount={0} ratings={[]} pendingAuthors={[]} members={[]} />
       </>,
     );

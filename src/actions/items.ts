@@ -1,5 +1,6 @@
 "use server";
 
+import { ITEM_PHOTOS_FILTER, ITEM_PHOTOS_SELECT } from "@/lib/entry-columns";
 import { kindPath, revalidateKind, revalidateTrips } from "@/lib/revalidate";
 import { GOOGLE_RATING_ERROR, parseGoogleRating } from "@/lib/google-rating";
 import { redirect } from "next/navigation";
@@ -130,7 +131,7 @@ export async function deleteItem(itemId: string): Promise<ItemFormState> {
   const folder = `${item.space_id}/${itemId}`;
   const [{ data: files }, { data: photos }] = await Promise.all([
     supabase.storage.from(PHOTO_BUCKET).list(folder),
-    supabase.from("entry_photos").select("path, entries!inner(item_id)").eq("entries.item_id", itemId),
+    supabase.from("entry_photos").select(ITEM_PHOTOS_SELECT).eq(ITEM_PHOTOS_FILTER, itemId),
   ]);
   const { data: deleted, error } = await supabase.from("items").delete().eq("id", itemId).select("id");
   if (error) return { error: itemErrorMessage(error) };

@@ -6,3 +6,10 @@ export function kindPath(kind: string | null | undefined): "/filmes" | "/restaur
   if (kind === "experience") return "/experiencias";
   return "/restaurantes";
 }
+const ENTRY_SEGMENT: Record<ItemKind, string> = { restaurant: "visitas", movie: "sessoes", experience: "registros" };
+
+/** Rota da tela de uma visita (sessão, registro): `/restaurantes/<item>/visitas/<visita>`. */
+export function entryPath(kind: string | null | undefined, itemId: string, entryId: string): string {
+  const k: ItemKind = kind === "movie" || kind === "experience" ? kind : "restaurant";
+  return `${kindPath(k)}/${itemId}/${ENTRY_SEGMENT[k]}/${entryId}`;
+}

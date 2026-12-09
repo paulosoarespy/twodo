@@ -4,6 +4,7 @@ import { getSessionState } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 import { todayISO } from "@/lib/format";
 import { PHOTO_BUCKET } from "@/lib/items";
+import { coverPath, ENTRY_COLUMNS, leadNote, type EntryRow } from "@/lib/entries";
 import { authorOf as authorOfMember, type Member } from "@/lib/members";
 import type { ItemKind } from "@/lib/revalidate";
 import { mergeTimeline, type TimelineCursor, type TimelineEvent } from "@/lib/timeline-rules";
@@ -27,7 +28,7 @@ async function getTimelineImpl(
   const supabase = await createClient();
   let entriesQ = supabase
     .from("entries")
-    .select("id, date, created_at, author_id, note, dish, negative, photo_path, item:items(id, kind, title, image_url)")
+    .select(`${ENTRY_COLUMNS}, item:items(id, kind, title, image_url)`)
     .order("date", { ascending: false })
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
@@ -49,9 +50,11 @@ async function getTimelineImpl(
 
   const authorOf = (id: string | null): Member => authorOfMember(id, members);
 
-  const entryEvents: (TimelineEvent & { type: "entry" })[] = (entries ?? []).flatMap((e) => {
-    const item = e.item as { id: string; kind: string; title: string; image_url: string | null } | null;
+  type Row = EntryRow & { item: { id: string; kind: string; title: string; image_url: string | null } | null };
+  const entryEvents: (TimelineEvent & { type: "entry" })[] = ((entries ?? []) as unknown as Row[]).flatMap((e) => {
+    const item = e.item;
     if (!item) return [];
+    const lead = leadNote(e);
     return [
       {
         type: "entry" as const,
@@ -61,10 +64,10 @@ async function getTimelineImpl(
         kind: item.kind as ItemKind,
         item: { id: item.id, title: item.title, image_url: item.image_url },
         author: authorOf(e.author_id),
-        note: e.note,
-        dish: e.dish,
+        note: lead?.note ?? null,
+        dish: lead?.dish ?? null,
         negative: e.negative,
-        photo_url: e.photo_path, // trocado pela URL assinada abaixo
+        photo_url: coverPath(e), // trocado pela URL assinada abaixo
       },
     ];
   });

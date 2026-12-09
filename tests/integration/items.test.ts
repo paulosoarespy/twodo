@@ -81,7 +81,7 @@ describe("entries", () => {
   it("visita de user_b move o item para done e conta 1 visita", async () => {
     const { data, error } = await userB.client
       .from("entries")
-      .insert({ item_id: itemId, space_id: spaceId, dish: "Lasanha" })
+      .insert({ item_id: itemId, space_id: spaceId })
       .select()
       .single();
     expect(error).toBeNull();
@@ -122,10 +122,10 @@ describe("entries", () => {
     expect(still!.item_id).toBe(itemId);
   });
 
-  it("autor edita prato e comentário da própria visita", async () => {
+  it("autor edita a própria visita", async () => {
     const { data, error } = await userB.client
       .from("entries")
-      .update({ note: "Voltaria" })
+      .update({ negative: true })
       .eq("id", entryB)
       .select();
     expect(error).toBeNull();
@@ -135,7 +135,7 @@ describe("entries", () => {
   it("user_a não edita a visita de user_b", async () => {
     const { data } = await userA.client
       .from("entries")
-      .update({ note: "x" })
+      .update({ negative: true })
       .eq("id", entryB)
       .select();
     expect(data).toEqual([]);

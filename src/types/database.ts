@@ -108,6 +108,112 @@ export type Database = {
           },
         ]
       }
+      entry_notes: {
+        Row: {
+          author_id: string | null
+          created_at: string
+          dish: string | null
+          entry_id: string
+          id: string
+          note: string | null
+          space_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string | null
+          created_at?: string
+          dish?: string | null
+          entry_id: string
+          id?: string
+          note?: string | null
+          space_id: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string | null
+          created_at?: string
+          dish?: string | null
+          entry_id?: string
+          id?: string
+          note?: string | null
+          space_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "entry_notes_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "entry_notes_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "entries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "entry_notes_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      entry_photos: {
+        Row: {
+          author_id: string | null
+          created_at: string
+          entry_id: string
+          id: string
+          path: string
+          space_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string | null
+          created_at?: string
+          entry_id: string
+          id?: string
+          path: string
+          space_id: string
+        }
+        Update: {
+          author_id?: string | null
+          created_at?: string
+          entry_id?: string
+          id?: string
+          path?: string
+          space_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "entry_photos_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "entry_photos_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "entries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "entry_photos_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       items: {
         Row: {
           created_at: string
@@ -639,6 +745,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      entry_has_partner_content: {
+        Args: { p_entry_id: string }
+        Returns: boolean
+      }
       generate_invite_code: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -687,6 +797,10 @@ export type Database = {
           author_id: string
           item_id: string
         }[]
+      }
+      save_entry_note: {
+        Args: { p_dish: string; p_entry_id: string; p_note: string }
+        Returns: undefined
       }
       session_state: { Args: Record<PropertyKey, never>; Returns: Json }
       shares_space_with: { Args: { p_user_id: string }; Returns: boolean }

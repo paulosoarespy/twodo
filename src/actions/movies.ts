@@ -15,8 +15,10 @@ async function spaceId(): Promise<string> {
   return space.id;
 }
 
-/** Só o id do TMDB vem do cliente; título, pôster e metadata vêm do TMDB no servidor. */
-export async function addMovie(tmdbId: number, status: ItemStatus): Promise<ItemFormState> {
+type InsertOutcome = { id: string; error?: undefined } | { id?: undefined; error: string; duplicate?: boolean };
+
+/** Busca o filme no TMDB (no servidor) e grava no espaço. Só o id do TMDB vem do cliente. */
+async function insertTmdbMovie(tmdbId: number, status: ItemStatus): Promise<InsertOutcome> {
   if (!Number.isInteger(tmdbId) || tmdbId <= 0) return { error: "Filme inválido." };
   if (status !== "want" && status !== "done") return { error: "Lista inválida." };
   const outcome = await cachedMovie(tmdbId);
@@ -39,9 +41,35 @@ export async function addMovie(tmdbId: number, status: ItemStatus): Promise<Item
     })
     .select("id")
     .single();
-  if (error) return { error: itemErrorMessage(error, "movie") };
+  if (error) return { error: itemErrorMessage(error, "movie"), duplicate: error.code === "23505" };
   revalidateKind("movie");
-  redirect(`/filmes/${data.id}`);
+  return { id: data.id };
+}
+
+/** Adiciona e abre a tela do filme. */
+export async function addMovie(tmdbId: number, status: ItemStatus): Promise<ItemFormState> {
+  const r = await insertTmdbMovie(tmdbId, status);
+  if (r.error !== undefined) return { error: r.error };
+  redirect(`/filmes/${r.id}`);
+}
+
+/**
+ * Adiciona sem sair da busca ("Quero ver" vira check). Filme que já está no espaço
+ * devolve o id existente, sem erro: o toque duplo ou a lista desatualizada não viram aviso.
+ */
+export async function quickAddMovie(tmdbId: number, status: ItemStatus): Promise<{ id?: string; error?: string }> {
+  const r = await insertTmdbMovie(tmdbId, status);
+  if (r.error === undefined) return { id: r.id };
+  if (!r.duplicate) return { error: r.error };
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("items")
+    .select("id")
+    .eq("kind", "movie")
+    .eq("source", "tmdb")
+    .eq("external_id", String(tmdbId))
+    .maybeSingle();
+  return data ? { id: data.id } : { error: r.error };
 }
 
 export async function addManualMovie(_prev: ItemFormState, formData: FormData): Promise<ItemFormState> {

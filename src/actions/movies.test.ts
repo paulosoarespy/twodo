@@ -12,7 +12,7 @@ const cachedMovie = vi.fn();
 vi.mock("@/lib/tmdb-cache", () => ({ cachedMovie: (id: number) => cachedMovie(id) }));
 
 import { createClient } from "@/lib/supabase/server";
-import { addManualMovie, addMovie } from "@/actions/movies";
+import { addManualMovie, addMovie, quickAddMovie } from "@/actions/movies";
 import { deleteItem, toggleRewatch } from "@/actions/items";
 import { saveRating } from "@/actions/ratings";
 
@@ -139,5 +139,24 @@ describe("addManualMovie já assistido", () => {
     f.set("status", "done");
     await expect(addManualMovie({}, f)).rejects.toThrow("REDIRECT:/filmes/m1");
     expect(inserted).toMatchObject({ kind: "movie", status: "done", source: "manual" });
+  });
+});
+
+describe("quickAddMovie", () => {
+  it("adiciona sem redirecionar e devolve o id", async () => {
+    cachedMovie.mockResolvedValue({ ok: true, value: movie });
+    expect(await quickAddMovie(10, "want")).toEqual({ id: "m1" });
+    expect(inserted).toMatchObject({ kind: "movie", status: "want", source: "tmdb", external_id: "10", space_id: "s" });
+  });
+
+  it("filme já no espaço devolve o id existente sem erro", async () => {
+    cachedMovie.mockResolvedValue({ ok: true, value: movie });
+    insertError = { code: "23505", message: "duplicate" };
+    expect(await quickAddMovie(10, "want")).toEqual({ id: "m1" });
+  });
+
+  it("lista inválida não chama o TMDB", async () => {
+    expect((await quickAddMovie(10, "rewatch" as never)).error).toBeTruthy();
+    expect(cachedMovie).not.toHaveBeenCalled();
   });
 });

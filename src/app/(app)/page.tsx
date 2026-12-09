@@ -6,6 +6,7 @@ import { HomeSkeleton } from "@/components/page-skeletons";
 import { InviteCard } from "@/components/space/invite-card";
 import { PairCelebration } from "@/components/space/pair-celebration";
 import { HomeHero } from "@/components/home/home-hero";
+import { UnseenMatchesSlot } from "@/components/match/unseen-matches-slot";
 import { MatchDecide } from "@/components/home/match-decide";
 import { Shortcuts } from "@/components/home/shortcuts";
 import { ListGroup, ListRow } from "@/components/kit/list-group";
@@ -77,6 +78,12 @@ async function Home() {
           me={{ shape: toShape(profile.shape), color: profile.color, display_name: profile.display_name ?? "" }}
           partner={partner ? { shape: partner.shape, color: partner.color, display_name: partner.display_name ?? "Seu par" } : null}
         />
+      )}
+      {partner && (
+        // "Deu match!" de quem não estava no celular quando o outro deu o último like.
+        <Suspense fallback={null}>
+          <UnseenMatchesSlot />
+        </Suspense>
       )}
       <HomeHero trip={nextTrip} pair={pair} today={today} />
       {space && !partner && (

@@ -19,3 +19,19 @@ export async function swipeItem(itemId: string, choice: "like" | "pass"): Promis
   revalidatePath("/match");
   return { matched: data === true };
 }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Marca como vistos os matches que a pessoa acabou de ver ("Deu match!" de quem não estava no celular). */
+export async function markMatchesSeen(itemIds: string[]): Promise<{ error?: string }> {
+  if (!Array.isArray(itemIds) || itemIds.length > 100 || !itemIds.every((id) => typeof id === "string" && UUID.test(id))) {
+    return { error: "Lista inválida." };
+  }
+  if (itemIds.length === 0) return {};
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("mark_matches_seen", { p_item_ids: itemIds });
+  if (error) return { error: "Algo deu errado. Tente de novo." };
+  revalidatePath("/");
+  revalidatePath("/match");
+  return {};
+}

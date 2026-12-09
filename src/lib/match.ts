@@ -23,3 +23,14 @@ export function getSwipeQueue(...args: Parameters<typeof getSwipeQueueImpl>) {
 export function getMatches(...args: Parameters<typeof getMatchesImpl>) {
   return timed("getMatches", () => getMatchesImpl(...args));
 }
+
+async function getUnseenMatchesImpl(): Promise<Item[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("unseen_matches");
+  return (data ?? []) as Item[];
+}
+
+/** Matches do espaço (todos os tipos) que a pessoa logada ainda não viu. */
+export function getUnseenMatches() {
+  return timed("getUnseenMatches", () => getUnseenMatchesImpl());
+}

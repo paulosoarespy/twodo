@@ -27,7 +27,7 @@ beforeEach(async () => {
     .select("id")
     .single();
   itemB = data!.id;
-  await userB.client.from("entries").insert({ item_id: itemB, space_id: spaceId, note: "ok" });
+  await userB.client.from("entries").insert({ item_id: itemB, space_id: spaceId });
   await userB.client.from("ratings").insert({ item_id: itemB, space_id: spaceId, criteria: { nota: 5 } });
 });
 afterAll(cleanup);

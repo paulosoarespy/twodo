@@ -16,11 +16,16 @@ export function AddEntry({
   kind?: ItemKind;
 }) {
   const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
+  // Chave nova a cada abertura: o formulário volta limpo.
+  const [round, setRound] = useState(0);
+  const close = useCallback(() => {
+    setOpen(false);
+    setRound((r) => r + 1);
+  }, []);
   if (!open) return <Button onClick={() => setOpen(true)}>{kindLabels(kind).addEntry}</Button>;
   return (
     <div className="flex flex-col gap-2">
-      <EntryForm itemId={itemId} today={today} onDone={close} kind={kind} />
+      <EntryForm key={round} itemId={itemId} today={today} onDone={close} kind={kind} />
       <Button variant="ghost" onClick={close}>
         Cancelar
       </Button>

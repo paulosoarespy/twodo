@@ -4,8 +4,9 @@ import { getSessionState } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 import { authorOf as authorOfMember, type Member } from "@/lib/members";
 import { blindMovieScore, type MovieCriteria } from "@/lib/ratings";
-import { PHOTO_BUCKET, type Item } from "@/lib/items";
+import type { Item } from "@/lib/items";
 import type { EntryView } from "@/components/entries/entry-list";
+import { entryViews, itemEntryRows } from "@/lib/entries";
 import type { MovieMeta } from "@/lib/movie-types";
 import { normalizeTitle } from "@/lib/recommendation";
 
@@ -94,26 +95,16 @@ async function getMovieDetailImpl(id: string): Promise<MovieDetail | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const supabase = await createClient();
   // Item, registros, notas e membros (da sessão, já em cache) em paralelo.
-  const [{ data: item }, { data: entries }, members, { data: ratingRows }, { data: authorIds }] = await Promise.all([
+  const [{ data: item }, entryRows, members, { data: ratingRows }, { data: authorIds }] = await Promise.all([
     supabase.from("items").select("*").eq("id", id).eq("kind", "movie").maybeSingle(),
-    supabase
-      .from("entries")
-      .select("*")
-      .eq("item_id", id)
-      .order("date", { ascending: false })
-      .order("created_at", { ascending: false }),
+    itemEntryRows(supabase, id),
     getSessionState().then((st) => st.members),
     supabase.from("ratings").select("author_id, criteria, updated_at").eq("item_id", id),
     supabase.rpc("rating_authors", { p_item_id: id }),
   ]);
   if (!item) return null;
-  const rows = entries ?? [];
-  const paths = rows.map((e) => e.photo_path).filter((p): p is string => Boolean(p));
-  const signed = new Map<string, string>();
-  if (paths.length) {
-    const { data } = await supabase.storage.from(PHOTO_BUCKET).createSignedUrls(paths, 3600);
-    for (const s of data ?? []) if (s.path && s.signedUrl) signed.set(s.path, s.signedUrl);
-  }
+  const rows = entryRows;
+  const views = await entryViews(supabase, rows, members);
   const authorOf = (id: string | null): Member => authorOfMember(id, members);
 
   return {
@@ -127,15 +118,7 @@ async function getMovieDetailImpl(id: string): Promise<MovieDetail | null> {
     pendingAuthors: (authorIds ?? [])
       .filter((a) => !(ratingRows ?? []).some((r) => r.author_id === a))
       .map(authorOf),
-    entries: rows.map((e) => ({
-      id: e.id,
-      date: e.date,
-      dish: e.dish,
-      note: e.note,
-      negative: e.negative,
-      photo_url: e.photo_path ? (signed.get(e.photo_path) ?? null) : null,
-      author: authorOf(e.author_id),
-    })),
+    entries: views,
   };
 }
 

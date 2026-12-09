@@ -16,6 +16,7 @@ import { deleteItem } from "@/actions/items";
 
 /** Delete encadeável: `.eq().eq().select()` devolve `rows`. */
 let rows: { id: string }[];
+let removed: string[];
 function deleteChain() {
   const chain = { eq: () => chain, select: async () => ({ data: rows, error: null }) };
   return chain;
@@ -23,13 +24,25 @@ function deleteChain() {
 
 beforeEach(() => {
   rows = [];
+  removed = [];
   vi.mocked(revalidatePath).mockClear();
   vi.mocked(createClient).mockResolvedValue({
-    from: () => ({
-      delete: deleteChain,
-      select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { space_id: "s", kind: "restaurant" } }) }) }),
-    }),
-    storage: { from: () => ({ list: async () => ({ data: [] }), remove: async () => ({}) }) },
+    from: (table: string) =>
+      table === "entry_photos"
+        ? { select: () => ({ eq: async () => ({ data: [{ path: "s/i/e1/a.webp" }, { path: "s/i/e2/b.webp" }] }) }) }
+        : {
+            delete: deleteChain,
+            select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { space_id: "s", kind: "restaurant" } }) }) }),
+          },
+    storage: {
+      from: () => ({
+        list: async () => ({ data: [{ name: "antiga.jpg", id: "1" }, { name: "e1", id: null }] }),
+        remove: async (paths: string[]) => {
+          removed.push(...paths);
+          return {};
+        },
+      }),
+    },
   } as never);
 });
 
@@ -55,5 +68,14 @@ describe("deletes que não apagam nada avisam", () => {
     rows = [{ id: "i" }];
     await expect(deleteItem("i")).rejects.toThrow("REDIRECT:/restaurantes");
     expect(revalidatePath).toHaveBeenCalledWith("/viagens", "layout");
+  });
+  it("deleteItem apaga as fotos das visitas (pasta de cada visita) e as antigas soltas na pasta do item", async () => {
+    rows = [{ id: "i" }];
+    await expect(deleteItem("i")).rejects.toThrow("REDIRECT:/restaurantes");
+    expect(removed.sort()).toEqual(["s/i/antiga.jpg", "s/i/e1/a.webp", "s/i/e2/b.webp"]);
+  });
+  it("deleteItem que não apaga não mexe nas fotos", async () => {
+    expect(await deleteItem("i")).toEqual({ error: "Não foi possível apagar." });
+    expect(removed).toEqual([]);
   });
 });

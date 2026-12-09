@@ -53,6 +53,23 @@ export function entrySchema(today: string) {
   });
 }
 
+/** Visita: só data e ponto negativo (comentário e fotos vêm à parte). */
+export function visitSchema(today: string) {
+  return z.object({
+    date: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Escolha a data.")
+      .refine((d) => d <= today, "A data não pode ser no futuro"),
+    negative: z.boolean(),
+  });
+}
+
+/** Comentário de uma pessoa na visita. Vazio apaga. */
+export const entryNoteSchema = z.object({
+  note: z.string().trim().max(1000, "Use até 1000 caracteres no comentário.").default(""),
+  dish: z.string().trim().max(120, "Use até 120 caracteres no prato.").default(""),
+});
+
 export const manualMovieSchema = z.object({
   title: z.string().trim().min(1, "Dê um nome ao filme.").max(120, "Use até 120 caracteres."),
   year: z

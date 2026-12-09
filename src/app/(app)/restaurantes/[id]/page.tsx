@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DetailSkeleton } from "@/components/page-skeletons";
 import { AddEntry } from "@/components/entries/add-entry";
-import { DeleteEntryButton } from "@/components/entries/delete-entry-button";
 import { EntryList } from "@/components/entries/entry-list";
 import { todayISO } from "@/lib/format";
 import { RateButton } from "@/components/ratings/rate-button";
@@ -75,7 +74,7 @@ async function Restaurant({ params }: PageProps<"/restaurantes/[id]">) {
           <h2 className="text-legenda px-4 text-muted-foreground uppercase">
             Pontos negativos
           </h2>
-          <EntryList entries={negatives} />
+          <EntryList itemId={item.id} entries={negatives} />
         </section>
       )}
       <section className="flex flex-col gap-3 px-5">
@@ -83,14 +82,7 @@ async function Restaurant({ params }: PageProps<"/restaurantes/[id]">) {
           Visitas
         </h2>
         <AddEntry itemId={item.id} today={todayISO()} />
-        <EntryList
-          entries={item.entries}
-          action={(e) =>
-            e.author.id === userId ? (
-              <DeleteEntryButton entryId={e.id} kind="restaurant" />
-            ) : null
-          }
-        />
+        <EntryList itemId={item.id} entries={item.entries} />
       </section>
     </main>
   );

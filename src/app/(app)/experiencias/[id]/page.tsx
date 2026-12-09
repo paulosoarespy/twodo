@@ -5,7 +5,6 @@ import { CategoryChip } from "@/components/kit/category-chip";
 import { DetailHero, GlassSlot } from "@/components/kit/detail-hero";
 import { DetailSkeleton } from "@/components/page-skeletons";
 import { AddEntry } from "@/components/entries/add-entry";
-import { DeleteEntryButton } from "@/components/entries/delete-entry-button";
 import { EntryList } from "@/components/entries/entry-list";
 import { InTrips } from "@/components/trips/in-trips";
 import { tripsForItem } from "@/lib/trips";
@@ -102,15 +101,7 @@ async function Experience({ params }: PageProps<"/experiencias/[id]">) {
           Registros
         </h2>
         <AddEntry kind="experience" itemId={item.id} today={todayISO()} />
-        <EntryList
-          kind="experience"
-          entries={item.entries}
-          action={(e) =>
-            e.author.id === userId ? (
-              <DeleteEntryButton entryId={e.id} kind="experience" />
-            ) : null
-          }
-        />
+        <EntryList kind="experience" itemId={item.id} entries={item.entries} />
       </section>
     </main>
   );

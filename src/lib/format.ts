@@ -13,3 +13,23 @@ export function formatDate(iso: string): string {
 export function todayISO(now: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(now);
 }
+
+/** Soma dias a uma data AAAA-MM-DD (sem fuso): ("2026-12-01", -1) → "2026-11-30". */
+export function addDaysISO(iso: string, days: number): string {
+  const d = new Date(`${iso.slice(0, 10)}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** "2026-12-05" → "Sábado, 5 de dezembro" (com o ano quando não é o de `today`). */
+export function formatLongDate(iso: string, today: string): string {
+  const sameYear = iso.slice(0, 4) === today.slice(0, 4);
+  const text = new Intl.DateTimeFormat("pt-BR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    ...(sameYear ? {} : { year: "numeric" as const }),
+    timeZone: "UTC",
+  }).format(new Date(`${iso.slice(0, 10)}T12:00:00Z`));
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}

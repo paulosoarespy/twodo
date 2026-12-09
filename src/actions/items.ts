@@ -1,5 +1,6 @@
 "use server";
 
+import { ITEM_PHOTOS_FILTER, ITEM_PHOTOS_SELECT } from "@/lib/entry-columns";
 import { kindPath, revalidateKind, revalidateTrips } from "@/lib/revalidate";
 import { GOOGLE_RATING_ERROR, parseGoogleRating } from "@/lib/google-rating";
 import { redirect } from "next/navigation";
@@ -115,7 +116,7 @@ export async function setStatus(itemId: string, status: ItemStatus): Promise<Ite
   return {};
 }
 
-/** Apaga o restaurante, as visitas (cascade) e as fotos do Storage. */
+/** Apaga o item, as visitas (cascade) e as fotos do Storage. */
 export async function deleteItem(itemId: string): Promise<ItemFormState> {
   const supabase = await createClient();
   const { data: item } = await supabase
@@ -125,14 +126,21 @@ export async function deleteItem(itemId: string): Promise<ItemFormState> {
     .maybeSingle();
   if (!item) return { error: "Item não encontrado." };
 
+  // Fotos: as de cada visita (pasta da visita) e as antigas, soltas na pasta do item.
+  // Listadas antes, porque o cascade apaga as linhas de entry_photos junto com o item.
   const folder = `${item.space_id}/${itemId}`;
-  const { data: files } = await supabase.storage.from(PHOTO_BUCKET).list(folder);
+  const [{ data: files }, { data: photos }] = await Promise.all([
+    supabase.storage.from(PHOTO_BUCKET).list(folder),
+    supabase.from("entry_photos").select(ITEM_PHOTOS_SELECT).eq(ITEM_PHOTOS_FILTER, itemId),
+  ]);
   const { data: deleted, error } = await supabase.from("items").delete().eq("id", itemId).select("id");
   if (error) return { error: itemErrorMessage(error) };
   if (!deleted?.length) return { error: "Não foi possível apagar." };
-  if (files?.length) {
-    await supabase.storage.from(PHOTO_BUCKET).remove(files.map((f) => `${folder}/${f.name}`));
-  }
+  const paths = new Set([
+    ...(files ?? []).filter((f) => f.id !== null).map((f) => `${folder}/${f.name}`),
+    ...(photos ?? []).map((p) => p.path),
+  ]);
+  if (paths.size) await supabase.storage.from(PHOTO_BUCKET).remove([...paths]);
   revalidateKind(item.kind);
   // Restaurantes e experiências aparecem nas viagens.
   if (item.kind === "restaurant" || item.kind === "experience") revalidateTrips();

@@ -13,6 +13,29 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-09 — 14c visita do casal implementada
+**Etapa:** 14c-visita-do-casal
+**Decisão:** a visita passa a ser do casal, nos três tipos (restaurante, filme, experiência).
+- `entries` continua sendo a visita (data, quem registrou, ponto negativo). Cada pessoa põe o próprio comentário (`entry_notes`: um por pessoa por visita, prato e texto) e as próprias fotos (`entry_photos`: até 10 por pessoa por visita).
+- Notas, pratos e fotos antigos foram copiados para as tabelas novas, como comentário e foto de quem registrou.
+- **As colunas antigas `entries.note`, `dish` e `photo_path` ainda existem.** O app em produção ainda as usava na hora do `db:push`; o gatilho `entries_legacy_sync` copia o que for gravado nelas. **Pendente depois do merge da 14c:** uma migration que apaga as colunas, o gatilho e o teste `tests/integration/entry-legacy.test.ts`.
+- A visita só é apagada por quem registrou, e só sem comentário nem foto do outro membro atual. Recusa: "Essa visita tem comentário ou foto da outra pessoa. Ela precisa apagar o que colocou antes." Conteúdo de quem já saiu do espaço não segura a visita.
+- Cadastro numa folha só, no detalhe do item: data (com "Hoje" e "Ontem"), "Teve algo ruim?" em restaurante, seu comentário e fotos. Um botão "Salvar visita" faz tudo. As fotos são redimensionadas no cliente para 1600 px (WebP; JPEG no Safari) e enviadas uma por vez. A que falha fica marcada e "Tentar de novo" reenvia só ela, sem criar outra visita.
+- Tela da visita (`/restaurantes/[id]/visitas/[entryId]`, `/filmes/[id]/sessoes/[entryId]`, `/experiencias/[id]/registros/[entryId]`):
+  - data por extenso;
+  - galeria em 3 colunas, com tela cheia e deslizar entre fotos;
+  - um bloco por pessoa;
+  - "Adicionar seu comentário" ou "Editar";
+  - apagar as próprias fotos;
+  - "Apagar visita" para quem registrou.
+- A linha na lista do item abre a tela da visita e mostra a data, os avatares de quem comentou, o número de fotos, a primeira foto e uma prévia do comentário de quem registrou.
+- `leave_space` passou a levar as visitas dos itens copiados em que a pessoa registrou, comentou ou pôs foto, com o comentário e as fotos dela nos caminhos novos.
+- Migration `20261209030000_entry_notes_photos.sql`, já aplicada em produção.
+**Por quê:** ideia 1 do usuário em 2026-12-08: a visita era de uma pessoa só e o cadastro era longo.
+**Alternativas consideradas:**
+- apagar as colunas antigas na mesma migration (descartada: quebraria a linha do tempo e o registro em produção até o merge);
+- rota própria com `SheetPage` para o cadastro (adiada: o formulário numa folha só, no detalhe, já cobre o fluxo).
+
 ## 2026-12-09 — 14b match para os dois implementada
 **Etapa:** 14b-match-para-os-dois
 **Decisão:** corrigido o "Deu match!" que só aparecia no celular de quem deu o último like.

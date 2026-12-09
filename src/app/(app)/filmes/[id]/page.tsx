@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DetailSkeleton } from "@/components/page-skeletons";
 import { AddEntry } from "@/components/entries/add-entry";
-import { DeleteEntryButton } from "@/components/entries/delete-entry-button";
 import { EntryList } from "@/components/entries/entry-list";
 import { CoupleScore, coupleScoreProps } from "@/components/kit/couple-score";
 import { RateButton } from "@/components/ratings/rate-button";
@@ -37,11 +36,7 @@ async function Movie({ params }: PageProps<"/filmes/[id]">) {
       <section className="flex flex-col gap-3 px-5">
         <h2 className="text-legenda px-4 text-muted-foreground uppercase">Sessões</h2>
         <AddEntry kind="movie" itemId={item.id} today={todayISO()} />
-        <EntryList
-          kind="movie"
-          entries={item.entries}
-          action={(e) => (e.author.id === userId ? <DeleteEntryButton entryId={e.id} kind="movie" /> : null)}
-        />
+        <EntryList kind="movie" itemId={item.id} entries={item.entries} />
       </section>
     </main>
   );

@@ -32,7 +32,7 @@ async function setup() {
     [userB, itemA],
     [userB, itemB],
   ] as const) {
-    await u.client.from("entries").insert({ item_id: item, space_id: spaceId, note: "ok" });
+    await u.client.from("entries").insert({ item_id: item, space_id: spaceId });
     await u.client.from("ratings").insert({ item_id: item, space_id: spaceId, criteria: { nota: 4 } });
   }
   const { data: trip } = await userB.client

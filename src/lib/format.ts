@@ -13,3 +13,10 @@ export function formatDate(iso: string): string {
 export function todayISO(now: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(now);
 }
+
+/** Soma dias a uma data AAAA-MM-DD (sem fuso): ("2026-12-01", -1) → "2026-11-30". */
+export function addDaysISO(iso: string, days: number): string {
+  const d = new Date(`${iso.slice(0, 10)}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}

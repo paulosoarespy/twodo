@@ -59,6 +59,8 @@ erDiagram
     spaces ||--o{ space_members : "tem"
     spaces ||--o{ items : "contém"
     items ||--o{ entries : "registros"
+    entries ||--o{ entry_notes : "comentários"
+    entries ||--o{ entry_photos : "fotos"
     items ||--o{ ratings : "notas"
     spaces ||--o{ trips : "viagens"
     trips ||--o{ trip_contributions : "aportes"
@@ -74,13 +76,16 @@ erDiagram
   - `id`, `space_id`, `kind` (`restaurant` | `movie` | `experience`), `status` (`want` | `done`), `favorite`, `rewatch`
   - `source` (`tmdb` | `google` | `geoapify` | `manual`), `external_id`, `title`, `image_url`, `metadata` (jsonb: sinopse, gênero, endereço, nota pública...)
   - `tags` (text[]), `created_by`, `created_at`
-- **entries** — visita / sessão / vez que fez: `item_id`, `date`, `author_id`, `note`, `dish` (restaurante), `negative` (bool), `photo_path`
+- **entries** — visita / sessão / vez que fez, do casal: `item_id`, `date`, `author_id` (quem registrou), `negative` (bool). As colunas antigas `note`, `dish` e `photo_path` ficam só até a limpeza depois do merge da 14c (o gatilho `entries_legacy_sync` copia o que o app antigo gravar nelas).
+- **entry_notes** — um comentário por pessoa por visita (`unique (entry_id, author_id)`): `note` (≤ 1000), `dish` (≤ 120, restaurante). Grava só pela função `save_entry_note(entry, note, dish)` (cria, edita ou, vazio, apaga o da pessoa logada).
+- **entry_photos** — várias fotos por visita, cada uma com autor: `path` (bucket `photos`, `<space>/<item>/<visita>/<uuid>.webp`). Até 10 por pessoa por visita (gatilho `too_many_photos`). Cada um apaga só as próprias. A visita só é apagada por quem registrou e sem comentário nem foto de outro membro atual (`entry_has_partner_content`).
 - **ratings** — `item_id`, `author_id`, `criteria` (jsonb: `{ambiente, comida, atendimento, consistencia}` ou `{nota}`)
 - **trips** — `space_id`, `destination`, `start_date`, `end_date`, `lodging_cost_cents`, `lodging_name`, `lodging_url`, `savings_goal_cents`
 - **trip_contributions** — `trip_id`, `author_id`, `amount_cents`, `date`, `note` (aportes da meta de economia)
 - **trip_items** — `trip_id`, `item_id` (restaurantes/experiências desejados no destino)
 - **savings_deposits** — `trip_id`, `author_id`, `amount`, `date`
-- **swipes** (match) — `item_id`, `user_id`, `liked`
+- **swipes** (match) — `item_id`, `author_id`, `choice` (`like` | `pass`)
+- **match_seen** — `item_id`, `user_id`: quem já viu a comemoração de qual match (14b). Zerado no espaço quando alguém sai.
 
 **Por que `items` único com `kind`:** nova frente (ex.: `book`) = novo valor de `kind` + componente de UI. Sem tabela nova, sem migração estrutural. Dados específicos ficam em `metadata`.
 
@@ -222,4 +227,6 @@ O trigger `items_done_entry` cria um registro de hoje (São Paulo) quando um ite
 - **Linha do tempo** (`/linha-do-tempo`, card na home): `getTimeline(cursor, limit)` em `src/lib/timeline.ts` junta `entries` (com o item) e `trips` com ida até hoje numa rodada; ordem `date`, `created_at`, `id` decrescente; paginação por cursor base64url (`?antes=`), regras puras em `timeline-rules.ts`.
 - **Decide por nós**: `DecideButton` nas listas "quero"; sorteio só no cliente (`pickRandom` em `src/lib/decide.ts`), sem consulta nem histórico.
 - **Match** (`/match?tipo=`): tabela `swipes` (`item_id`, `author_id`, `choice` like/pass), RLS só para o próprio autor; RPCs `swipe` (grava e diz se deu match), `swipe_queue` (itens "quero" sem minha escolha) e `space_matches` (curtidos pelos dois). A escolha do outro nunca sai do banco.
+- **Match para os dois** (14b): `unseen_matches()` / `mark_matches_seen(ids)` sobre `match_seen`; `UnseenMatchesSlot` (Home e Match, num `Suspense` próprio) mostra "Deu match!" de quem não estava no celular, vários numa tela só.
+- **Visita do casal** (14c): `src/lib/entries.ts` (`itemEntryRows`, `entryViews`, `getEntry`) lê a visita com `entry_notes` e `entry_photos` embutidos (`ENTRY_COLUMNS` em `entry-columns.ts`). Tela da visita em `/restaurantes/[id]/visitas/[entryId]`, `/filmes/[id]/sessoes/[entryId]` e `/experiencias/[id]/registros/[entryId]` (`EntryScreen`, `entryPath`). Cadastro em `EntryForm` (data, comentário e fotos, redimensionadas no cliente para 1600 px por `resizeImage`) com as ações `addEntry`, `saveEntryNote`, `addEntryPhotos` (uma foto por chamada), `deleteEntryPhoto`, `deleteEntry`.
 - `kindPath`/`ItemKind` ficam em `src/lib/kind-path.ts` (sem dependência de servidor) para uso em componentes de cliente; `revalidate.ts` reexporta.

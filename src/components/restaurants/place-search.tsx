@@ -8,6 +8,7 @@ import { SearchField } from "@/components/kit/search-field";
 import { formatRating } from "@/lib/format";
 import type { PlaceResult } from "@/lib/places/types";
 import { PlacePlaceholder } from "@/components/restaurants/place-placeholder";
+import { readNear, requestNear } from "@/lib/places/near-client";
 
 type Status = "want" | "done";
 
@@ -30,7 +31,8 @@ export function PlaceSearch({ attribution = null }: { attribution?: string | nul
     setError(null);
     setLoading(true);
     try {
-      const res = await fetch(`/api/places/search?q=${encodeURIComponent(q)}`);
+      const near = readNear();
+      const res = await fetch(`/api/places/search?q=${encodeURIComponent(q)}${near ? `&near=${encodeURIComponent(near)}` : ""}`);
       const body = (await res.json()) as { results?: PlaceResult[]; error?: string };
       if (!res.ok) setError(body.error ?? "Busca indisponível agora. Cadastre manualmente.");
       else setResults(body.results ?? []);
@@ -51,7 +53,7 @@ export function PlaceSearch({ attribution = null }: { attribution?: string | nul
   return (
     <div className="flex flex-col gap-4">
       <form onSubmit={onSearch} role="search" className="flex gap-2">
-        <SearchField value={query} onChange={setQuery} label="Buscar restaurante" placeholder="Nome do restaurante" className="flex-1" />
+        <SearchField value={query} onChange={setQuery} onFocus={requestNear} label="Buscar restaurante" placeholder="Nome do restaurante" className="flex-1" />
         <Button type="submit" disabled={loading}>
           Buscar
         </Button>

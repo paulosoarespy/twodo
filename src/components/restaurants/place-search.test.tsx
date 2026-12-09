@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 
 vi.mock("@/actions/items", () => ({ addPlace: vi.fn() }));
 import { PlaceSearch } from "./place-search";
+import { resetNearForTests } from "@/lib/places/near-client";
 
 const fetchMock = vi.fn();
 vi.stubGlobal("fetch", fetchMock);
@@ -83,5 +84,48 @@ describe("PlaceSearch", () => {
   it("sem atribuição não mostra OpenStreetMap", () => {
     render(<PlaceSearch />);
     expect(screen.queryByText(/OpenStreetMap/)).not.toBeInTheDocument();
+  });
+});
+
+describe("PlaceSearch perto de vocês", () => {
+  const geo = { getCurrentPosition: vi.fn() };
+  afterEach(() => {
+    sessionStorage.clear();
+    resetNearForTests();
+    geo.getCurrentPosition.mockReset();
+    vi.unstubAllGlobals();
+    vi.stubGlobal("fetch", fetchMock);
+  });
+
+  it("com o ponto guardado, manda near na busca", async () => {
+    sessionStorage.setItem("twodo:near", "-47.93,-19.75");
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ results: [] })));
+    await search("pizza");
+    expect(String(fetchMock.mock.calls[0][0])).toContain("near=-47.93%2C-19.75");
+  });
+
+  it("ao focar a busca, pede a localização uma vez e guarda arredondada", async () => {
+    vi.stubGlobal("navigator", { ...navigator, geolocation: geo });
+    geo.getCurrentPosition.mockImplementation((ok: PositionCallback) =>
+      ok({ coords: { longitude: -47.9319, latitude: -19.7483 } } as GeolocationPosition),
+    );
+    render(<PlaceSearch />);
+    const box = screen.getByRole("searchbox", { name: "Buscar restaurante" });
+    await userEvent.click(box);
+    await userEvent.tab();
+    await userEvent.click(box);
+    expect(geo.getCurrentPosition).toHaveBeenCalledTimes(1);
+    expect(sessionStorage.getItem("twodo:near")).toBe("-47.93,-19.75");
+  });
+
+  it("localização negada: busca sem near e sem aviso", async () => {
+    vi.stubGlobal("navigator", { ...navigator, geolocation: geo });
+    geo.getCurrentPosition.mockImplementation((_ok: PositionCallback, fail: PositionErrorCallback) =>
+      fail({ code: 1 } as GeolocationPositionError),
+    );
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ results: [] })));
+    await search("pizza");
+    expect(String(fetchMock.mock.calls[0][0])).not.toContain("near=");
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });

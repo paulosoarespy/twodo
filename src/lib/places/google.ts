@@ -6,6 +6,10 @@ import {
   type PlaceResult,
   type PlacesProvider,
 } from "./types";
+import type { Near } from "./near";
+
+/** Raio da preferência por perto (Google): 30 km, uma cidade média e arredores. */
+const NEAR_RADIUS_M = 30000;
 
 export { PlacesUnavailableError };
 export type { PlaceResult };
@@ -61,7 +65,7 @@ export function normalizePlace(raw: unknown): PlaceResult {
 
 export const googleProvider: PlacesProvider = {
   source: "google",
-  search: (query) => searchPlaces(query),
+  search: (query, near) => searchPlaces(query, near),
   nearby: async (destination: string, category: NearbyCategory) =>
     (await searchPlaces(`${NEARBY_QUERY[category]} em ${destination}`)).slice(0, NEARBY_LIMIT),
 };
@@ -74,7 +78,7 @@ function apiKey(): string {
   return key;
 }
 
-export async function searchPlaces(query: string): Promise<PlaceResult[]> {
+export async function searchPlaces(query: string, near?: Near | null): Promise<PlaceResult[]> {
   const key = apiKey();
   let res: Response;
   try {
@@ -90,6 +94,9 @@ export async function searchPlaces(query: string): Promise<PlaceResult[]> {
         languageCode: "pt-BR",
         regionCode: "BR",
         pageSize: 10,
+        ...(near && {
+          locationBias: { circle: { center: { latitude: near.lat, longitude: near.lon }, radius: NEAR_RADIUS_M } },
+        }),
       }),
     });
   } catch (err) {

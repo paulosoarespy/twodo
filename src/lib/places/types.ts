@@ -1,3 +1,5 @@
+import type { Near } from "./near";
+
 /** Contrato comum dos provedores de busca de lugares (sem server-only: tipos usados no cliente). */
 export type PlaceSource = "google" | "geoapify";
 
@@ -25,7 +27,8 @@ export const NEARBY_LIMIT = 8;
 
 export interface PlacesProvider {
   source: PlaceSource;
-  search(query: string): Promise<PlaceResult[]>;
+  /** `near`: ponto do celular; sem ele, o provedor usa a reserva (`PLACES_BIAS` no Geoapify). */
+  search(query: string, near?: Near | null): Promise<PlaceResult[]>;
   /** Lugares perto do destino (texto livre, ex.: "Lisboa"). Destino não encontrado: []. */
   nearby(destination: string, category: NearbyCategory): Promise<PlaceResult[]>;
 }

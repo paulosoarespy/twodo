@@ -7,11 +7,12 @@ vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({ auth: { getClaims } }),
 }));
 const search = vi.fn();
-vi.mock("@/lib/places-cache", () => ({ cachedSearchPlaces: (q: string) => search(q) }));
+vi.mock("@/lib/places-cache", () => ({ cachedSearchPlaces: (...a: unknown[]) => search(...a) }));
 
 import { GET } from "./route";
 
-const req = (q: string) => new NextRequest(`http://localhost/api/places/search?q=${encodeURIComponent(q)}`);
+const req = (q: string, near?: string) =>
+  new NextRequest(`http://localhost/api/places/search?q=${encodeURIComponent(q)}${near ? `&near=${encodeURIComponent(near)}` : ""}`);
 
 beforeEach(() => {
   getClaims.mockResolvedValue({ data: { claims: { sub: "u1" } } });
@@ -43,6 +44,18 @@ describe("GET /api/places/search", () => {
     const res = await GET(req("Pizza"));
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ results: [{ external_id: "x" }] });
-    expect(search).toHaveBeenCalledWith("pizza");
+    expect(search).toHaveBeenCalledWith("pizza", expect.any(String), null);
+  });
+
+  it("near válido vai arredondado para a busca", async () => {
+    search.mockResolvedValue({ ok: true, results: [] });
+    await GET(req("pizza", "-47.9319,-19.7483"));
+    expect(search).toHaveBeenCalledWith("pizza", expect.any(String), "-47.93,-19.75");
+  });
+
+  it("near inválido é ignorado", async () => {
+    search.mockResolvedValue({ ok: true, results: [] });
+    await GET(req("pizza", "abc"));
+    expect(search).toHaveBeenCalledWith("pizza", expect.any(String), null);
   });
 });

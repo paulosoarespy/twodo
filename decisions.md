@@ -13,6 +13,19 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-09 — 14b match para os dois implementada
+**Etapa:** 14b-match-para-os-dois
+**Decisão:** corrigido o "Deu match!" que só aparecia no celular de quem deu o último like.
+- Tabela `match_seen` (item, pessoa, espaço): quem já viu qual match. RLS: cada um só lê e grava o próprio.
+- `unseen_matches()` devolve os matches do espaço (todos os tipos, mesma regra de `space_matches`) que a pessoa ainda não viu, mais recente primeiro. `mark_matches_seen(ids)` marca e ignora itens de fora do espaço.
+- `swipe()` marca como visto para quem deu o último like, que já vê a comemoração na hora.
+- Os matches que já existiam ficaram marcados como vistos pelos dois (backfill), para não aparecer tudo de uma vez.
+- Sem realtime: o aviso chega ao abrir a Home ou o Match (`UnseenMatchesSlot` num `Suspense` próprio). Vários matches de uma vez: uma tela só, com "e mais N matches". Fechar ou abrir um item marca todos como vistos; sem rede, a comemoração volta na próxima abertura.
+- Quando alguém sai do espaço, os matches dali se desfazem e o "já vi" do espaço é apagado (gatilho em `space_members`), para quem fica receber a comemoração com a próxima pessoa.
+- Migrations `20261209000000_match_seen.sql` e `20261209020000_match_seen_reset.sql`, já aplicadas em produção.
+**Por quê:** ideia 4 do usuário em 2026-12-08: a outra pessoa nunca ficava sabendo do match.
+**Alternativas consideradas:** realtime do Supabase (adiado: o aviso ao abrir resolve o caso e não mantém conexão aberta no PWA).
+
 ## 2026-12-09 — 14a rapidez, busca e filmes implementada
 **Etapa:** 14a-rapidez-filmes
 **Decisão:**

@@ -1,8 +1,8 @@
 "use client";
 
-import { Search } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { SearchField } from "./search-field";
 
 type Searchable = { id: string; title: string; node?: ReactNode };
 
@@ -32,18 +32,7 @@ export function SearchableList<T extends Searchable>({
   return (
     <>
       <div className="px-5">
-        <label className="glass flex h-12 items-center gap-2 rounded-full px-4 text-muted-foreground">
-          <Search className="size-5 shrink-0" aria-hidden="true" />
-          <span className="sr-only">Busca</span>
-          <input
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder={placeholder}
-            enterKeyHint="search"
-            className="min-w-0 flex-1 bg-transparent text-[17px] text-foreground outline-none placeholder:text-muted-foreground"
-          />
-        </label>
+        <SearchField value={q} onChange={setQ} placeholder={placeholder} label={placeholder} />
       </div>
       {!term ? (
         children

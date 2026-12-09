@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { addPlace } from "@/actions/items";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SearchField } from "@/components/kit/search-field";
 import { formatRating } from "@/lib/format";
 import type { PlaceResult } from "@/lib/places/types";
 import { PlacePlaceholder } from "@/components/restaurants/place-placeholder";
@@ -51,13 +51,7 @@ export function PlaceSearch({ attribution = null }: { attribution?: string | nul
   return (
     <div className="flex flex-col gap-4">
       <form onSubmit={onSearch} role="search" className="flex gap-2">
-        <Input
-          type="search"
-          aria-label="Buscar restaurante"
-          placeholder="Nome do restaurante"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
+        <SearchField value={query} onChange={setQuery} label="Buscar restaurante" placeholder="Nome do restaurante" className="flex-1" />
         <Button type="submit" disabled={loading}>
           Buscar
         </Button>

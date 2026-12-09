@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { addMovie } from "@/actions/movies";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SearchField } from "@/components/kit/search-field";
 import type { MovieResult } from "@/lib/movie-types";
 import { MoviePoster } from "@/components/movies/movie-poster";
 import { ManualMovieForm } from "@/components/movies/manual-movie-form";
@@ -54,13 +54,7 @@ export function MovieSearch({ manual = false }: { manual?: boolean }) {
   return (
     <div className="flex flex-col gap-4">
       <form onSubmit={onSearch} role="search" className="flex gap-2">
-        <Input
-          type="search"
-          aria-label="Buscar filme"
-          placeholder="Nome do filme"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
+        <SearchField value={query} onChange={setQuery} label="Buscar filme" placeholder="Nome do filme" className="flex-1" />
         <Button type="submit" disabled={loading}>
           Buscar
         </Button>

@@ -26,7 +26,8 @@ describe("SearchableList", () => {
   it("sem resultado, oferece limpar a busca", () => {
     fireEvent.change(setup(), { target: { value: "xyz" } });
     expect(screen.getByText("Nada com “xyz”")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Limpar busca" }));
+    // O texto visível é o do estado vazio; o "x" do campo só tem aria-label.
+    fireEvent.click(screen.getByText("Limpar busca"));
     expect(screen.getByText("conteúdo da aba")).toBeTruthy();
   });
 });

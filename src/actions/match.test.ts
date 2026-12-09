@@ -1,10 +1,10 @@
-﻿import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
 
 import { createClient } from "@/lib/supabase/server";
-import { swipeItem } from "@/actions/match";
+import { markMatchesSeen, swipeItem } from "@/actions/match";
 
 let rpcResult: { data: unknown; error: { message: string } | null };
 let rpcCall: { fn: string; args: unknown } | null;
@@ -34,6 +34,23 @@ describe("swipeItem", () => {
 
   it("escolha inválida não chega ao banco", async () => {
     expect(await swipeItem("i1", "talvez" as never)).toEqual({ error: "Escolha inválida." });
+    expect(rpcCall).toBeNull();
+  });
+});
+
+describe("markMatchesSeen", () => {
+  const A = "11111111-1111-4111-8111-111111111111";
+  const B = "22222222-2222-4222-8222-222222222222";
+
+  it("marca os ids recebidos", async () => {
+    rpcResult = { data: null, error: null };
+    expect(await markMatchesSeen([A, B])).toEqual({});
+    expect(rpcCall).toEqual({ fn: "mark_matches_seen", args: { p_item_ids: [A, B] } });
+  });
+
+  it("lista vazia ou id inválido não vai ao banco", async () => {
+    expect(await markMatchesSeen([])).toEqual({});
+    expect(await markMatchesSeen(["x"])).toEqual({ error: "Lista inválida." });
     expect(rpcCall).toBeNull();
   });
 });

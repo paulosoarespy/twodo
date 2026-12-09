@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import { GlassIconLink } from "@/components/kit/glass-icon-link";
 import { SegmentedNav } from "@/components/kit/segmented-nav";
 import { SwipeDeck } from "@/components/match/swipe-deck";
+import { UnseenMatchesSlot } from "@/components/match/unseen-matches-slot";
 import { toShape } from "@/lib/avatar-shapes";
 import { guard } from "@/lib/redirect-if-needed";
 import { getMatches, getSwipeQueue } from "@/lib/match";
@@ -22,6 +23,11 @@ async function Match({ searchParams }: PageProps<"/match">) {
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-col gap-5 px-5 pt-[calc(env(safe-area-inset-top)+16px)]">
+      {!alone && (
+        <Suspense fallback={null}>
+          <UnseenMatchesSlot />
+        </Suspense>
+      )}
       <header className="flex items-center gap-3">
         <GlassIconLink href="/" label="Fechar" icon={X} />
         <h1 className="text-title-1">Match</h1>

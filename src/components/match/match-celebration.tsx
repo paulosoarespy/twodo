@@ -24,6 +24,9 @@ export function MatchCelebration({
   href,
   kind,
   onContinue,
+  onLeave,
+  continueLabel = "Continuar no match",
+  more = [],
 }: {
   me: Person;
   partner: Person;
@@ -32,6 +35,11 @@ export function MatchCelebration({
   href: string;
   kind: ItemKind;
   onContinue: () => void;
+  /** Chamado ao tocar no link do item (sai da tela). */
+  onLeave?: () => void;
+  continueLabel?: string;
+  /** Outros matches mostrados de uma vez: "e mais N matches". */
+  more?: { id: string; title: string; href: string }[];
 }) {
   const copy = COPY[kind];
   return (
@@ -56,12 +64,28 @@ export function MatchCelebration({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={imageUrl} alt="" className="h-[210px] w-[140px] rounded-card object-cover shadow-lifted" />
           )}
+          {more.length > 0 && (
+            <section className="flex w-full flex-col gap-2 text-left">
+              <h3 className="text-body-strong">
+                e mais {more.length} {more.length === 1 ? "match" : "matches"}
+              </h3>
+              <ul className="overflow-hidden rounded-card bg-card shadow-soft [&>li+li]:border-t [&>li+li]:border-line">
+                {more.map((m) => (
+                  <li key={m.id}>
+                    <Link href={m.href} onClick={onLeave} className="flex min-h-[52px] items-center px-4 text-body">
+                      {m.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <div className="mt-auto flex w-full flex-col items-center gap-3">
-            <Link href={href} className={buttonVariants({ className: "w-full" })}>
+            <Link href={href} onClick={onLeave} className={buttonVariants({ className: "w-full" })}>
               {copy.cta}
             </Link>
             <button type="button" onClick={onContinue} className="h-11 text-body-strong text-primary-strong">
-              Continuar no match
+              {continueLabel}
             </button>
           </div>
         </div>

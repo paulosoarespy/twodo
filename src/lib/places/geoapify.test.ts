@@ -108,6 +108,14 @@ describe("geoapifyProvider.search", () => {
     );
   });
 
+  it("ponto do celular vence o PLACES_BIAS", async () => {
+    vi.stubEnv("GEOAPIFY_API_KEY", "k");
+    vi.stubEnv("PLACES_BIAS", "-40.2,-10.1");
+    const fetchMock = mockFetch(fixture);
+    await geoapifyProvider.search("pizza", { lon: -47.93, lat: -19.75 });
+    expect(String((fetchMock.mock.calls[0] as unknown[])[0])).toContain("bias=proximity%3A-47.93%2C-19.75");
+  });
+
   it("sem chave lança PlacesUnavailableError", async () => {
     vi.stubEnv("GEOAPIFY_API_KEY", "");
     await expect(geoapifyProvider.search("pizza")).rejects.toBeInstanceOf(PlacesUnavailableError);

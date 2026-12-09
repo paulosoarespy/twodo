@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { normalizePlace } from "./google";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { googleProvider, normalizePlace } from "./google";
 
 const raw = {
   id: "ChIJ123",
@@ -38,5 +38,30 @@ describe("normalizePlace", () => {
     expect(r.image_url).toBeNull();
     expect(r.metadata.photo_name).toBeNull();
     expect(r.metadata.google_rating).toBeNull();
+  });
+});
+
+describe("googleProvider.search com ponto", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it("manda locationBias circular de 30 km no ponto", async () => {
+    vi.stubEnv("GOOGLE_PLACES_API_KEY", "k");
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ places: [] })));
+    vi.stubGlobal("fetch", fetchMock);
+    await googleProvider.search("pizza", { lon: -47.93, lat: -19.75 });
+    const body = JSON.parse(String((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body));
+    expect(body.locationBias).toEqual({ circle: { center: { latitude: -19.75, longitude: -47.93 }, radius: 30000 } });
+  });
+
+  it("sem ponto, sem locationBias", async () => {
+    vi.stubEnv("GOOGLE_PLACES_API_KEY", "k");
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ places: [] })));
+    vi.stubGlobal("fetch", fetchMock);
+    await googleProvider.search("pizza");
+    const body = JSON.parse(String((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body));
+    expect(body.locationBias).toBeUndefined();
   });
 });

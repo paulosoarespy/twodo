@@ -35,3 +35,11 @@ São ~6–8 rodadas em série, cada uma iad1 ↔ São Paulo (~120 ms de ida e vo
 - Ações e rotas de API: `getUser` → `getClaims` (`saveRating`, `saveProfile`, `/api/movies/search`, `/api/places/search`, `/api/places/photo`).
 - Região das funções: `gru1` (São Paulo), junto do Supabase.
 - `revalidatePath(..., "layout")` mantido: sem medição por etapa da ação (o preview não aceita login), não há número que justifique mudar.
+
+## 14a — lentidão depois da v2 (2026-12-08)
+**Medição:** não foi possível medir logado em produção nesta etapa (o fork rodou sem a conta do usuário, e o preview não aceita login). As correções vêm da leitura do código; a medição antes/depois fica para o usuário (método da 07: fetch RSC logado, mediana de 5).
+
+**Correções:**
+- **Pôsteres e fotos do TMDB sem o otimizador da Vercel:** `remoteImageProps(src, larguraCss)` (`src/lib/tmdb-image.ts`) monta no servidor a URL do TMDB no menor tamanho que cobre 2x a largura (telas Retina), com teto em `w780`, e marca `unoptimized`: card de 140 px → `w342`, linha de 72 px → `w154`, topo do detalhe → `w780`. Antes, cada pôster passava por `/_next/image` (download do TMDB + conversão na primeira vez de cada tamanho). Não usar `loader` no `next/image` a partir de Server Component: função não atravessa para o cliente e derruba a página.
+- **Esqueleto em toda tela de `(app)`:** `convidar`, `experiencias/nova`, `filmes/novo`, `restaurantes/novo`, `restaurantes/ranking`, `viagens/nova` e `viagens/[id]/editar` ganharam `loading.tsx` próprio (antes mostravam o esqueleto da lista da frente ou nada). Teste `loading-coverage.test.ts` impede tela nova sem esqueleto.
+- **Home sem consulta repetida:** a contagem de filmes "quero ver" vem da lista que a Home já carrega (`want.length`), sem `countMovies`.

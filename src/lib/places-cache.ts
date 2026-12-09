@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife } from "next/cache";
 import { timed } from "@/lib/timing";
+import { parseNear } from "@/lib/places/near";
 import { getPlacesProvider, type NearbyCategory, type PlaceResult, type PlaceSource } from "@/lib/places";
 
 export type SearchOutcome = { ok: true; results: PlaceResult[] } | { ok: false };
@@ -9,16 +10,19 @@ export type SearchOutcome = { ok: true; results: PlaceResult[] } | { ok: false }
  * Mesma busca reaproveita o resultado por 1 hora (custo do Places).
  * Erros não atravessam o `use cache` (classes próprias viram erro genérico),
  * então a falha volta como `{ ok: false }`.
- * `source` entra nos argumentos para o cache não misturar provedores ao trocar `PLACES_PROVIDER`.
+ * `source` entra nos argumentos para o cache não misturar provedores ao trocar `PLACES_PROVIDER`;
+ * `near` (ponto do celular, ~1 km) para não misturar cidades.
  */
 export async function cachedSearchPlaces(
   query: string,
   source: PlaceSource | string,
+  near: string | null = null,
 ): Promise<SearchOutcome> {
   "use cache";
   cacheLife("hours");
   try {
-    return { ok: true, results: await getPlacesProvider({ PLACES_PROVIDER: source }).search(query) };
+    // `near` chega já arredondado em texto ("lon,lat"), que é a chave do cache.
+    return { ok: true, results: await getPlacesProvider({ PLACES_PROVIDER: source }).search(query, parseNear(near)) };
   } catch {
     cacheLife("seconds");
     return { ok: false };

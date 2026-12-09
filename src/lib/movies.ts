@@ -32,6 +32,11 @@ export function parseMovieList(v: string | string[] | undefined): MovieList {
   return MOVIE_LISTS.includes(v as MovieList) ? (v as MovieList) : "want";
 }
 
+/** `?ver=lista` mostra a aba inteira um embaixo do outro; sem ele, prateleiras. */
+export function parseMovieView(v: string | string[] | undefined): "list" | "shelves" {
+  return v === "lista" ? "list" : "shelves";
+}
+
 /** Filmes de uma lista, com nota do espaço (só as notas que o RLS deixa ver). */
 async function listMoviesImpl(list: MovieList): Promise<MovieListItem[]> {
   const supabase = await createClient();
@@ -145,6 +150,13 @@ async function spaceMovieIdsImpl(): Promise<{ tmdbIds: Set<string>; titles: Set<
   };
 }
 
+/** Filmes do TMDB já no espaço: id do TMDB → id do item (a busca mostra o check). */
+async function spaceTmdbMoviesImpl(): Promise<Record<string, string>> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("items").select("id, external_id").eq("kind", "movie").eq("source", "tmdb");
+  return Object.fromEntries((data ?? []).flatMap((r) => (r.external_id ? [[r.external_id, r.id]] : [])));
+}
+
 /**
  * Até 3 gêneros mais frequentes nos favoritos do espaço.
  * Só favoritos (compartilhados), para o filme do dia ser o mesmo para os dois.
@@ -183,4 +195,8 @@ export function spaceMovieIds(...args: Parameters<typeof spaceMovieIdsImpl>) {
 
 export function favoriteGenreIds(...args: Parameters<typeof favoriteGenreIdsImpl>) {
   return timed("favoriteGenreIds", () => favoriteGenreIdsImpl(...args));
+}
+
+export function spaceTmdbMovies() {
+  return timed("spaceTmdbMovies", () => spaceTmdbMoviesImpl());
 }

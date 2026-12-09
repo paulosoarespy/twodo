@@ -13,6 +13,23 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-09 — 14a rapidez, busca e filmes implementada
+**Etapa:** 14a-rapidez-filmes
+**Decisão:**
+- **Lentidão:** sem medição logada em produção nesta etapa (o fork rodou de noite, sem a conta do usuário). Correções pela leitura do código, registradas em `docs/performance.md`:
+  - pôsteres do TMDB pedidos direto no tamanho certo (`remoteImageProps` em `src/lib/tmdb-image.ts`: 2x a largura em CSS, teto `w780`, `unoptimized`), sem passar pelo otimizador da Vercel;
+  - `loading.tsx` em toda tela de `(app)`, com o teste `loading-coverage.test.ts` para não voltar a faltar;
+  - a Home não faz mais a contagem de filmes à parte.
+- **Busca com "x":** `SearchField` do kit (pílula de vidro, lupa e "x" que limpa sem tirar o foco). Usado nas listas e nas buscas de filme e de restaurante.
+- **Adicionar filme sem sair da busca:** `quickAddMovie` grava sem redirecionar e devolve o id; filme já no espaço devolve o id existente. Na busca:
+  - "Quero ver" e "Já vimos" viram um check ("Na lista" / "Já vimos");
+  - tocar no corpo de um filme fora da lista adiciona em "Quero ver" e abre a tela dele;
+  - filme que já está no espaço aparece com o check e o link.
+- **Busca com conteúdo antes de digitar:** `/filmes/novo` mostra "Em alta" (`cachedTrending`, que segue com cache de dias), entregue como promessa: o campo aparece na hora e "Em alta" chega quando o TMDB responder. A busca roda sozinha 300 ms depois de parar de digitar (2+ letras); o botão "Buscar" saiu e o Enter ainda busca. Resposta antiga que chega depois de uma busca nova é descartada.
+- **Filmes em lista vertical:** `?ver=lista` em `/filmes` mostra a aba inteira um embaixo do outro (`PosterRow` dentro de `ListGroup`); o botão ao lado das abas alterna. Os títulos das prateleiras abrem a aba já em lista. Restaurantes e Experiências continuam como estão.
+- **Restaurantes perto de vocês:** ao focar a busca de restaurante, o app pede a localização uma vez por aba e guarda o ponto arredondado a 2 casas (~1 km) no `sessionStorage`. O ponto só vai no `fetch` para `/api/places/search` (`near=lon,lat`), que ignora valor inválido. Geoapify usa o ponto no `bias`; Google, um `locationBias` de 30 km. Sem ponto (negou ou falhou), vale o `PLACES_BIAS`. **Configurar na Vercel:** `PLACES_BIAS=-47.9319,-19.7483` (Uberaba).
+**Por quê:** ideias 2, 3, 5, 6, 7 e 8 do usuário em 2026-12-08 (`docs/superpowers/plans/2026-12-08-14-ideias.md`).
+
 ## 2026-12-08 — 13 perfil e configurações implementada
 **Etapa:** 13-perfil-configuracoes
 **Decisão:**

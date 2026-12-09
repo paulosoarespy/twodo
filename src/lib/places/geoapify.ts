@@ -6,6 +6,7 @@ import {
   type PlaceResult,
   type PlacesProvider,
 } from "./types";
+import type { Near } from "./near";
 
 type RawGeoapify = {
   place_id?: string;
@@ -66,7 +67,7 @@ export function normalizeGeoapify(raw: unknown): PlaceResult | null {
   };
 }
 
-async function search(query: string): Promise<PlaceResult[]> {
+async function search(query: string, near?: Near | null): Promise<PlaceResult[]> {
   const key = process.env.GEOAPIFY_API_KEY;
   if (!key) throw new PlacesUnavailableError("GEOAPIFY_API_KEY ausente");
 
@@ -78,7 +79,7 @@ async function search(query: string): Promise<PlaceResult[]> {
     format: "json",
     apiKey: key,
   });
-  const bias = process.env.PLACES_BIAS?.trim();
+  const bias = near ? `${near.lon},${near.lat}` : process.env.PLACES_BIAS?.trim();
   if (bias) params.set("bias", `proximity:${bias}`);
 
   let res: Response;

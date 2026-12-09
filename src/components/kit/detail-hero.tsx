@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { remoteImageProps } from "@/lib/tmdb-image";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import type { ReactNode } from "react";
@@ -30,7 +31,7 @@ export function DetailHero({
   return (
     <header className="flex flex-col">
       <div className="relative h-[480px] overflow-hidden bg-sunken">
-        {imageUrl ? <Image src={imageUrl} alt="" fill priority sizes="(max-width: 448px) 100vw, 448px" className="object-cover" /> : fallback}
+        {imageUrl ? <Image src={imageUrl} {...remoteImageProps(imageUrl, 448)} alt="" fill priority sizes="(max-width: 448px) 100vw, 448px" className="object-cover" /> : fallback}
         <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-page to-transparent" />
         <div className="absolute inset-x-4 top-[calc(env(safe-area-inset-top)+12px)] flex items-center justify-between">
           <Link href={backHref} aria-label="Voltar" className="glass flex size-11 items-center justify-center rounded-full">

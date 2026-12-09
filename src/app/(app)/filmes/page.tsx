@@ -6,6 +6,8 @@ import { EmptyState } from "@/components/kit/empty-state";
 import { ListGroup, ListRow } from "@/components/kit/list-group";
 import { CardGrid, ListScreen, TabBody } from "@/components/kit/list-screen";
 import { PosterCard } from "@/components/kit/poster-card";
+import { PosterRow } from "@/components/kit/poster-row";
+import { ViewToggle } from "@/components/kit/view-toggle";
 import { SearchableList } from "@/components/kit/searchable-list";
 import { SegmentedNav } from "@/components/kit/segmented-nav";
 import { Shelf } from "@/components/kit/shelf";
@@ -13,7 +15,7 @@ import { ListSkeleton } from "@/components/page-skeletons";
 import { buttonVariants } from "@/components/ui/button";
 import { toShape } from "@/lib/avatar-shapes";
 import { formatRating } from "@/lib/format";
-import { listMovies, movieMeta, parseMovieList, type MovieListItem } from "@/lib/movies";
+import { listMovies, movieMeta, parseMovieList, parseMovieView, type MovieListItem } from "@/lib/movies";
 import { guard } from "@/lib/redirect-if-needed";
 
 const TABS = [
@@ -29,9 +31,23 @@ const poster = (m: MovieListItem, extra: Partial<Parameters<typeof PosterCard>[0
   <PosterCard key={m.id} href={`/filmes/${m.id}`} title={m.title} meta={sub(m)} imageUrl={m.image_url} favorite={m.favorite} {...extra} />
 );
 const gridPoster = (m: MovieListItem) => <li key={m.id}>{poster(m, { className: "aspect-[2/3] h-auto w-full" })}</li>;
+const row = (m: MovieListItem) => (
+  <PosterRow
+    key={m.id}
+    href={`/filmes/${m.id}`}
+    title={m.title}
+    meta={sub(m)}
+    imageUrl={m.image_url}
+    score={m.score != null ? `nota ${formatRating(m.score)}` : null}
+    favorite={m.favorite}
+  />
+);
 
 async function Movies({ searchParams }: PageProps<"/filmes">) {
-  const list = parseMovieList((await searchParams).lista);
+  const sp = await searchParams;
+  const list = parseMovieList(sp.lista);
+  const view = parseMovieView(sp.ver);
+  const suffix = view === "list" ? "&ver=lista" : "";
   const [{ members, userId, profile }, want, done] = await Promise.all([guard("/filmes"), listMovies("want"), listMovies("done")]);
   const hasPartner = members.some((m) => m.id !== userId);
   const all = [...want, ...done];
@@ -71,11 +87,17 @@ async function Movies({ searchParams }: PageProps<"/filmes">) {
         ) : (
           <EmptyState shape={shape} title="Fila vazia" text="Adicionem um filme que querem ver." action={add} />
         )}
-        <Shelf title="Quero ver">{want.map((m) => poster(m))}</Shelf>
-        <Shelf title="Top do casal" href="/filmes?lista=done">
-          {byScore(done).map((m, i) => poster(m, { rank: i + 1, meta: `nota ${formatRating(m.score ?? 0)}` }))}
-        </Shelf>
-        <Shelf title="Vimos juntos" href="/filmes?lista=done">{watched.map((m) => poster(m))}</Shelf>
+        {view === "list" ? (
+          want.length > 0 && <ListGroup>{want.map(row)}</ListGroup>
+        ) : (
+          <>
+            <Shelf title="Quero ver" href="/filmes?lista=want&ver=lista">{want.map((m) => poster(m))}</Shelf>
+            <Shelf title="Top do casal" href="/filmes?lista=done&ver=lista">
+              {byScore(done).map((m, i) => poster(m, { rank: i + 1, meta: `nota ${formatRating(m.score ?? 0)}` }))}
+            </Shelf>
+            <Shelf title="Vimos juntos" href="/filmes?lista=done&ver=lista">{watched.map((m) => poster(m))}</Shelf>
+          </>
+        )}
       </TabBody>
     );
   } else {
@@ -88,6 +110,10 @@ async function Movies({ searchParams }: PageProps<"/filmes">) {
             title={list === "done" ? "Nenhum filme visto ainda" : "Nenhum favorito ainda"}
             text={list === "done" ? "Quando assistirem, marquem aqui." : "Toquem no coração de um filme que amaram."}
           />
+        </TabBody>
+      ) : view === "list" ? (
+        <TabBody>
+          <ListGroup>{items.map(row)}</ListGroup>
         </TabBody>
       ) : (
         <TabBody>
@@ -105,11 +131,14 @@ async function Movies({ searchParams }: PageProps<"/filmes">) {
         layout="grid"
       >
         <div className="flex flex-col gap-5">
-          <div className="px-5">
-            <SegmentedNav
-              label="Listas"
-              items={TABS.map((t) => ({ href: `/filmes?lista=${t.key}`, label: t.label, current: t.key === list }))}
-            />
+          <div className="flex items-center gap-2 px-5">
+            <div className="min-w-0 flex-1">
+              <SegmentedNav
+                label="Listas"
+                items={TABS.map((t) => ({ href: `/filmes?lista=${t.key}${suffix}`, label: t.label, current: t.key === list }))}
+              />
+            </div>
+            <ViewToggle view={view} listHref={`/filmes?lista=${list}&ver=lista`} shelvesHref={`/filmes?lista=${list}`} />
           </div>
           {body}
         </div>

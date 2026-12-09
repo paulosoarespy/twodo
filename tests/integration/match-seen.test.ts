@@ -91,6 +91,20 @@ describe("matches não vistos", () => {
     expect((await userB.client.from("match_seen").select("user_id").eq("item_id", k)).data).toEqual([]);
   });
 
+  it("troca de par: quem ficou recebe o match com a pessoa nova", async () => {
+    const x = await item(userA, spaceA, "X");
+    await swipe(userB, x, "like");
+    await swipe(userA, x, "like");
+    expect(await unseen(userA)).not.toContain(x);
+    expect((await userB.client.rpc("leave_space", { p_user: userB.id })).error).toBeNull();
+    const { data: sp } = await userA.client.from("spaces").select("invite_code").eq("id", spaceA).single();
+    const userD = await createTestUser("user_d");
+    expect((await userD.client.rpc("join_space", { p_code: sp!.invite_code })).error).toBeNull();
+    expect((await swipe(userD, x, "like")).data).toBe(true);
+    expect(await unseen(userA)).toContain(x);
+    expect(await unseen(userD)).not.toContain(x);
+  });
+
   it("espaço com uma pessoa só: nada, sem erro", async () => {
     await item(userC, spaceC, "Sozinho");
     const r = await userC.client.rpc("unseen_matches");

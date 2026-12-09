@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { remoteImageProps } from "@/lib/tmdb-image";
 import Link from "next/link";
 import { Film, Heart } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -27,7 +28,7 @@ export function PosterCard({
       className={cn("relative flex h-[210px] w-[140px] flex-col justify-end overflow-hidden rounded-card bg-sunken shadow-soft", className)}
     >
       {imageUrl ? (
-        <Image src={imageUrl} alt="" fill sizes="140px" className="object-cover" />
+        <Image src={imageUrl} {...remoteImageProps(imageUrl)} alt="" fill sizes="140px" className="object-cover" />
       ) : (
         <div data-testid="poster-placeholder" aria-hidden="true" className="absolute inset-0 flex items-center justify-center bg-cat-filmes-suave text-cat-filmes">
           <Film className="size-10" />

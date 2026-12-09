@@ -18,7 +18,7 @@ import { countExperiences } from "@/lib/experiences";
 import { formatDate, formatRating, todayISO } from "@/lib/format";
 import { countRestaurants } from "@/lib/items";
 import { kindPath } from "@/lib/kind-path";
-import { countMovies, listMovies, movieMeta, type MovieListItem } from "@/lib/movies";
+import { listMovies, movieMeta, type MovieListItem } from "@/lib/movies";
 import { guard } from "@/lib/redirect-if-needed";
 import { authorColor } from "@/lib/theme";
 import { getTimeline, type TimelineEvent } from "@/lib/timeline";
@@ -49,11 +49,10 @@ async function Home() {
   // "Hoje" muda a cada dia: a Home é sempre dinâmica.
   await connection();
   const today = todayISO();
-  const [{ profile, members, userId, space }, trips, movieCounts, restaurantCounts, experienceCounts, want, done, { events }] =
+  const [{ profile, members, userId, space }, trips, restaurantCounts, experienceCounts, want, done, { events }] =
     await Promise.all([
       guard("/"),
       listTrips(today),
-      countMovies(),
       countRestaurants(),
       countExperiences(),
       listMovies("want"),
@@ -87,7 +86,7 @@ async function Home() {
       )}
       <Shortcuts
         counts={{
-          movie: movieCounts.want,
+          movie: want.length,
           restaurant: restaurantCounts.want,
           experience: experienceCounts.want,
           trip: trips.filter((t) => t.phase === "planned").length,

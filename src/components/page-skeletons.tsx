@@ -66,3 +66,17 @@ export function TimelineSkeleton() {
     </main>
   );
 }
+
+/** Formulários (novo, nova, editar, convidar): título e campos. */
+export function FormSkeleton() {
+  return (
+    <main className={main} aria-busy="true" aria-label="Carregando">
+      <Skeleton className="h-10 w-48" />
+      <Skeleton className="h-12 w-full rounded-full" />
+      {[0, 1, 2].map((i) => (
+        <Skeleton key={i} className="h-14 w-full rounded-xl" />
+      ))}
+      <Skeleton className="h-12 w-full rounded-full" />
+    </main>
+  );
+}

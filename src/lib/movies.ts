@@ -32,6 +32,11 @@ export function parseMovieList(v: string | string[] | undefined): MovieList {
   return MOVIE_LISTS.includes(v as MovieList) ? (v as MovieList) : "want";
 }
 
+/** `?ver=lista` mostra a aba inteira um embaixo do outro; sem ele, prateleiras. */
+export function parseMovieView(v: string | string[] | undefined): "list" | "shelves" {
+  return v === "lista" ? "list" : "shelves";
+}
+
 /** Filmes de uma lista, com nota do espaço (só as notas que o RLS deixa ver). */
 async function listMoviesImpl(list: MovieList): Promise<MovieListItem[]> {
   const supabase = await createClient();

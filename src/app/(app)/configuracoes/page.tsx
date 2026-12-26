@@ -5,6 +5,7 @@ import { OnboardingForm } from "@/components/onboarding/onboarding-form";
 import { AccountSection } from "@/components/settings/account-section";
 import { AvatarPicker } from "@/components/settings/avatar-picker";
 import { SpaceSection } from "@/components/settings/space-section";
+import { UpdateSection } from "@/components/update/update-section";
 import { toShape } from "@/lib/avatar-shapes";
 import { guard } from "@/lib/redirect-if-needed";
 import { createClient } from "@/lib/supabase/server";
@@ -20,6 +21,7 @@ async function Settings() {
 
   return (
     <div className="flex flex-col gap-9 pb-32">
+      <UpdateSection />
       <ListGroup label="Perfil">
         <li className="flex flex-col gap-8 p-5">
           <AvatarPicker

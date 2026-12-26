@@ -13,6 +13,16 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-26 — Aviso de versão nova com botão "Atualizar"
+**Etapa:** aviso-atualizacao
+**Decisão:** o app aberto compara a própria versão com a publicada e avisa na Home (no topo, abaixo de "Para vocês") e em Ajustes (seção "Aplicativo"). Tocar em "Atualizar" recarrega a página, que já vem da rede na versão nova.
+- Versão = `VERCEL_DEPLOYMENT_ID` (ou o SHA do commit), gravada no build como `APP_VERSION` e servida em `/api/version`. Depende de "Enable access to System Environment Variables" ligado na Vercel. Sem versão (dev), o aviso fica desligado.
+- A consulta acontece ao abrir e ao voltar para o app, no máximo uma por minuto. Sem rede, não avisa.
+- `/api/version` nunca vem do cache do service worker e não passa pelo proxy de sessão.
+- Sem aviso pendente, Ajustes mostra "Versão: Atualizada".
+**Por quê:** o iPhone retoma o app instalado da memória, sem recarregar, e a pessoa precisava reinstalar para ver a versão nova.
+**Alternativas consideradas:** service worker em espera (`skipWaiting: false`) com aviso (descartada: as páginas já vêm da rede, então o que falta é só recarregar); recarregar sozinho (descartada: perderia um formulário no meio).
+
 ## 2026-12-09 — 14c visita do casal implementada
 **Etapa:** 14c-visita-do-casal
 **Decisão:** a visita passa a ser do casal, nos três tipos (restaurante, filme, experiência).

@@ -2,6 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  // Versão do app, gravada no cliente e em /api/version durante o build (aviso de atualização).
+  // Vazia fora da Vercel: o aviso fica desligado.
+  env: {
+    APP_VERSION: process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA || "",
+  },
   cacheComponents: true,
   images: {
     remotePatterns: [new URL("https://image.tmdb.org/t/p/**")],

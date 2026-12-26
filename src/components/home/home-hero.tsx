@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Plane, Plus } from "lucide-react";
 import { PairMark } from "@/components/brand/pair-mark";
 import { GlassIconLink } from "@/components/kit/glass-icon-link";
+import { UpdateBanner } from "@/components/update/update-banner";
 import { buttonVariants } from "@/components/ui/button";
 import type { AvatarShape } from "@/lib/avatar-shapes";
 import { daysUntil, formatTripRange, tripDays, tripDayOf } from "@/lib/trip-rules";
@@ -29,6 +30,7 @@ export function HomeHero({ trip, pair, today }: { trip: TripListItem | null; pai
           <PairMark a={pair.a} b={pair.b} size={40} />
         </Link>
       </div>
+      <UpdateBanner className="absolute inset-x-5 top-[calc(env(safe-area-inset-top)+84px)]" />
       <div className="relative flex flex-col gap-2">
         {trip ? (
           <>

@@ -54,6 +54,22 @@ describe("nota de filme", () => {
     },
   );
 
+  it("filme aceita critérios, com suspense e plot twist opcionais", async () => {
+    const base = { fotografia: 5, musica: 4, atores: 3 };
+    expect((await rate(userA, doneMovie, base)).error).toBeNull();
+    expect((await rate(userA, doneMovie, { ...base, suspense: 2, plot_twist: 1 })).error).toBeNull();
+  });
+
+  it.each<Record<string, number>>([
+    { fotografia: 5, musica: 4 },
+    { fotografia: 5, musica: 4, atores: 6 },
+    { fotografia: 5, musica: 4, atores: 3, nota: 4 },
+    { fotografia: 5, musica: 4, atores: 3, comida: 4 },
+  ])("rejeita critérios %o", async (criteria) => {
+    const { error } = await rate(userB, doneMovie, criteria);
+    expect(error?.message).toContain("invalid_criteria");
+  });
+
   it("filme quero assistir não pode ser avaliado", async () => {
     const { error } = await rate(userA, wantMovie, { nota: 4 });
     expect(error?.message).toContain("item_not_done");

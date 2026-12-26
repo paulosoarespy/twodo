@@ -35,7 +35,7 @@ Qualquer pessoa pode usar: entra com Google, cria um **espaço** e convida a out
 ### 2. Filmes
 - Busca via TMDB: pôster, sinopse, gênero, nota pública.
 - Listas: **Quero assistir**, **Assistidos**, **Rever**, **Favoritos**.
-- Nota própria de cada membro + comentário + foto opcional ao marcar como assistido.
+- Nota própria de cada membro (média de fotografia, música, suspense, atores e plot twist; suspense e plot twist aceitam "não se aplica") + comentário + foto opcional ao marcar como assistido.
 - **Recomendação ao abrir o app**, mesmo com lista vazia (tendências do TMDB / baseado nos gêneros favoritos).
 
 ### 3. Experiências e viagens

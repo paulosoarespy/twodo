@@ -49,17 +49,61 @@ export function wasRevealed(before: { mine: boolean; others: number }): boolean 
   return !before.mine && before.others > 0;
 }
 
-export type MovieCriteria = { nota: number };
+/** Nota única: experiência e filmes avaliados antes dos critérios. */
+export type SingleScore = { nota: number };
 
-/** Nota de um membro: a nota do filme ou a média dos critérios do restaurante. */
+/** Critérios de filme. Suspense e plot twist ausentes = "não se aplica". */
+export type FilmCriteria = {
+  fotografia: number;
+  musica: number;
+  suspense?: number;
+  atores: number;
+  plot_twist?: number;
+};
+
+export type MovieCriteria = SingleScore | FilmCriteria;
+
+export const FILM_LABELS = {
+  fotografia: "Fotografia",
+  musica: "Música",
+  suspense: "Suspense",
+  atores: "Atores",
+  plot_twist: "Plot twist",
+} as const;
+
+export type FilmKey = keyof typeof FILM_LABELS;
+export const FILM_KEYS = Object.keys(FILM_LABELS) as FilmKey[];
+/** Critérios que têm o botão "Não se aplica". */
+export const FILM_OPTIONAL: readonly FilmKey[] = ["suspense", "plot_twist"];
+/** Valor do formulário para "Não se aplica"; não é gravado. */
+export const NOT_APPLICABLE = "na";
+export const FILM_MISSING = "Dê nota para todos os critérios ou marque “Não se aplica”";
+
+/** Média dos critérios avaliados; "não se aplica" fica fora. `null` sem nenhum. */
+export function filmScore(c: Partial<FilmCriteria>): number | null {
+  const values = FILM_KEYS.flatMap((k) => c[k] ?? []);
+  return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
+}
+
+/** "Fotografia 5 · Música 4"; `null` quando a avaliação não é por critérios de filme. */
+export function filmBreakdown(c: Criteria | MovieCriteria): string | null {
+  if (!("fotografia" in c)) return null;
+  return FILM_KEYS.flatMap((k) => (c[k] == null ? [] : `${FILM_LABELS[k]} ${c[k]}`)).join(" · ");
+}
+
+function movieScore(c: MovieCriteria): number {
+  return "nota" in c ? c.nota : (filmScore(c) ?? 0);
+}
+
+/** Nota de um membro: a nota única ou a média dos critérios (filme ou restaurante). */
 export function scoreOf(c: Criteria | MovieCriteria, visitCount: number): number {
-  return "nota" in c ? c.nota : memberScore(c, visitCount);
+  return "ambiente" in c ? memberScore(c, visitCount) : movieScore(c);
 }
 
 /** Média das notas de filme visíveis; `null` se ninguém avaliou. */
 export function movieSpaceScore(ratings: { criteria: MovieCriteria }[]): number | null {
   if (ratings.length === 0) return null;
-  return ratings.reduce((acc, r) => acc + r.criteria.nota, 0) / ratings.length;
+  return ratings.reduce((acc, r) => acc + movieScore(r.criteria), 0) / ratings.length;
 }
 
 /** Nota às cegas: só mostra a média quando todos que avaliaram estão visíveis para mim. */

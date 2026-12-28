@@ -35,6 +35,16 @@ describe("PairMark", () => {
     expect(container.querySelector('path[fill="var(--neutro-200)"]')).not.toBeNull();
   });
 
+  it("com entrance, cada personagem vem do seu lado; sem, nada anima", () => {
+    const { container, rerender } = render(<PairMark a={a} size={200} entrance />);
+    const [left, right] = Array.from(container.querySelectorAll<SVGGElement>(".momento-personagem"));
+    expect(parseFloat(left.style.getPropertyValue("--vem-de"))).toBeLessThan(0);
+    expect(parseFloat(right.style.getPropertyValue("--vem-de"))).toBeGreaterThan(0);
+    expect(container.querySelector("svg")).toHaveAttribute("overflow", "visible");
+    rerender(<PairMark a={a} size={200} />);
+    expect(container.querySelector(".momento-personagem")).toBeNull();
+  });
+
   it("abaixo de 32 px mostra só um personagem", () => {
     const { container } = render(<PairMark a={a} b={{ shape: "flor", color: "#FF2FD0" }} size={24} />);
     expect(container.querySelector('path[fill="#FF2FD0"]')).toBeNull();

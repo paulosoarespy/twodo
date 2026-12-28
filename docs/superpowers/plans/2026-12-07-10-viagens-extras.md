@@ -208,4 +208,4 @@ expect(savingsSummary(100000, [], m).byMember.map((x) => x.total)).toEqual([0, 0
   - meta em centavos com aportes por membro;
   - só o autor apaga o próprio aporte.
 - [ ] **Step 2:** rodar `npm test`, `npm run test:integration` e `npm run build` → verde.
-- [ ] **Step 3:** push da branch `10-viagens-extras` e `gh pr create` com o que muda, os testes e o roteiro de teste manual. Sem `Co-Authored-By` e sem "Generated with Claude Code". Não fazer merge.
+- [ ] **Step 3:** push da branch `10-viagens-extras` e `gh pr create` com o que muda, os testes e o roteiro de teste manual. Sem coautoria e sem crédito a ferramentas. Não fazer merge.

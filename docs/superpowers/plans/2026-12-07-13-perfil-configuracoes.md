@@ -114,4 +114,4 @@
 - [ ] Atualizar `briefing.md` (Inter no lugar de Instrument; `/configuracoes` no lugar de `/perfil`; etapas 11, 12 e 13 na ordem de entrega) e `arquitetura.md` (novas colunas, bucket `avatars`, `leave_space`).
 - [ ] Registrar no `decisions.md` as decisões acima e as migrations (quais já aplicadas).
 - [ ] Commit (sem `Co-Authored-By`) e `git push -u origin 13-perfil-configuracoes`.
-- [ ] Abrir o PR com `gh pr create --base main --head 13-perfil-configuracoes --title "13: perfil e configurações"`, corpo com resumo, migrations e resultados dos testes, sem "Generated with Claude Code". Mandar o link ao usuário. **Não fazer merge.**
+- [ ] Abrir o PR com `gh pr create --base main --head 13-perfil-configuracoes --title "13: perfil e configurações"`, corpo com resumo, migrations e resultados dos testes, sem crédito a ferramentas. Mandar o link ao usuário. **Não fazer merge.**

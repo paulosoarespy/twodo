@@ -49,6 +49,26 @@ describe("SwipeDeck", () => {
     await waitFor(() => expect(screen.getByRole("heading", { name: "Item 1" })).toBeInTheDocument());
   });
 
+  it("o card de trás já mostra o próximo e vira o da frente sem ser recriado", async () => {
+    render(<SwipeDeck {...pair} kind="movie" items={[item("1"), item("2"), item("3")]} />);
+    const back = screen.getByText("Item 2").closest("article")!;
+    expect(back).toHaveAttribute("aria-hidden", "true");
+    expect(back.style.transform).toBe("scale(0.95)");
+    await userEvent.click(screen.getByRole("button", { name: "Quero" }));
+    expect(back.style.transform).toBe("scale(1)");
+    expect((await screen.findByRole("heading", { name: "Item 2" })).closest("article")).toBe(back);
+    expect(screen.getByText("Item 3").closest("article")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("erro antes do fim da saída não pula o card", async () => {
+    vi.mocked(swipeItem).mockResolvedValue({ error: "Sem conexão." });
+    render(<SwipeDeck {...pair} kind="movie" items={[item("1"), item("2")]} />);
+    await userEvent.click(screen.getByRole("button", { name: "Passar" }));
+    await new Promise((r) => setTimeout(r, 400));
+    expect(screen.getByRole("heading", { name: "Item 1" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Item 2" })).toBeNull();
+  });
+
   it("fila vazia mostra o fim", () => {
     render(<SwipeDeck {...pair} kind="movie" items={[]} />);
     expect(screen.getByText("Vocês já passaram por tudo. Novos itens aparecem aqui.")).toBeInTheDocument();

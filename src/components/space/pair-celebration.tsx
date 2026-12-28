@@ -24,21 +24,24 @@ export function PairCelebration({ spaceId, me, partner }: { spaceId: string; me:
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="agora-a-dois" className="fixed inset-0 z-50 overflow-y-auto">
+    <div role="dialog" aria-modal="true" aria-labelledby="agora-a-dois" className="momento-fundo fixed inset-0 z-50 overflow-y-auto">
       <CoupleBackdrop a={me.color} b={partner.color} confetti>
         <div className="mx-auto flex min-h-dvh max-w-md flex-col items-center gap-6 px-5 pt-[calc(env(safe-area-inset-top)+72px)] pb-[calc(env(safe-area-inset-bottom)+24px)] text-center">
           <PairMark
             size={220}
             expression="feliz"
+            entrance
             a={{ shape: me.shape, color: me.color ?? "var(--primary)" }}
             b={{ shape: partner.shape, color: partner.color ?? "var(--primary)" }}
           />
-          <h2 id="agora-a-dois" className="text-display">
-            Agora é a dois
-          </h2>
-          <p className="text-body text-muted-foreground">
-            {partner.display_name} entrou. Tudo o que vocês salvarem aparece para os dois, cada um com sua cor.
-          </p>
+          <div className="momento-texto flex flex-col gap-6">
+            <h2 id="agora-a-dois" className="text-display">
+              Agora é a dois
+            </h2>
+            <p className="text-body text-muted-foreground">
+              {partner.display_name} entrou. Tudo o que vocês salvarem aparece para os dois, cada um com sua cor.
+            </p>
+          </div>
           <Button className="mt-auto w-full" onClick={start}>
             Começar
           </Button>

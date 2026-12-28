@@ -13,7 +13,7 @@
 **Pré-requisito:** `main` com o PR #4 (06-filmes). Branch **`07-performance`**, criada a partir da `main` (este plano já está commitado nela).
 
 ## Global Constraints
-- Commits e PR no nome do usuário: sem `Co-Authored-By: Claude` e sem "Generated with Claude Code". O Claude nunca faz merge.
+- Commits e PR no nome do usuário: sem coautoria e sem crédito a ferramentas. O fork nunca faz merge.
 - Segurança não piora: RLS continua sendo a barreira; toda Server Action e Route Handler continua verificando o usuário. Trocar `getUser()` por `getClaims()` só onde a doc do Supabase garante validação da assinatura do JWT (chaves assimétricas do projeto); se o projeto ainda usa segredo JWT simétrico, `getClaims()` cai em ida ao servidor e não ganha nada — registrar e seguir com as outras correções.
 - Nada de cache de dados do espaço entre usuários (`use cache` só para dados públicos como TMDB, já existente).
 - Mudança de região da Vercel é configuração do projeto: o executor propõe o valor e o usuário confirma antes de aplicar (`vercel.json` `"regions"` é commitado; deploy é do usuário via merge).
@@ -93,6 +93,6 @@
 
 - [ ] **Step 1:** Tabela final antes/depois em `docs/performance.md`; metas do Goal atingidas ou o motivo de não atingir.
 - [ ] **Step 2:** Remover `PERF_LOG` do Preview (o usuário) — o `timed` fica no código, desligado.
-- [ ] **Step 3:** Atualizar `arquitetura.md` (sessão em uma consulta, `loading.tsx`, região, `PERF_LOG`) e `CLAUDE.md` (variável `PERF_LOG` na tabela). Registrar no `decisions.md`.
+- [ ] **Step 3:** Atualizar `arquitetura.md` (sessão em uma consulta, `loading.tsx`, região, `PERF_LOG`) e `AGENTS.md` (variável `PERF_LOG` na tabela). Registrar no `decisions.md`.
 - [ ] **Step 4:** Commit `docs: performance`.
-- [ ] **Step 5:** `git push` e `gh pr create --base main --head 07-performance`, título `07-performance: app mais rápido`, com a tabela antes/depois no corpo. Sem atribuição ao Claude. Não fazer merge. Voltar ao 00-princípios.
+- [ ] **Step 5:** `git push` e `gh pr create --base main --head 07-performance`, título `07-performance: app mais rápido`, com a tabela antes/depois no corpo. Sem crédito a ferramentas. Não fazer merge. Voltar ao 00-princípios.

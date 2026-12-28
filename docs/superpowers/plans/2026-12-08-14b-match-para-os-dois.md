@@ -55,4 +55,4 @@
 - [ ] **Passo 2: Com dois celulares:** A curte, B curte → B vê na hora; A abre o app → vê "Deu match!" uma vez; reabrir não repete.
 - [ ] **Passo 3:** registrar no `decisions.md`: `match_seen`, `unseen_matches`, backfill, sem realtime (aviso ao abrir).
 - [ ] **Passo 4:** commit `docs: decisões da 14b` (sem `Co-Authored-By`) e `git push -u origin 14b-match-para-os-dois`.
-- [ ] **Passo 5:** `gh pr create --base main --head 14b-match-para-os-dois --title "14b: match aparece para os dois"`, corpo com resumo, migration aplicada e testes, sem "Generated with Claude Code". Mandar o link. **Não fazer merge.**
+- [ ] **Passo 5:** `gh pr create --base main --head 14b-match-para-os-dois --title "14b: match aparece para os dois"`, corpo com resumo, migration aplicada e testes, sem crédito a ferramentas. Mandar o link. **Não fazer merge.**

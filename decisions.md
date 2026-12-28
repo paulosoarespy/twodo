@@ -27,6 +27,21 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 **Por quê:** o app precisa de pouco movimento, concentrado nos momentos do casal.
 **Alternativas consideradas:** animar barra inferior, abas, coração de favorito e pódio; descartado por serem de uso frequente ou informação para ler.
 
+## 2026-12-28 — Repositório sem citação a assistentes de IA
+**Etapa:** 00-princípios
+**Decisão:** nenhum arquivo, commit, branch, PR ou comentário cita assistentes de IA. As instruções do projeto ficam só no `AGENTS.md`, e arquivos de configuração local de ferramentas ficam fora do git.
+**Por quê:** pedido do usuário em 2026-12-28.
+
+## 2026-12-26 — Aviso de versão nova com botão "Atualizar"
+**Etapa:** aviso-atualizacao
+**Decisão:** o app aberto compara a própria versão com a publicada e avisa na Home (no topo, abaixo de "Para vocês") e em Ajustes (seção "Aplicativo"). Tocar em "Atualizar" recarrega a página, que já vem da rede na versão nova.
+- Versão = `VERCEL_DEPLOYMENT_ID` (ou o SHA do commit), gravada no build como `APP_VERSION` e servida em `/api/version`. Depende de "Enable access to System Environment Variables" ligado na Vercel. Sem versão (dev), o aviso fica desligado.
+- A consulta acontece ao abrir e ao voltar para o app, no máximo uma por minuto. Sem rede, não avisa.
+- `/api/version` nunca vem do cache do service worker e não passa pelo proxy de sessão.
+- Sem aviso pendente, Ajustes mostra "Versão: Atualizada".
+**Por quê:** o iPhone retoma o app instalado da memória, sem recarregar, e a pessoa precisava reinstalar para ver a versão nova.
+**Alternativas consideradas:** service worker em espera (`skipWaiting: false`) com aviso (descartada: as páginas já vêm da rede, então o que falta é só recarregar); recarregar sozinho (descartada: perderia um formulário no meio).
+
 ## 2026-12-26 — Filmes avaliados por critérios
 **Etapa:** 15-criterios-filmes (branch `p/project-thread-queune`)
 **Decisão:** a nota de cada pessoa no filme passa a ser a média de fotografia, música, suspense, atores e plot twist, de 1 a 5 cada.
@@ -253,12 +268,12 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ## 2026-12-06 — Plano da 04-branding revisado
 **Etapa:** 00-princípios
-**Decisão:** plano `2026-12-05-04-branding.md` revisado sobre a `main` com a 05 mesclada: caminhos em `src/app/(app)/`, `/perfil` dentro de `(app)`, avatar também nas notas da 05 (`rating-summary`) sem revelar nota escondida, `invite_preview` recriada com drop/create, fim da etapa por push + PR (sem merge, sem atribuição ao Claude). Plano commitado na branch `04-branding`.
+**Decisão:** plano `2026-12-05-04-branding.md` revisado sobre a `main` com a 05 mesclada: caminhos em `src/app/(app)/`, `/perfil` dentro de `(app)`, avatar também nas notas da 05 (`rating-summary`) sem revelar nota escondida, `invite_preview` recriada com drop/create, fim da etapa por push + PR (sem merge, sem crédito a ferramentas). Plano commitado na branch `04-branding`.
 **Por quê:** o plano original era anterior à 03-geoapify, à 05 e à regra de PR.
 
 ## 2026-12-06 — PR no nome do usuário, merge pelo usuário
 **Etapa:** 05-experiencia-restaurantes
-**Decisão:** toda alteração vai para o GitHub na branch da etapa. O Claude abre o PR com `gh pr create` (GitHub CLI instalado e logado na conta do usuário), e o usuário revisa e faz o merge na `main`. O Claude nunca faz merge. Commits e PRs ficam no nome do usuário: sem `Co-Authored-By: Claude` e sem "Generated with Claude Code".
+**Decisão:** toda alteração vai para o GitHub na branch da etapa. O fork abre o PR com `gh pr create` (GitHub CLI instalado e logado na conta do usuário), e o usuário revisa e faz o merge na `main`. O fork nunca faz merge. Commits e PRs ficam no nome do usuário: sem coautoria e sem crédito a ferramentas.
 **Por quê:** o usuário revisa e mescla pelo GitHub, inclusive fora do computador, e o histórico do repositório público fica no nome dele.
 
 ## 2026-12-06 — 05-experiencia-restaurantes implementada

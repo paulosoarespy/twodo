@@ -78,4 +78,4 @@ Qualquer pessoa pode usar: entra com Google, cria um **espaço** e convida a out
 - Paleta de perfil (8 cores): Azul `#2563EB`, Rosa `#FF2FD0`, Verde, Laranja, Roxo, Amarelo, Ciano e Vermelho. Fonte Inter (v2, desde a 12a). Kit completo em `docs/brand/`.
 
 ## Projeto aberto
-O repositório será público. Além do app, ele documenta **como foi construído**: decisões em `decisions.md`, arquitetura em `arquitetura.md` e o método de desenvolvimento em `CLAUDE.md`.
+O repositório será público. Além do app, ele documenta **como foi construído**: decisões em `decisions.md`, arquitetura em `arquitetura.md` e o método de desenvolvimento em `AGENTS.md`.

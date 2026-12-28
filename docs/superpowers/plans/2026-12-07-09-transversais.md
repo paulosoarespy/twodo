@@ -244,4 +244,4 @@ expect(pickRandom([a, b, c], null, () => 0.99)).toBe(c);
   - "passar" desfaz o match;
   - item feito ou apagado sai do match.
 - [ ] **Step 2: testes finais** — `npm test`, `npm run test:integration` e `npm run build` → verde.
-- [ ] **Step 3: PR** — push da branch `09-transversais` e `gh pr create`, com o que muda, os testes e o roteiro de teste manual (o match precisa das duas contas). Sem `Co-Authored-By` e sem "Generated with Claude Code". Não fazer merge.
+- [ ] **Step 3: PR** — push da branch `09-transversais` e `gh pr create`, com o que muda, os testes e o roteiro de teste manual (o match precisa das duas contas). Sem coautoria e sem crédito a ferramentas. Não fazer merge.

@@ -160,7 +160,7 @@ Restaurantes já salvos via Geoapify continuam sem foto e sem nota automática. 
 ## Estrutura de pastas
 ```
 twodo/
-├── CLAUDE.md
+├── AGENTS.md
 ├── briefing.md
 ├── arquitetura.md
 ├── decisions.md
@@ -206,6 +206,7 @@ twodo/
 - Foto de perfil no bucket público `avatars/{user_id}/avatar.webp` (256 px); cada um só escreve na própria pasta.
 - Autor nulo ou fora de `space_members` = **ex-membro** (`authorOf`, `memberColor` em `lib/members.ts`): cinza, sem nome. Apagar a conta zera `created_by`/`author_id` (`on delete set null`); swipes vão junto.
 - `leave_space(p_user, p_copy)`: sair, remover o par (só a dona, `spaces.created_by`) e apagar a conta (sem cópia, só service role) numa transação. Quem sai leva cópia do que criou para um espaço novo; fotos copiadas pela Server Action com o client admin.
+- Aviso de atualização: `useUpdateAvailable()` (`src/lib/app-update.ts`) compara `APP_VERSION` do build com `/api/version` ao abrir e ao voltar para o app; `UpdateBanner` na Home e `UpdateSection` em Ajustes.
 - Variáveis de ambiente em `.env.local` (nunca commitadas); `.env.example` no repo.
 - Nada de nomes reais no código, seeds ou docs: usar `user_a` / `user_b`.
 

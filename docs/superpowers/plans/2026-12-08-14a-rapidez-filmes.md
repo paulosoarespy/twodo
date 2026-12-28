@@ -106,4 +106,4 @@
 - [ ] **Passo 2: No celular:** "x" limpa sem fechar o teclado; "Quero ver" vira check sem sair da busca; "Em alta" aparece e some ao digitar; `/filmes?ver=lista` mostra todos; busca de restaurante em Uberaba mostra os de lá primeiro.
 - [ ] **Passo 3:** registrar no `decisions.md`: medições antes/depois, `SearchField`, `quickAddMovie`, "Em alta" + busca com debounce, `?ver=lista`, `near` da localização com `PLACES_BIAS` de reserva.
 - [ ] **Passo 4:** commit `docs: decisões da 14a` (sem `Co-Authored-By`) e `git push -u origin 14a-rapidez-filmes`.
-- [ ] **Passo 5:** `gh pr create --base main --head 14a-rapidez-filmes --title "14a: rapidez, busca e filmes"`, corpo com resumo, medições e testes, sem "Generated with Claude Code". Mandar o link ao usuário. **Não fazer merge.**
+- [ ] **Passo 5:** `gh pr create --base main --head 14a-rapidez-filmes --title "14a: rapidez, busca e filmes"`, corpo com resumo, medições e testes, sem crédito a ferramentas. Mandar o link ao usuário. **Não fazer merge.**

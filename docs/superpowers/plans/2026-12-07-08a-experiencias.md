@@ -142,4 +142,4 @@ Os textos de restaurante e filme continuam os de hoje ("Registrar visita", "Salv
 
 - [ ] **Step 1:** registrar no `decisions.md`: experiência com nota única 1–5 às cegas, rótulos por kind, `toggleRewatch` só em filme, recomendação ignora título de filme manual, 4º item na navegação.
 - [ ] **Step 2:** `npm test`, `npm run test:integration`, `npm run build` → verde.
-- [ ] **Step 3:** push da branch `08a-experiencias` e `gh pr create` com o que muda, os testes e o roteiro de teste manual. Sem `Co-Authored-By` e sem "Generated with Claude Code". Não fazer merge.
+- [ ] **Step 3:** push da branch `08a-experiencias` e `gh pr create` com o que muda, os testes e o roteiro de teste manual. Sem coautoria e sem crédito a ferramentas. Não fazer merge.

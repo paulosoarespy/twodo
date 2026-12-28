@@ -13,6 +13,20 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 
 ---
 
+## 2026-12-28 — 15 animações a dois implementada
+**Etapa:** 15-animacoes-a-dois
+**Decisão:** movimento só nos momentos a dois e na troca de card do match, animando apenas `transform` e `opacity`, sem biblioteca nova.
+- **Baralho do match:** o card de trás já mostra o próximo item e vai de `scale(0.95)` a `scale(1)` enquanto o da frente sai (300 ms, `cubic-bezier(0.32, 0.72, 0, 1)`). Os cards têm `key` por item: antes, o próximo voltava deslizando pela lateral.
+- **"Deu match!" e "Agora é a dois":**
+  - fundo em fade de 200 ms;
+  - cada personagem vem 24 px do seu lado, com mola de 500 ms e bounce 0.2 em `linear()` (sem suporte, `cubic-bezier(0.23, 1, 0.32, 1)`);
+  - título, texto e pôster sobem 8 px em 300 ms, com atraso de 80 ms.
+- `PairMark` só anima com `entrance`; na Home e nos cards continua parado.
+- **Movimento reduzido:** só fades de 200 ms.
+- **Correção:** erro ao gravar o voto antes do fim da saída fazia o baralho pular o card; agora ele volta.
+**Por quê:** o app precisa de pouco movimento, concentrado nos momentos do casal.
+**Alternativas consideradas:** animar barra inferior, abas, coração de favorito e pódio; descartado por serem de uso frequente ou informação para ler.
+
 ## 2026-12-09 — 14c visita do casal implementada
 **Etapa:** 14c-visita-do-casal
 **Decisão:** a visita passa a ser do casal, nos três tipos (restaurante, filme, experiência).

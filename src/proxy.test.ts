@@ -15,6 +15,7 @@ it.each([
   "/_next/image",
   "/favicon.ico",
   "/serwist/sw.js",
+  "/api/version",
   "/icons/icon-192.png",
   "/apple-touch-icon.png",
   "/manifest.webmanifest",

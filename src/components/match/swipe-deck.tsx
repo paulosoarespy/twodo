@@ -1,7 +1,7 @@
 "use client";
 
 import { Heart, X } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition, type CSSProperties } from "react";
 import { swipeItem } from "@/actions/match";
 import { Button } from "@/components/ui/button";
 import type { AvatarShape } from "@/lib/avatar-shapes";
@@ -26,6 +26,50 @@ function subscribe(cb: () => void) {
 const useReducedMotion = () =>
   useSyncExternalStore(subscribe, () => window.matchMedia?.(REDUCE).matches ?? false, () => false);
 
+/** Um card do baralho. `back` é o de trás: já mostra o próximo item, mas não recebe toque nem leitor de tela. */
+function DeckCard({
+  item,
+  style,
+  stamp = null,
+  bind,
+  back = false,
+}: {
+  item: DeckItem;
+  style: CSSProperties;
+  stamp?: Decision | null;
+  bind?: ReturnType<typeof useSwipe>["bind"];
+  back?: boolean;
+}) {
+  return (
+    <article
+      {...bind}
+      aria-label={item.title}
+      aria-hidden={back || undefined}
+      className={cn(
+        "absolute inset-0 flex touch-pan-y flex-col justify-end overflow-hidden rounded-hero bg-sunken select-none",
+        back ? "pointer-events-none shadow-soft" : "shadow-lifted",
+      )}
+      style={style}
+    >
+      {item.image_url && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={item.image_url} alt="" draggable={false} className="absolute inset-0 size-full object-cover" />
+      )}
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+      {stamp && (
+        <DecisionStamp
+          type={stamp}
+          className={cn("absolute top-6", stamp === "like" ? "left-6 -rotate-12" : "right-6 rotate-12")}
+        />
+      )}
+      <div className="relative flex flex-col gap-1 p-6 text-white">
+        <h3 className="text-title-1">{item.title}</h3>
+        {item.subtitle && <p className="text-body text-white/80">{item.subtitle}</p>}
+      </div>
+    </article>
+  );
+}
+
 export function SwipeDeck({
   items,
   kind,
@@ -44,9 +88,11 @@ export function SwipeDeck({
   const [match, setMatch] = useState<DeckItem | null>(null);
   const [exiting, setExiting] = useState<Decision | null>(null);
   const busy = useRef(false);
+  const failed = useRef(false);
   const [, start] = useTransition();
   const reduce = useReducedMotion();
   const current = items[index] ?? null;
+  const next = items[index + 1] ?? null;
 
   const swipe = useSwipe({ onDecide: (d) => choose(d), disabled: !current });
   const { reset } = swipe;
@@ -56,6 +102,7 @@ export function SwipeDeck({
     (choice: Decision) => {
       if (!current || busy.current) return;
       busy.current = true;
+      failed.current = false;
       const at = index;
       const item = current;
       setError(null);
@@ -63,6 +110,7 @@ export function SwipeDeck({
       start(async () => {
         const r = await swipeItem(item.id, choice);
         if (r.error) {
+          failed.current = true;
           setIndex(at);
           setError(r.error);
         } else if (r.matched) {
@@ -70,7 +118,8 @@ export function SwipeDeck({
         }
       });
       setTimeout(() => {
-        setIndex((i) => (i === at ? at + 1 : i));
+        // Erro que chegou antes do fim da saída: o card volta em vez de avançar.
+        if (!failed.current) setIndex((i) => (i === at ? at + 1 : i));
         setExiting(null);
         busy.current = false;
         reset();
@@ -112,31 +161,19 @@ export function SwipeDeck({
       {current ? (
         <>
           <div className="relative h-[520px] w-full max-w-[350px]">
-            {items[index + 1] && (
-              <div aria-hidden="true" className="absolute inset-0 scale-95 rounded-hero bg-card shadow-soft" />
+            {/* O de trás vem antes no DOM e tem a mesma key quando vira o da frente: o React mantém o elemento. */}
+            {next && (
+              <DeckCard
+                key={next.id}
+                item={next}
+                back
+                style={{
+                  transform: exiting || reduce ? "scale(1)" : "scale(0.95)",
+                  transition: reduce ? "none" : `transform ${EXIT_MS}ms ${EASE}`,
+                }}
+              />
             )}
-            <article
-              {...swipe.bind}
-              aria-label={current.title}
-              className="absolute inset-0 flex touch-pan-y flex-col justify-end overflow-hidden rounded-hero bg-sunken shadow-lifted select-none"
-              style={style}
-            >
-              {current.image_url && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={current.image_url} alt="" draggable={false} className="absolute inset-0 size-full object-cover" />
-              )}
-              <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-              {stamp && (
-                <DecisionStamp
-                  type={stamp}
-                  className={cn("absolute top-6", stamp === "like" ? "left-6 -rotate-12" : "right-6 rotate-12")}
-                />
-              )}
-              <div className="relative flex flex-col gap-1 p-6 text-white">
-                <h3 className="text-title-1">{current.title}</h3>
-                {current.subtitle && <p className="text-body text-white/80">{current.subtitle}</p>}
-              </div>
-            </article>
+            <DeckCard key={current.id} item={current} stamp={stamp} style={style} bind={swipe.bind} />
           </div>
           <div className="flex items-center gap-6">
             <Button variant="glass" size="icon" aria-label="Passar" className="size-16 shadow-soft" onClick={() => choose("pass")}>

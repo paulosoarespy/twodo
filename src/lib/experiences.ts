@@ -3,7 +3,7 @@ import { timed } from "@/lib/timing";
 import { getSessionState } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 import { authorOf as authorOfMember, type Member } from "@/lib/members";
-import { blindMovieScore, type MovieCriteria } from "@/lib/ratings";
+import { blindMovieScore, type SingleScore } from "@/lib/ratings";
 import type { Item, ItemStatus } from "@/lib/items";
 import type { EntryView } from "@/components/entries/entry-list";
 import { entryViews, itemEntryRows } from "@/lib/entries";
@@ -40,7 +40,7 @@ async function listExperiencesImpl(status: ItemStatus): Promise<ExperienceListIt
     score: blindMovieScore(
       (ratings ?? [])
         .filter((r) => r.item_id === i.id)
-        .map((r) => ({ author_id: r.author_id, criteria: r.criteria as MovieCriteria })),
+        .map((r) => ({ author_id: r.author_id, criteria: r.criteria as SingleScore })),
       authors.filter((a) => a.item_id === i.id).map((a) => a.author_id),
     ),
     done_count: byId.get(i.id)?.visit_count ?? 0,
@@ -79,7 +79,7 @@ async function getExperienceDetailImpl(id: string): Promise<ExperienceDetail | n
     done_count: rows.length,
     ratings: (ratingRows ?? []).map((r) => ({
       author: authorOf(r.author_id),
-      criteria: r.criteria as MovieCriteria,
+      criteria: r.criteria as SingleScore,
       updated_at: r.updated_at,
     })),
     pendingAuthors: (authorIds ?? [])

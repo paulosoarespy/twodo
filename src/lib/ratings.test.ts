@@ -65,3 +65,21 @@ describe("blindMovieScore", () => {
     expect(blindMovieScore([r("a", 4), r("b", 5)], ["a", "b"])).toBe(4.5);
   });
 });
+
+import { filmBreakdown, scoreOf } from "./ratings";
+
+describe("critérios de filme", () => {
+  const film = { fotografia: 5, musica: 4, atores: 3 };
+  it("a nota é a média do que foi avaliado", () => {
+    expect(scoreOf(film, 1)).toBe(4);
+    expect(scoreOf({ ...film, suspense: 2, plot_twist: 1 }, 1)).toBe(3);
+  });
+  it("nota antiga continua valendo e entra na média do casal", () => {
+    expect(scoreOf({ nota: 5 }, 1)).toBe(5);
+    expect(movieSpaceScore([{ criteria: { nota: 5 } }, { criteria: film }])).toBe(4.5);
+  });
+  it("detalha os critérios de filme e nada nos outros", () => {
+    expect(filmBreakdown({ ...film, plot_twist: 2 })).toBe("Fotografia 5 · Música 4 · Atores 3 · Plot twist 2");
+    expect(filmBreakdown({ nota: 5 })).toBeNull();
+  });
+});

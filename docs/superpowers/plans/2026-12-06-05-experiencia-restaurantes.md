@@ -159,7 +159,7 @@ Layout do pódio: três colunas, na ordem visual **2º · 1º · 3º**. O 1º fi
 ## Prompt para o fork
 
 ```
-Leia o CLAUDE.md. Este chat é o fork 05-experiencia-restaurantes.
+Leia o AGENTS.md. Este chat é o fork 05-experiencia-restaurantes.
 Crie a branch 05-experiencia-restaurantes a partir da main e execute o plano
 docs/superpowers/plans/2026-12-06-05-experiencia-restaurantes.md com a skill
 superpowers:executing-plans. A migration da Task 1 vai para o Supabase de produção

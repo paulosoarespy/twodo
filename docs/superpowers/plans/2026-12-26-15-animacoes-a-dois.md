@@ -460,7 +460,7 @@ index fe966f2..e547006 100644
   - ligar Ajustes > Acessibilidade > Movimento > Reduzir Movimento: só fades.
 - [ ] **Passo 3: Em câmera lenta** (Chrome, DevTools > Animations, 10%): a mola passa pouco do ponto e assenta, sem tremer.
 - [ ] **Passo 4:** registrar no `decisions.md` os valores da tabela, o card de trás com o próximo item e a correção do erro que pulava o card.
-- [ ] **Passo 5:** commit `docs: decisões da 15` (sem `Co-Authored-By`) e `git push -u origin 15-animacoes-a-dois`.
-- [ ] **Passo 6:** `gh pr create --base main --head 15-animacoes-a-dois --title "15: animações a dois"`, com resumo e testes, sem "Generated with Claude Code". Mandar o link. **Não fazer merge.**
+- [ ] **Passo 5:** commit `docs: decisões da 15` e `git push -u origin 15-animacoes-a-dois`.
+- [ ] **Passo 6:** `gh pr create --base main --head 15-animacoes-a-dois --title "15: animações a dois"`, com resumo e testes. Mandar o link. **Não fazer merge.**
 
 **Se o código não bater com os trechos:** pare e avise; a `main` mudou depois de `7297ed2`. Os PRs 20 e 21, abertos em 2026-12-26, não mexem nesses arquivos, só no `decisions.md` em comum.

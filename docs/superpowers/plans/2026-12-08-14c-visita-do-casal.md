@@ -91,4 +91,4 @@
 - [ ] **Passo 2: Com as duas contas no celular:** A registra a visita com 3 fotos; B abre a visita e comenta com 2 fotos; os dois veem a tela da visita com os dois comentários e as 5 fotos; visitas antigas continuam com nota e foto.
 - [ ] **Passo 3:** atualizar `arquitetura.md` (tabelas `entry_notes`/`entry_photos`, colunas removidas de `entries`) e registrar no `decisions.md`.
 - [ ] **Passo 4:** commit `docs: decisões da 14c` (sem `Co-Authored-By`) e `git push -u origin 14c-visita-do-casal`.
-- [ ] **Passo 5:** `gh pr create --base main --head 14c-visita-do-casal --title "14c: visita do casal"`, corpo com resumo, migration aplicada e testes, sem "Generated with Claude Code". Mandar o link. **Não fazer merge.**
+- [ ] **Passo 5:** `gh pr create --base main --head 14c-visita-do-casal --title "14c: visita do casal"`, corpo com resumo, migration aplicada e testes, sem crédito a ferramentas. Mandar o link. **Não fazer merge.**

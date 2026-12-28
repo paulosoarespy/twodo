@@ -160,7 +160,7 @@ Restaurantes já salvos via Geoapify continuam sem foto e sem nota automática. 
 ## Estrutura de pastas
 ```
 twodo/
-├── CLAUDE.md
+├── AGENTS.md
 ├── briefing.md
 ├── arquitetura.md
 ├── decisions.md

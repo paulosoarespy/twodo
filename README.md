@@ -38,13 +38,13 @@ Detalhes em [`arquitetura.md`](arquitetura.md).
 
 ## Processo
 
-O app foi desenvolvido com Claude Code, com cada etapa planejada e registrada:
+O app foi desenvolvido em etapas, cada uma planejada e registrada:
 
 - [`briefing.md`](briefing.md): produto, princípios e escopo
 - [`decisions.md`](decisions.md): log de decisões
 - [`docs/superpowers/plans/`](docs/superpowers/plans/): plano de cada etapa (16 planos)
 - [`docs/brand/`](docs/brand/): identidade visual, tokens e design system
-- [`CLAUDE.md`](CLAUDE.md): método de trabalho
+- [`AGENTS.md`](AGENTS.md): método de trabalho
 
 ## Rodando localmente
 
@@ -54,7 +54,7 @@ cp .env.example .env.local   # preencher com os dados do seu projeto Supabase
 npm run dev
 ```
 
-No deploy (Vercel), cadastre as mesmas variáveis `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` nas Environment Variables do projeto. Sem elas, todas as páginas respondem erro 500 (a mensagem com o nome da variável aparece no log). `twodo-prod` no `.claude/launch.json` exige `npm run build` antes.
+No deploy (Vercel), cadastre as mesmas variáveis `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` nas Environment Variables do projeto. Sem elas, todas as páginas respondem erro 500 (a mensagem com o nome da variável aparece no log). `npm run start` exige `npm run build` antes.
 
 ```bash
 npm test           # testes unitários

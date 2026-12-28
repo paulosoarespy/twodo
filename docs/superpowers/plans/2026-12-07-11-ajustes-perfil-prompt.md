@@ -14,5 +14,5 @@ Aplique a migration com npm run db:push assim que ela passar no teste e me avise
 a conta travada em produção, antes do merge.
 
 Depois faça a Task 7 do plano principal (fechamento), registrando também esta correção no decisions.md e no PR.
-Push e PR com gh pr create, sem Co-Authored-By nos commits e sem "Generated with Claude Code". Não faça merge.
+Push e PR com gh pr create, sem coautoria nos commits e sem crédito a ferramentas. Não faça merge.
 ```

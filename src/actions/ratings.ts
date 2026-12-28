@@ -3,7 +3,15 @@
 import { revalidateKind } from "@/lib/revalidate";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { CONSISTENCY_MIN_VISITS, ratingErrorMessage, wasRevealed } from "@/lib/ratings";
+import {
+  CONSISTENCY_MIN_VISITS,
+  FILM_KEYS,
+  FILM_MISSING,
+  FILM_OPTIONAL,
+  NOT_APPLICABLE,
+  ratingErrorMessage,
+  wasRevealed,
+} from "@/lib/ratings";
 
 export type RatingFormState = { error?: string; ok?: boolean; revealed?: boolean };
 
@@ -14,7 +22,26 @@ const schema = z.object({
   atendimento: score,
   consistencia: score.optional(),
 });
-const movieSchema = z.object({ nota: score });
+const singleSchema = z.object({ nota: score });
+const filmSchema = z.object({
+  fotografia: score,
+  musica: score,
+  suspense: score.optional(),
+  atores: score,
+  plot_twist: score.optional(),
+});
+
+/** Critérios de filme do formulário: cada um precisa de nota ou, se puder, "não se aplica". */
+function parseFilm(formData: FormData) {
+  const raw: Record<string, FormDataEntryValue> = {};
+  for (const k of FILM_KEYS) {
+    const v = formData.get(k);
+    if (v === null || v === "") return null;
+    if (v === NOT_APPLICABLE && FILM_OPTIONAL.includes(k)) continue;
+    raw[k] = v;
+  }
+  return filmSchema.safeParse(raw).data ?? null;
+}
 
 export async function saveRating(
   itemId: string,
@@ -34,10 +61,14 @@ export async function saveRating(
   if (!item) return { error: "Item não encontrado." };
 
   let criteria: Record<string, number>;
-  if (item.kind === "movie" || item.kind === "experience") {
-    const movie = movieSchema.safeParse({ nota: formData.get("nota") ?? "" });
-    if (!movie.success) return { error: "Dê uma nota de 1 a 5" };
-    criteria = movie.data;
+  if (item.kind === "movie") {
+    const film = parseFilm(formData);
+    if (!film) return { error: FILM_MISSING };
+    criteria = film;
+  } else if (item.kind === "experience") {
+    const single = singleSchema.safeParse({ nota: formData.get("nota") ?? "" });
+    if (!single.success) return { error: "Dê uma nota de 1 a 5" };
+    criteria = single.data;
   } else {
     const parsed = schema.safeParse(raw);
     if (!parsed.success) return { error: "Dê nota para ambiente, comida e atendimento" };

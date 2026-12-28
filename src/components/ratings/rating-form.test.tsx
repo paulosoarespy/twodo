@@ -31,10 +31,44 @@ describe("RatingForm", () => {
 });
 
 describe("RatingForm de filme", () => {
-  it("tem um único grupo Nota", () => {
+  const pick = (name: string) => userEvent.click(screen.getByRole("radio", { name }));
+
+  it("a média aparece na hora e ignora o que não se aplica", async () => {
     render(<RatingForm itemId="i" visitCount={1} kind="movie" />);
-    expect(screen.getAllByRole("radio")).toHaveLength(5);
-    expect(screen.getByRole("radio", { name: "Nota 5" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("–");
+    await pick("Fotografia 5");
+    await pick("Música 4");
+    await pick("Suspense 1");
+    expect(screen.getByRole("status")).toHaveTextContent("3,3");
+    await pick("Suspense: não se aplica");
+    expect(screen.getByRole("status")).toHaveTextContent("4,5");
+  });
+
+  it("só suspense e plot twist têm Não se aplica", () => {
+    render(<RatingForm itemId="i" visitCount={1} kind="movie" />);
+    expect(screen.getAllByRole("radio", { name: /não se aplica/ }).map((r) => r.getAttribute("name"))).toEqual([
+      "suspense",
+      "plot_twist",
+    ]);
+  });
+
+  it("critério sem resposta mostra erro", async () => {
+    render(<RatingForm itemId="i" visitCount={1} kind="movie" />);
+    await pick("Fotografia 5");
+    await userEvent.click(screen.getByRole("button", { name: "Salvar avaliação" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Dê nota para todos os critérios");
+  });
+
+  it("ao editar, o critério ausente volta como não se aplica", () => {
+    render(<RatingForm itemId="i" visitCount={1} kind="movie" initial={{ fotografia: 5, musica: 4, atores: 3 }} />);
+    expect(screen.getByRole("radio", { name: "Suspense: não se aplica" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Atores 3" })).toBeChecked();
+  });
+
+  it("nota antiga avisa que a média passa a valer", () => {
+    render(<RatingForm itemId="i" visitCount={1} kind="movie" initial={{ nota: 4 }} />);
+    expect(screen.getByText(/Sua nota antiga é 4/)).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("–");
   });
 });
 

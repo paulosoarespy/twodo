@@ -79,7 +79,7 @@ erDiagram
 - **entries** — visita / sessão / vez que fez, do casal: `item_id`, `date`, `author_id` (quem registrou), `negative` (bool). As colunas antigas `note`, `dish` e `photo_path` ficam só até a limpeza depois do merge da 14c (o gatilho `entries_legacy_sync` copia o que o app antigo gravar nelas).
 - **entry_notes** — um comentário por pessoa por visita (`unique (entry_id, author_id)`): `note` (≤ 1000), `dish` (≤ 120, restaurante). Grava só pela função `save_entry_note(entry, note, dish)` (cria, edita ou, vazio, apaga o da pessoa logada).
 - **entry_photos** — várias fotos por visita, cada uma com autor: `path` (bucket `photos`, `<space>/<item>/<visita>/<uuid>.webp`). Até 10 por pessoa por visita (gatilho `too_many_photos`). Cada um apaga só as próprias. A visita só é apagada por quem registrou e sem comentário nem foto de outro membro atual (`entry_has_partner_content`).
-- **ratings** — `item_id`, `author_id`, `criteria` (jsonb: `{ambiente, comida, atendimento, consistencia}` ou `{nota}`)
+- **ratings** — `item_id`, `author_id`, `criteria` (jsonb: `{ambiente, comida, atendimento, consistencia}` em restaurante, `{fotografia, musica, suspense?, atores, plot_twist?}` em filme, `{nota}` em experiência e nos filmes avaliados antes da 15)
 - **trips** — `space_id`, `destination`, `start_date`, `end_date`, `lodging_cost_cents`, `lodging_name`, `lodging_url`, `savings_goal_cents`
 - **trip_contributions** — `trip_id`, `author_id`, `amount_cents`, `date`, `note` (aportes da meta de economia)
 - **trip_items** — `trip_id`, `item_id` (restaurantes/experiências desejados no destino)
@@ -137,7 +137,7 @@ Mesmo padrão para `/api/places/search` e `/api/places/nearby` (sugestões da vi
 - `src/lib/tmdb-cache.ts`: busca 1 h; detalhes, tendências e descoberta por gênero 1 dia; falha vira `{ ok: false }`.
 - `/api/movies/search?q=` → 401 sem login, 400 com menos de 2 letras, 503 sem chave/TMDB fora (a UI abre o cadastro manual).
 - `addMovie(tmdbId, status)` recebe só o id; título, pôster e metadata vêm do TMDB no servidor. `metadata`: `year`, `overview`, `genres`, `genre_ids`, `tmdb_rating` (0–10), `runtime`, `original_title`.
-- Listas: Quero assistir (`status = want`), Assistidos (`done`), Rever (`rewatch`), Favoritos (`favorite`). Assistir = `entries`; nota = `ratings` com `{nota}` 1–5, às cegas. `ratings_validate` valida por `kind` (restaurante: critérios; filme: só `nota`).
+- Listas: Quero assistir (`status = want`), Assistidos (`done`), Rever (`rewatch`), Favoritos (`favorite`). Assistir = `entries`; nota = `ratings`, às cegas, pela média dos critérios (`filmScore`); suspense e plot twist podem ser "não se aplica" (chave ausente, fora da média). Notas antigas `{nota}` continuam valendo. `ratings_validate` valida por `kind`.
 - A nota de vocês no card só aparece quando todos que avaliaram estão visíveis (`blindMovieScore` + `rating_authors`).
 - Recomendação na home ("Filme para hoje"): gêneros dos favoritos do espaço → `/discover/movie`, senão `/trending/movie/week`; exclui filmes do TMDB já no espaço, filmes com o mesmo título normalizado (pega os manuais) e sem pôster; escolha estável por `space_id + dia` (a mesma para os dois). Sem sugestão, o card não aparece.
 - Ações compartilhadas (`items`, `entries`, `ratings`, `tags`) revalidam a frente pelo `kind` (`src/lib/revalidate.ts`).
@@ -211,7 +211,7 @@ twodo/
 - Nada de nomes reais no código, seeds ou docs: usar `user_a` / `user_b`.
 
 ## Rótulos por tipo de item
-Textos que mudam entre restaurante, filme e experiência (botão de registrar, apagar, estado vazio, data, alt da foto, duplicado) vêm de `kindLabels(kind)` em `src/lib/kind-labels.ts`. Componentes de `entries` recebem `kind`. Experiência usa a mesma nota única `{nota}` 1–5 do filme (`ratings_validate`, ramo `movie`/`experience`).
+Textos que mudam entre restaurante, filme e experiência (botão de registrar, apagar, estado vazio, data, alt da foto, duplicado) vêm de `kindLabels(kind)` em `src/lib/kind-labels.ts`. Componentes de `entries` recebem `kind`. Experiência usa a nota única `{nota}` 1–5; filme usa critérios desde a 15.
 
 ## Viagens (08b)
 - `trips` (destino, ida, volta, `lodging_cost_cents`, notas) e `trip_items` (viagem ↔ item), ambas com RLS por `space_id`. Viagem não é `item`: não tem registro, nota nem quero/feito.

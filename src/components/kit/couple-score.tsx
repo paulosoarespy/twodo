@@ -1,6 +1,6 @@
 import { Avatar } from "@/components/brand/avatar";
 import type { Member } from "@/lib/members";
-import { scoreOf, type Criteria, type MovieCriteria } from "@/lib/ratings";
+import { filmBreakdown, scoreOf, type Criteria, type MovieCriteria } from "@/lib/ratings";
 import { memberColor } from "@/lib/members";
 
 const fmt = (n: number) => n.toFixed(1).replace(".", ",");
@@ -56,7 +56,7 @@ type RatingLike = { author: Member; criteria: Criteria | MovieCriteria };
 
 /** Monta as props do `CoupleScore` a partir das notas liberadas e de quem ainda falta. */
 export function coupleScoreProps(ratings: RatingLike[], pendingAuthors: Member[], members: Member[], visitCount: number) {
-  const rows = ratings.map((r) => ({ author: r.author, score: scoreOf(r.criteria, visitCount) }));
+  const rows = ratings.map((r) => ({ author: r.author, score: scoreOf(r.criteria, visitCount), note: filmBreakdown(r.criteria) }));
   const rated = new Set(ratings.map((r) => r.author.id));
   const waitingFor = [...pendingAuthors, ...members.filter((m) => !rated.has(m.id) && !pendingAuthors.some((p) => p.id === m.id))];
   const average = waitingFor.length === 0 && rows.length > 0 ? rows.reduce((a, r) => a + r.score, 0) / rows.length : null;

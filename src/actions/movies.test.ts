@@ -102,14 +102,26 @@ describe("ações por frente", () => {
     await expect(deleteItem("m1")).rejects.toThrow("REDIRECT:/filmes");
   });
 
-  it("nota de filme 6 é rejeitada e 4 grava {nota:4}", async () => {
+  const film = (over: Record<string, string> = {}) => {
     const f = new FormData();
-    f.set("nota", "6");
-    expect((await saveRating("m1", {}, f)).error).toBe("Dê uma nota de 1 a 5");
-    f.set("nota", "4");
-    expect((await saveRating("m1", {}, f)).ok).toBe(true);
-    expect(upserted).toMatchObject({ criteria: { nota: 4 } });
+    const all = { fotografia: "5", musica: "4", suspense: "na", atores: "3", plot_twist: "na", ...over };
+    for (const [k, v] of Object.entries(all)) f.set(k, v);
+    return f;
+  };
+
+  it("filme grava só os critérios avaliados; \"não se aplica\" fica de fora", async () => {
+    expect((await saveRating("m1", {}, film())).ok).toBe(true);
+    expect((upserted as { criteria: unknown }).criteria).toEqual({ fotografia: 5, musica: 4, atores: 3 });
+    expect((await saveRating("m1", {}, film({ suspense: "2" }))).ok).toBe(true);
+    expect((upserted as { criteria: unknown }).criteria).toEqual({ fotografia: 5, musica: 4, suspense: 2, atores: 3 });
   });
+
+  it.each<Record<string, string>>([{ fotografia: "6" }, { musica: "" }, { suspense: "" }, { atores: "na" }])(
+    "filme rejeita %o",
+    async (over) => {
+      expect((await saveRating("m1", {}, film(over))).error).toMatch(/^Dê nota para todos os critérios/);
+    },
+  );
 });
 
 describe("nota de experiência", () => {

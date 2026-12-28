@@ -23,6 +23,17 @@ Log de decisões do projeto. Mais recente no topo. Toda sessão lê este arquivo
 **Por quê:** o iPhone retoma o app instalado da memória, sem recarregar, e a pessoa precisava reinstalar para ver a versão nova.
 **Alternativas consideradas:** service worker em espera (`skipWaiting: false`) com aviso (descartada: as páginas já vêm da rede, então o que falta é só recarregar); recarregar sozinho (descartada: perderia um formulário no meio).
 
+## 2026-12-26 — Filmes avaliados por critérios
+**Etapa:** 15-criterios-filmes (branch `p/project-thread-queune`)
+**Decisão:** a nota de cada pessoa no filme passa a ser a média de fotografia, música, suspense, atores e plot twist, de 1 a 5 cada.
+- Suspense e plot twist têm o botão "Não se aplica": o critério não é gravado e fica fora da média. Os outros três são obrigatórios.
+- O formulário mostra a média enquanto a pessoa responde; a nota do casal mostra os critérios de cada um.
+- Notas antigas (`{nota}`) continuam valendo até a pessoa reavaliar o filme.
+- Restaurante e experiência não mudam.
+- Migration `20261226120000_movie_criteria.sql`: aplicar **antes** do merge. Ela aceita os dois formatos, então o app em produção segue funcionando.
+**Por quê:** pedido do usuário em 2026-12-26: uma nota só não diz do que cada um gostou.
+**Alternativas consideradas:** converter as notas antigas em critérios (descartada: inventaria notas que ninguém deu).
+
 ## 2026-12-09 — 14c visita do casal implementada
 **Etapa:** 14c-visita-do-casal
 **Decisão:** a visita passa a ser do casal, nos três tipos (restaurante, filme, experiência).
